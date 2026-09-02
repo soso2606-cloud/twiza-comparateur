@@ -12,18 +12,88 @@ export default function NouveauMotDePassePage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
+  const [linkError, setLinkError] = useState("");
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     let mounted = true;
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (mounted && session) setReady(true);
-    });
+    async function handleRecoveryLink() {
+      // 1) Supabase can report an error directly in the URL (expired link,
+      // already used, redirect URL not whitelisted, etc). Surface it instead
+      // of silently failing.
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const query = new URLSearchParams(window.location.search);
+      const errDescription =
+        hash.get("error_description") || query.get("error_description");
+      if (errDescription) {
+        setLinkError(decodeURIComponent(errDescription.replace(/\+/g, " ")));
+        setChecking(false);
+        return;
+      }
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (mounted && session) setReady(true);
+      // 2) PKCE flow: URL looks like ?code=xxxx and must be exchanged
+      // explicitly for a session.
+      const code = query.get("code");
+      if (code) {
+        const { error } = await supabase.auth.exchangeCodeForSession(code);
+        if (!mounted) return;
+        if (error) {
+          setLinkError(error.message);
+          setChecking(false);
+          return;
+        }
+        setReady(true);
+        setChecking(false);
+        return;
+      }
+
+      // 3) Implicit flow: tokens arrive in the URL hash and should already
+      // have been picked up automatically by the client (detectSessionInUrl).
+      // We still check explicitly rather than trusting a silent race.
+      const accessToken = hash.get("access_token");
+      const refreshToken = hash.get("refresh_token");
+      if (accessToken && refreshToken) {
+        const { error } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+        if (!mounted) return;
+        if (error) {
+          setLinkError(error.message);
+          setChecking(false);
+          return;
+        }
+        setReady(true);
+        setChecking(false);
+        return;
+      }
+
+      // 4) Fallback: maybe a session already exists (e.g. page reloaded
+      // after the token was already consumed once).
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!mounted) return;
+      if (session) {
+        setReady(true);
+      } else {
+        setLinkError(
+          "Aucun lien de réinitialisation valide n'a été détecté. Le lien a peut-être expiré (validité 1h) ou a déjà été utilisé."
+        );
+      }
+      setChecking(false);
+    }
+
+    handleRecoveryLink();
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (mounted && session && (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN")) {
+        setReady(true);
+        setLinkError("");
+      }
     });
 
     return () => {
@@ -64,7 +134,9 @@ export default function NouveauMotDePassePage() {
           <p className="mt-1 text-sm text-gray-500">Twiza Mobility — Espace agences</p>
         </div>
 
-        {ready ? (
+        {checking ? (
+          <p className="text-center text-sm text-gray-500">Vérification du lien…</p>
+        ) : ready ? (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="new-password">Nouveau mot de passe</Label>
@@ -101,11 +173,21 @@ export default function NouveauMotDePassePage() {
             </Button>
           </form>
         ) : (
-          <p className="text-center text-sm text-gray-500">
-            Ouvrez cette page depuis le lien reçu par email.
-          </p>
+          <div className="space-y-4 text-center">
+            <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
+              {linkError || "Ouvrez cette page depuis le lien reçu par email."}
+            </p>
+            <a
+              href="/agence/mot-de-passe-oublie"
+              className="block text-sm font-medium hover:underline"
+              style={{ color: "#B67B57" }}
+            >
+              Redemander un lien
+            </a>
+          </div>
         )}
       </div>
     </div>
   );
 }
+
