@@ -1,462 +1,1199 @@
-'use client';
+"use client";
 
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { Star, MapPin, CalendarDays, Search, ShieldCheck, BadgePercent, Headset, Car, Menu, Phone, Globe } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabaseClient";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { vehicles, cities, type Vehicle } from '@/lib/vehicles';
-import { translations, localeLabels, localeDir, type Locale } from '@/lib/i18n';
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 
-type I18nContextValue = {
-  locale: Locale;
-  setLocale: (l: Locale) => void;
-  t: (typeof translations)['fr'];
+type Agency = {
+  id: string;
+  owner_id: string;
+  name: string;
+  city: string;
+  phone: string | null;
 };
 
-const I18nContext = createContext<I18nContextValue | null>(null);
+type Vehicle = {
+  id: string;
+  agency_id: string;
+  brand: string;
+  model: string;
+  year: number;
+  plate: string;
+  category: string;
+  transmission: string;
+  fuel: string;
+  seats: number;
+  price_per_day: number;
+  deposit: number;
+  status: string;
+  photos: string[];
+};
 
-function useI18n() {
-  const ctx = useContext(I18nContext);
-  if (!ctx) throw new Error('useI18n must be used within I18nProvider');
-  return ctx;
-}
+type Booking = {
+  id: string;
+  agency_id: string;
+  customer_name: string;
+  customer_phone: string | null;
+  customer_email: string | null;
+  vehicle_id: string | null;
+  start_date: string;
+  end_date: string;
+  total_price: number;
+  status: string;
+  source: "comparateur" | "direct";
+};
 
-const STORAGE_KEY = 'twiza-locale';
+const CITIES = [
+  "Casablanca",
+  "Rabat",
+  "Salé",
+  "Témara",
+  "Marrakech",
+  "Fès",
+  "Tanger",
+  "Agadir",
+  "Meknès",
+  "Oujda",
+  "Kénitra",
+  "Tétouan",
+  "Mohammedia",
+  "El Jadida",
+  "Safi",
+  "Béni Mellal",
+  "Nador",
+  "Essaouira",
+];
 
-function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>('fr');
+const CATEGORIES = ["Citadine", "Berline", "SUV", "Utilitaire", "4x4", "Prestige"];
+const TRANSMISSIONS = ["manuelle", "automatique"];
+const FUELS = ["diesel", "essence", "hybride", "électrique"];
+
+export default function TableauDeBordPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [agency, setAgency] = useState<Agency | null>(null);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY) as Locale | null;
-      if (stored && ['fr', 'ar', 'en'].includes(stored)) {
-        setLocaleState(stored);
+    (async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        router.push("/agence/connexion");
+        return;
       }
-    } catch {
-      // ignore
-    }
-  }, []);
+      const { data } = await supabase
+        .from("agencies")
+        .select()
+        .eq("owner_id", user.id)
+        .maybeSingle();
+      setAgency(data as Agency | null);
+      setLoading(false);
+    })();
+  }, [router]);
 
-  const setLocale = useCallback((l: Locale) => {
-    setLocaleState(l);
-    try {
-      localStorage.setItem(STORAGE_KEY, l);
-    } catch {
-      // ignore
-    }
-    document.documentElement.lang = l;
-    document.documentElement.dir = localeDir[l];
-  }, []);
-
-  const value: I18nContextValue = {
-    locale,
-    setLocale,
-    t: translations[locale],
-  };
-
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
-}
-
-export default function Home() {
-  return (
-    <I18nProvider>
-      <HomeContent />
-    </I18nProvider>
-  );
-}
-
-function HomeContent() {
-  const [city, setCity] = useState<string>('Casablanca Mohammed V');
-  const [departure, setDeparture] = useState<string>('');
-  const [retour, setRetour] = useState<string>('');
-
-  return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <Hero
-        city={city}
-        setCity={setCity}
-        departure={departure}
-        setDeparture={setDeparture}
-        retour={retour}
-        setRetour={setRetour}
-      />
-      <VehicleGrid vehicles={vehicles} />
-      <WhyTwiza />
-      <Footer />
-    </div>
-  );
-}
-
-function LanguageSwitcher() {
-  const { locale, setLocale } = useI18n();
-  return (
-    <div className="flex items-center gap-1 rounded-md border border-primary-foreground/20 p-0.5">
-      <Globe className="me-1.5 h-4 w-4 text-primary-foreground/60" />
-      {(['fr', 'en', 'ar'] as Locale[]).map((l) => (
-        <button
-          key={l}
-          onClick={() => setLocale(l)}
-          className={`rounded px-2 py-1 text-xs font-semibold transition-colors ${
-            locale === l
-              ? 'bg-accent text-primary'
-              : 'text-primary-foreground/70 hover:text-accent'
-          }`}
-        >
-          {localeLabels[l]}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Header() {
-  const { t } = useI18n();
-  const navItems = [t.nav.home, t.nav.offers, t.nav.agencies, t.nav.help];
-  return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-primary/95 backdrop-blur supports-[backdrop-filter]:bg-primary/80">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-primary">
-            <Car className="h-5 w-5" />
-          </div>
-          <span className="text-lg font-bold tracking-tight text-primary-foreground">
-            Twiza Mobility
-          </span>
-        </div>
-        <nav className="hidden items-center gap-8 md:flex">
-          {navItems.map((item) => (
-            <a
-              key={item}
-              href="#"
-              className="text-sm font-medium text-primary-foreground/80 transition-colors hover:text-accent"
-            >
-              {item}
-            </a>
-          ))}
-        </nav>
-        <div className="flex items-center gap-3">
-          <LanguageSwitcher />
-          <Button variant="ghost" size="sm" className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-accent md:hidden">
-            <Menu className="h-5 w-5" />
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="hidden bg-accent text-primary hover:bg-accent/90 sm:inline-flex"
-          >
-            <Phone className="me-2 h-4 w-4" />
-            {t.nav.contact}
-          </Button>
-        </div>
-      </div>
-    </header>
-  );
-}
-
-function Hero({
-  city,
-  setCity,
-  departure,
-  setDeparture,
-  retour,
-  setRetour,
-}: {
-  city: string;
-  setCity: (v: string) => void;
-  departure: string;
-  setDeparture: (v: string) => void;
-  retour: string;
-  setRetour: (v: string) => void;
-}) {
-  const { t } = useI18n();
-  return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-primary/90">
+  if (loading) {
+    return (
       <div
-        className="absolute inset-0 opacity-10"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 20% 30%, hsl(28 60% 52%) 0%, transparent 40%), radial-gradient(circle at 80% 70%, hsl(28 60% 52%) 0%, transparent 40%)',
-        }}
-      />
-      <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 sm:pt-20 lg:px-8 lg:pt-24">
-        <div className="mx-auto max-w-2xl text-center">
-          <Badge className="mb-4 border-accent/30 bg-accent/10 text-accent">
-            {t.hero.badge}
-          </Badge>
-          <h1 className="text-3xl font-bold leading-tight tracking-tight text-primary-foreground sm:text-4xl lg:text-5xl">
-            {t.hero.title}
-          </h1>
-          <p className="mt-4 text-base text-primary-foreground/70 sm:text-lg">
-            {t.hero.subtitle}
-          </p>
-        </div>
-
-        <Card className="mx-auto mt-10 max-w-5xl border-border/60 shadow-xl">
-          <CardContent className="p-4 sm:p-6">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-              <div className="space-y-2">
-                <label className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                  <MapPin className="h-3.5 w-3.5 text-accent" />
-                  {t.hero.city}
-                </label>
-                <Select value={city} onValueChange={setCity}>
-                  <SelectTrigger className="h-11">
-                    <SelectValue placeholder={t.hero.cityPlaceholder} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectLabel>{t.hero.airportsGroup}</SelectLabel>
-                      {cities.slice(0, 7).map((c) => (
-                        <SelectItem key={c} value={c}>
-                          {t.cities[c]}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                    <SelectGroup>
-                      <SelectLabel>{t.hero.citiesGroup}</SelectLabel>
-                      {cities.slice(7).map((c) => (
-                        <SelectItem key={c} value={c}>
-                          {t.cities[c]}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <label className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                  <CalendarDays className="h-3.5 w-3.5 text-accent" />
-                  {t.hero.departureDate}
-                </label>
-                <Input
-                  type="date"
-                  value={departure}
-                  onChange={(e) => setDeparture(e.target.value)}
-                  className="h-11"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                  <CalendarDays className="h-3.5 w-3.5 text-accent" />
-                  {t.hero.returnDate}
-                </label>
-                <Input
-                  type="date"
-                  value={retour}
-                  onChange={(e) => setRetour(e.target.value)}
-                  className="h-11"
-                />
-              </div>
-              <div className="flex items-end">
-                <Button className="h-11 w-full bg-accent text-base font-semibold text-primary hover:bg-accent/90">
-                  <Search className="me-2 h-4 w-4" />
-                  {t.hero.compare}
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        className="flex min-h-screen items-center justify-center"
+        style={{ backgroundColor: "#0C2340" }}
+      >
+        <p className="text-white/70">Chargement…</p>
       </div>
-    </section>
+    );
+  }
+
+  if (!agency) {
+    return <OnboardingForm onCreated={(a) => setAgency(a)} />;
+  }
+
+  return <Dashboard agency={agency} onLogout={async () => {
+    await supabase.auth.signOut();
+    router.push("/agence/connexion");
+  }} />;
+}
+
+function OnboardingForm({ onCreated }: { onCreated: (a: Agency) => void }) {
+  const [name, setName] = useState("");
+  const [city, setCity] = useState("");
+  const [phone, setPhone] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (!name || !city) {
+      setError("Veuillez remplir le nom et la ville.");
+      return;
+    }
+    setSubmitting(true);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return;
+    const { data, error } = await supabase
+      .from("agencies")
+      .insert({ name, city, phone, owner_id: user.id })
+      .select()
+      .single();
+    setSubmitting(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    onCreated(data as Agency);
+  }
+
+  return (
+    <div
+      className="flex min-h-screen items-center justify-center px-4 py-12"
+      style={{ backgroundColor: "#0C2340" }}
+    >
+      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
+        <div className="mb-6 text-center">
+          <h1 className="text-2xl font-bold text-gray-900">Twiza Mobility</h1>
+          <p className="mt-1 text-sm text-gray-500">Créez votre agence</p>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="agency-name">Nom de l'agence</Label>
+            <Input
+              id="agency-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Atlas Cars"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Ville</Label>
+            <Select value={city} onValueChange={setCity}>
+              <SelectTrigger>
+                <SelectValue placeholder="Choisir une ville" />
+              </SelectTrigger>
+              <SelectContent>
+                {CITIES.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {c}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="agency-phone">Téléphone</Label>
+            <Input
+              id="agency-phone"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+212 6 12 34 56 78"
+            />
+          </div>
+          {error && (
+            <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
+              {error}
+            </p>
+          )}
+          <Button
+            type="submit"
+            className="w-full text-white"
+            style={{ backgroundColor: "#B67B57" }}
+            disabled={submitting}
+          >
+            {submitting ? "Création…" : "Créer mon agence"}
+          </Button>
+        </form>
+      </div>
+    </div>
   );
 }
 
-function VehicleGrid({ vehicles }: { vehicles: Vehicle[] }) {
-  const { t } = useI18n();
-  return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            {t.vehicles.sectionTitle}
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {vehicles.length} {t.vehicles.sectionSubtitle}
-          </p>
-        </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span className="font-medium">{t.vehicles.sortLabel}</span>
-          <Select defaultValue="recommended">
-            <SelectTrigger className="h-9 w-40">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="recommended">{t.vehicles.sortRecommended}</SelectItem>
-              <SelectItem value="price-asc">{t.vehicles.sortPriceAsc}</SelectItem>
-              <SelectItem value="price-desc">{t.vehicles.sortPriceDesc}</SelectItem>
-              <SelectItem value="rating">{t.vehicles.sortRating}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+function Dashboard({
+  agency,
+  onLogout,
+}: {
+  agency: Agency;
+  onLogout: () => void;
+}) {
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [tab, setTab] = useState("flotte");
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {vehicles.map((v) => (
-          <VehicleCard key={v.id} vehicle={v} />
-        ))}
-      </div>
-    </section>
-  );
-}
+  const loadVehicles = useCallback(async () => {
+    const { data } = await supabase
+      .from("vehicles")
+      .select()
+      .eq("agency_id", agency.id)
+      .order("created_at", { ascending: false });
+    setVehicles((data as Vehicle[]) ?? []);
+  }, [agency.id]);
 
-function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
-  const { t } = useI18n();
+  const loadBookings = useCallback(async () => {
+    const { data } = await supabase
+      .from("bookings")
+      .select()
+      .eq("agency_id", agency.id)
+      .order("created_at", { ascending: false });
+    setBookings((data as Booking[]) ?? []);
+  }, [agency.id]);
+
+  useEffect(() => {
+    loadVehicles();
+    loadBookings();
+  }, [loadVehicles, loadBookings]);
+
+  const availableCount = vehicles.filter((v) => v.status === "available").length;
+  const pendingBookings = bookings.filter((b) => b.status === "pending");
+  const confirmedRevenue = bookings
+    .filter((b) => b.status === "confirmed")
+    .reduce((sum, b) => sum + Number(b.total_price), 0);
+
   return (
-    <Card className="group overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-      <div className="relative aspect-[16/10] overflow-hidden bg-muted">
-        <img
-          src={vehicle.image}
-          alt={vehicle.model}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-        <Badge className="absolute start-3 top-3 bg-primary/90 text-primary-foreground">
-          {t.categories[vehicle.category] ?? vehicle.category}
-        </Badge>
-      </div>
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between gap-2">
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header
+        className="px-4 py-5 sm:px-6 lg:px-8"
+        style={{ backgroundColor: "#0C2340" }}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
           <div>
-            <h3 className="text-lg font-semibold leading-tight text-foreground">
-              {vehicle.model}
-            </h3>
-            <p className="mt-0.5 text-sm text-muted-foreground">{vehicle.agency}</p>
+            <h1 className="text-xl font-bold text-white">{agency.name}</h1>
+            <p className="text-sm text-white/60">{agency.city}</p>
           </div>
-          <div className="flex items-center gap-1 rounded-md bg-accent/10 px-2 py-1">
-            <Star className="h-3.5 w-3.5 fill-accent text-accent" />
-            <span className="text-sm font-semibold text-accent-foreground">
-              {vehicle.rating.toFixed(1)}
-            </span>
-          </div>
-        </div>
-        <div className="mt-5 flex items-end justify-between">
-          <div>
-            <span className="text-2xl font-bold text-primary">
-              {vehicle.pricePerDay}
-            </span>
-            <span className="ms-1 text-sm text-muted-foreground">{t.vehicles.perDay}</span>
-          </div>
-          <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
-            {t.vehicles.book}
+          <Button
+            variant="outline"
+            onClick={onLogout}
+            className="border-white/30 text-white hover:bg-white/10 hover:text-white"
+          >
+            Déconnexion
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Stats */}
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <StatCard label="Véhicules" value={vehicles.length.toString()} />
+          <StatCard label="Disponibles" value={availableCount.toString()} />
+          <StatCard
+            label="Réservations en attente"
+            value={pendingBookings.length.toString()}
+          />
+          <StatCard
+            label="Revenus confirmés"
+            value={`${confirmedRevenue.toLocaleString("fr-FR")} MAD`}
+          />
+        </div>
+
+        {/* Tabs */}
+        <Tabs value={tab} onValueChange={setTab} className="mt-8">
+          <TabsList>
+            <TabsTrigger value="flotte">Ma flotte</TabsTrigger>
+            <TabsTrigger value="reservations">Réservations</TabsTrigger>
+            <TabsTrigger value="facturation">Facturation</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="flotte" className="mt-6">
+            <FleetTab
+              agencyId={agency.id}
+              vehicles={vehicles}
+              onChanged={loadVehicles}
+            />
+          </TabsContent>
+
+          <TabsContent value="reservations" className="mt-6">
+            <BookingsTab
+              agencyId={agency.id}
+              vehicles={vehicles}
+              bookings={bookings}
+              onChanged={loadBookings}
+            />
+          </TabsContent>
+
+          <TabsContent value="facturation" className="mt-6">
+            <FacturationTab agencyId={agency.id} bookings={bookings} />
+          </TabsContent>
+        </Tabs>
+      </main>
+    </div>
   );
 }
 
-function WhyTwiza() {
-  const { t } = useI18n();
-  const features = [
-    { icon: BadgePercent, title: t.why.f1Title, desc: t.why.f1Desc },
-    { icon: ShieldCheck, title: t.why.f2Title, desc: t.why.f2Desc },
-    { icon: Headset, title: t.why.f3Title, desc: t.why.f3Desc },
-  ];
-
+function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <section className="bg-secondary/50 py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            {t.why.title}
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t.why.subtitle}
-          </p>
-        </div>
-        <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
-          {features.map((f) => {
-            const Icon = f.icon;
-            return (
-              <div
-                key={f.title}
-                className="rounded-xl border border-border/60 bg-card p-6 text-center shadow-sm transition-shadow hover:shadow-md"
-              >
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent/10">
-                  <Icon className="h-6 w-6 text-accent" />
-                </div>
-                <h3 className="mt-4 text-lg font-semibold text-foreground">
-                  {f.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {f.desc}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
+    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      <p className="text-sm text-gray-500">{label}</p>
+      <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
+    </div>
   );
 }
 
-function Footer() {
-  const { t } = useI18n();
-  return (
-    <footer className="bg-primary text-primary-foreground">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-primary">
-                <Car className="h-5 w-5" />
-              </div>
-              <span className="text-lg font-bold">Twiza Mobility</span>
-            </div>
-            <p className="mt-4 text-sm text-primary-foreground/60">
-              {t.footer.tagline}
-            </p>
-          </div>
-          <FooterCol
-            title={t.footer.citiesTitle}
-            links={cities.slice(7, 12).map((c) => t.cities[c])}
-          />
-          <FooterCol
-            title={t.footer.companyTitle}
-            links={[t.footer.about, t.footer.careers, t.footer.press, t.footer.partners]}
-          />
-          <FooterCol
-            title={t.footer.helpTitle}
-            links={[t.footer.helpCenter, t.footer.contact, t.footer.terms, t.footer.privacy]}
-          />
-        </div>
-        <div className="mt-10 border-t border-primary-foreground/10 pt-6 text-center text-sm text-primary-foreground/50">
-          © {new Date().getFullYear()} Twiza Mobility. {t.footer.rights}
-        </div>
-      </div>
-    </footer>
-  );
-}
+function FleetTab({
+  agencyId,
+  vehicles,
+  onChanged,
+}: {
+  agencyId: string;
+  vehicles: Vehicle[];
+  onChanged: () => void;
+}) {
+  const [open, setOpen] = useState(false);
 
-function FooterCol({ title, links }: { title: string; links: string[] }) {
+  async function toggleStatus(v: Vehicle) {
+    const newStatus = v.status === "available" ? "unavailable" : "available";
+    await supabase
+      .from("vehicles")
+      .update({ status: newStatus })
+      .eq("id", v.id);
+    onChanged();
+  }
+
+  async function deleteVehicle(id: string) {
+    await supabase.from("vehicles").delete().eq("id", id);
+    onChanged();
+  }
+
   return (
     <div>
-      <h4 className="text-sm font-semibold uppercase tracking-wider text-accent">
-        {title}
-      </h4>
-      <ul className="mt-4 space-y-2">
-        {links.map((l) => (
-          <li key={l}>
-            <a
-              href="#"
-              className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
+      <div className="mb-6">
+        <AddVehicleDialog
+          agencyId={agencyId}
+          open={open}
+          setOpen={setOpen}
+          onAdded={onChanged}
+        />
+      </div>
+
+      {vehicles.length === 0 ? (
+        <p className="text-gray-500">Aucun véhicule pour le moment.</p>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {vehicles.map((v) => (
+            <div
+              key={v.id}
+              className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
             >
-              {l}
-            </a>
-          </li>
-        ))}
-      </ul>
+              {v.photos && v.photos.length > 0 ? (
+                <img
+                  src={v.photos[0]}
+                  alt={`${v.brand} ${v.model}`}
+                  className="mb-4 h-40 w-full rounded-lg object-cover"
+                />
+              ) : (
+                <div className="mb-4 flex h-40 w-full items-center justify-center rounded-lg bg-gray-100 text-sm text-gray-400">
+                  Aucune photo
+                </div>
+              )}
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    {v.brand} {v.model}
+                  </h3>
+                  <p className="text-sm text-gray-500">{v.year}</p>
+                </div>
+                <button onClick={() => toggleStatus(v)}>
+                  <Badge
+                    className={
+                      v.status === "available"
+                        ? "bg-green-100 text-green-700 hover:bg-green-200"
+                        : "bg-gray-200 text-gray-600 hover:bg-gray-300"
+                    }
+                  >
+                    {v.status === "available" ? "Disponible" : "Indisponible"}
+                  </Badge>
+                </button>
+              </div>
+              <div className="mt-4 space-y-1 text-sm text-gray-600">
+                <p>
+                  {v.category} · {v.transmission} · {v.fuel} · {v.seats} places
+                </p>
+                <p>Immatriculation : {v.plate}</p>
+              </div>
+              <div className="mt-4 flex items-center justify-between">
+                <div>
+                  <span className="text-xl font-bold text-gray-900">
+                    {Number(v.price_per_day).toLocaleString("fr-FR")}
+                  </span>
+                  <span className="text-sm text-gray-500"> MAD/jour</span>
+                </div>
+                <button
+                  onClick={() => deleteVehicle(v.id)}
+                  className="text-sm font-medium text-red-600 hover:text-red-700"
+                >
+                  Supprimer
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-gray-400">
+                Caution : {Number(v.deposit).toLocaleString("fr-FR")} MAD
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AddVehicleDialog({
+  agencyId,
+  open,
+  setOpen,
+  onAdded,
+}: {
+  agencyId: string;
+  open: boolean;
+  setOpen: (v: boolean) => void;
+  onAdded: () => void;
+}) {
+  const [form, setForm] = useState({
+    brand: "",
+    model: "",
+    year: "",
+    plate: "",
+    category: "",
+    transmission: "",
+    fuel: "",
+    seats: "",
+    price_per_day: "",
+    deposit: "",
+  });
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
+
+  function update<K extends keyof typeof form>(key: K, value: string) {
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (
+      !form.brand ||
+      !form.model ||
+      !form.year ||
+      !form.plate ||
+      !form.category ||
+      !form.transmission ||
+      !form.fuel ||
+      !form.seats ||
+      !form.price_per_day ||
+      !form.deposit
+    ) {
+      setError("Veuillez remplir tous les champs.");
+      return;
+    }
+    setSubmitting(true);
+    const { data: inserted, error } = await supabase
+      .from("vehicles")
+      .insert({
+        agency_id: agencyId,
+        brand: form.brand,
+        model: form.model,
+        year: parseInt(form.year, 10),
+        plate: form.plate,
+        category: form.category,
+        transmission: form.transmission,
+        fuel: form.fuel,
+        seats: parseInt(form.seats, 10),
+        price_per_day: parseFloat(form.price_per_day),
+        deposit: parseFloat(form.deposit),
+        status: "available",
+      })
+      .select()
+      .single();
+    if (error) {
+      setSubmitting(false);
+      setError(error.message);
+      return;
+    }
+
+    // Upload photos, if any, then attach their public URLs to the vehicle
+    if (photoFiles.length > 0 && inserted) {
+      const urls: string[] = [];
+      for (let i = 0; i < photoFiles.length; i++) {
+        const file = photoFiles[i];
+        const ext = file.name.split(".").pop();
+        const path = `${inserted.id}/${Date.now()}-${i}.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from("vehicle-photos")
+          .upload(path, file);
+        if (!uploadError) {
+          const { data: publicUrl } = supabase.storage
+            .from("vehicle-photos")
+            .getPublicUrl(path);
+          urls.push(publicUrl.publicUrl);
+        }
+      }
+      if (urls.length > 0) {
+        await supabase
+          .from("vehicles")
+          .update({ photos: urls })
+          .eq("id", inserted.id);
+      }
+    }
+
+    setSubmitting(false);
+    setForm({
+      brand: "",
+      model: "",
+      year: "",
+      plate: "",
+      category: "",
+      transmission: "",
+      fuel: "",
+      seats: "",
+      price_per_day: "",
+      deposit: "",
+    });
+    setPhotoFiles([]);
+    setOpen(false);
+    onAdded();
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button
+          className="text-white"
+          style={{ backgroundColor: "#B67B57" }}
+        >
+          + Ajouter un véhicule
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Ajouter un véhicule</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="v-brand">Marque</Label>
+              <Input
+                id="v-brand"
+                value={form.brand}
+                onChange={(e) => update("brand", e.target.value)}
+                placeholder="Renault"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="v-model">Modèle</Label>
+              <Input
+                id="v-model"
+                value={form.model}
+                onChange={(e) => update("model", e.target.value)}
+                placeholder="Clio 5"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="v-year">Année</Label>
+              <Input
+                id="v-year"
+                type="number"
+                value={form.year}
+                onChange={(e) => update("year", e.target.value)}
+                placeholder="2023"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="v-plate">Immatriculation</Label>
+              <Input
+                id="v-plate"
+                value={form.plate}
+                onChange={(e) => update("plate", e.target.value)}
+                placeholder="12345-A-6"
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label>Catégorie</Label>
+            <Select
+              value={form.category}
+              onValueChange={(v) => update("category", v)}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Choisir" />
+              </SelectTrigger>
+              <SelectContent>
+                {CATEGORIES.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {c}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Boîte</Label>
+              <Select
+                value={form.transmission}
+                onValueChange={(v) => update("transmission", v)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Choisir" />
+                </SelectTrigger>
+                <SelectContent>
+                  {TRANSMISSIONS.map((t) => (
+                    <SelectItem key={t} value={t}>
+                      {t}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Carburant</Label>
+              <Select
+                value={form.fuel}
+                onValueChange={(v) => update("fuel", v)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Choisir" />
+                </SelectTrigger>
+                <SelectContent>
+                  {FUELS.map((f) => (
+                    <SelectItem key={f} value={f}>
+                      {f}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="v-seats">Places</Label>
+              <Input
+                id="v-seats"
+                type="number"
+                value={form.seats}
+                onChange={(e) => update("seats", e.target.value)}
+                placeholder="5"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="v-price">Prix/jour (MAD)</Label>
+              <Input
+                id="v-price"
+                type="number"
+                value={form.price_per_day}
+                onChange={(e) => update("price_per_day", e.target.value)}
+                placeholder="300"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="v-deposit">Caution (MAD)</Label>
+              <Input
+                id="v-deposit"
+                type="number"
+                value={form.deposit}
+                onChange={(e) => update("deposit", e.target.value)}
+                placeholder="2000"
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="v-photos">Photos de l'annonce</Label>
+            <Input
+              id="v-photos"
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) =>
+                setPhotoFiles(e.target.files ? Array.from(e.target.files) : [])
+              }
+            />
+            {photoFiles.length > 0 && (
+              <p className="text-xs text-gray-500">
+                {photoFiles.length} photo(s) sélectionnée(s) — la première sera la photo principale.
+              </p>
+            )}
+          </div>
+          {error && (
+            <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
+              {error}
+            </p>
+          )}
+          <Button
+            type="submit"
+            className="w-full text-white"
+            style={{ backgroundColor: "#B67B57" }}
+            disabled={submitting}
+          >
+            {submitting ? "Ajout…" : "Ajouter le véhicule"}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function BookingsTab({
+  agencyId,
+  vehicles,
+  bookings,
+  onChanged,
+}: {
+  agencyId: string;
+  vehicles: Vehicle[];
+  bookings: Booking[];
+  onChanged: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+
+  const statusLabel: Record<string, string> = {
+    pending: "En attente",
+    confirmed: "Confirmée",
+    cancelled: "Annulée",
+  };
+  const statusColor: Record<string, string> = {
+    pending: "bg-amber-100 text-amber-700",
+    confirmed: "bg-green-100 text-green-700",
+    cancelled: "bg-red-100 text-red-700",
+  };
+  const sourceLabel: Record<string, string> = {
+    comparateur: "Comparateur Twiza",
+    direct: "Client direct",
+  };
+  const sourceColor: Record<string, string> = {
+    comparateur: "bg-blue-100 text-blue-700",
+    direct: "bg-gray-100 text-gray-600",
+  };
+
+  return (
+    <div>
+      <div className="mb-6">
+        <AddBookingDialog
+          agencyId={agencyId}
+          vehicles={vehicles}
+          open={open}
+          setOpen={setOpen}
+          onAdded={onChanged}
+        />
+      </div>
+
+      {bookings.length === 0 ? (
+        <p className="text-gray-500">Aucune réservation pour le moment.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+          <table className="w-full text-sm">
+            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
+              <tr>
+                <th className="px-4 py-3 font-medium">Client</th>
+                <th className="px-4 py-3 font-medium">Téléphone</th>
+                <th className="px-4 py-3 font-medium">Du</th>
+                <th className="px-4 py-3 font-medium">Au</th>
+                <th className="px-4 py-3 font-medium">Prix total</th>
+                <th className="px-4 py-3 font-medium">Origine</th>
+                <th className="px-4 py-3 font-medium">Statut</th>
+                <th className="px-4 py-3 font-medium">Contrat</th>
+                <th className="px-4 py-3 font-medium">État des lieux</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {bookings.map((b) => (
+                <tr key={b.id} className="text-gray-700">
+                  <td className="px-4 py-3 font-medium">{b.customer_name}</td>
+                  <td className="px-4 py-3">{b.customer_phone ?? "—"}</td>
+                  <td className="px-4 py-3">{b.start_date}</td>
+                  <td className="px-4 py-3">{b.end_date}</td>
+                  <td className="px-4 py-3 font-semibold">
+                    {Number(b.total_price).toLocaleString("fr-FR")} MAD
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge className={sourceColor[b.source] ?? "bg-gray-100"}>
+                      {sourceLabel[b.source] ?? b.source}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge className={statusColor[b.status] ?? "bg-gray-100"}>
+                      {statusLabel[b.status] ?? b.status}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/agence/contrat/${b.id}`}
+                      target="_blank"
+                      className="text-sm font-medium hover:underline"
+                      style={{ color: "#B67B57" }}
+                    >
+                      Contrat
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/agence/etat-des-lieux/${b.id}`}
+                      className="text-sm font-medium hover:underline"
+                      style={{ color: "#B67B57" }}
+                    >
+                      Ouvrir
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AddBookingDialog({
+  agencyId,
+  vehicles,
+  open,
+  setOpen,
+  onAdded,
+}: {
+  agencyId: string;
+  vehicles: Vehicle[];
+  open: boolean;
+  setOpen: (v: boolean) => void;
+  onAdded: () => void;
+}) {
+  const emptyForm = {
+    customer_name: "",
+    customer_phone: "",
+    customer_email: "",
+    vehicle_id: "",
+    start_date: "",
+    end_date: "",
+    total_price: "",
+    source: "direct" as "direct" | "comparateur",
+  };
+  const [form, setForm] = useState(emptyForm);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  function daysBetween(): number {
+    if (!form.start_date || !form.end_date) return 0;
+    const s = new Date(form.start_date);
+    const e = new Date(form.end_date);
+    const diff = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24));
+    return Math.max(diff, 1);
+  }
+
+  function handleVehicleChange(vehicleId: string) {
+    update("vehicle_id", vehicleId);
+    const vehicle = vehicles.find((v) => v.id === vehicleId);
+    if (vehicle && form.start_date && form.end_date) {
+      const n = daysBetween();
+      update("total_price", (n * Number(vehicle.price_per_day)).toString());
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (
+      !form.customer_name ||
+      !form.start_date ||
+      !form.end_date ||
+      !form.total_price
+    ) {
+      setError("Veuillez remplir au moins le client, les dates et le prix.");
+      return;
+    }
+    setSubmitting(true);
+    const { error } = await supabase.from("bookings").insert({
+      agency_id: agencyId,
+      customer_name: form.customer_name,
+      customer_phone: form.customer_phone || null,
+      customer_email: form.customer_email || null,
+      vehicle_id: form.vehicle_id || null,
+      start_date: form.start_date,
+      end_date: form.end_date,
+      total_price: parseFloat(form.total_price),
+      status: "pending",
+      source: form.source,
+    });
+    setSubmitting(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setForm(emptyForm);
+    setOpen(false);
+    onAdded();
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+          + Nouvelle réservation
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Nouvelle réservation</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="b-name">Nom du client</Label>
+            <Input
+              id="b-name"
+              value={form.customer_name}
+              onChange={(e) => update("customer_name", e.target.value)}
+              placeholder="Mohamed Alaoui"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="b-phone">Téléphone</Label>
+              <Input
+                id="b-phone"
+                value={form.customer_phone}
+                onChange={(e) => update("customer_phone", e.target.value)}
+                placeholder="+212 6 12 34 56 78"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="b-email">Email</Label>
+              <Input
+                id="b-email"
+                type="email"
+                value={form.customer_email}
+                onChange={(e) => update("customer_email", e.target.value)}
+                placeholder="client@email.com"
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label>Véhicule</Label>
+            <Select value={form.vehicle_id} onValueChange={handleVehicleChange}>
+              <SelectTrigger>
+                <SelectValue placeholder="Choisir un véhicule" />
+              </SelectTrigger>
+              <SelectContent>
+                {vehicles.map((v) => (
+                  <SelectItem key={v.id} value={v.id}>
+                    {v.brand} {v.model} — {v.plate}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="b-start">Date de début</Label>
+              <Input
+                id="b-start"
+                type="date"
+                value={form.start_date}
+                onChange={(e) => {
+                  update("start_date", e.target.value);
+                }}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="b-end">Date de fin</Label>
+              <Input
+                id="b-end"
+                type="date"
+                value={form.end_date}
+                onChange={(e) => {
+                  update("end_date", e.target.value);
+                }}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="b-price">Prix total (MAD)</Label>
+              <Input
+                id="b-price"
+                type="number"
+                value={form.total_price}
+                onChange={(e) => update("total_price", e.target.value)}
+                placeholder="1200"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Origine de la réservation</Label>
+              <Select
+                value={form.source}
+                onValueChange={(v) => update("source", v as "direct" | "comparateur")}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="direct">Client direct (pas de commission)</SelectItem>
+                  <SelectItem value="comparateur">
+                    Comparateur Twiza (commission 30 DH/jour)
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          {error && (
+            <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
+              {error}
+            </p>
+          )}
+          <Button
+            type="submit"
+            className="w-full text-white"
+            style={{ backgroundColor: "#B67B57" }}
+            disabled={submitting}
+          >
+            {submitting ? "Création…" : "Créer la réservation"}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function FacturationTab({
+  agencyId,
+  bookings,
+}: {
+  agencyId: string;
+  bookings: Booking[];
+}) {
+  const SUBSCRIPTION_FEE = 150;
+  const COMMISSION_PER_DAY = 30;
+
+  function daysBetween(start: string, end: string): number {
+    const s = new Date(start);
+    const e = new Date(end);
+    const diff = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24));
+    return Math.max(diff, 1);
+  }
+
+  // Group comparateur-sourced, confirmed bookings by month (based on start_date)
+  const byMonth = new Map<string, { count: number; days: number; commission: number }>();
+  bookings
+    .filter((b) => b.source === "comparateur" && b.status !== "cancelled")
+    .forEach((b) => {
+      const monthKey = b.start_date.slice(0, 7); // YYYY-MM
+      const days = daysBetween(b.start_date, b.end_date);
+      const commission = days * COMMISSION_PER_DAY;
+      const existing = byMonth.get(monthKey) ?? { count: 0, days: 0, commission: 0 };
+      byMonth.set(monthKey, {
+        count: existing.count + 1,
+        days: existing.days + days,
+        commission: existing.commission + commission,
+      });
+    });
+
+  const months = Array.from(byMonth.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+
+  async function generateInvoice(monthKey: string, commission: number) {
+    const periodMonth = `${monthKey}-01`;
+    const total = SUBSCRIPTION_FEE + commission;
+    await supabase.from("invoices").upsert(
+      {
+        agency_id: agencyId,
+        period_month: periodMonth,
+        subscription_amount: SUBSCRIPTION_FEE,
+        commission_amount: commission,
+        total_amount: total,
+        status: "pending",
+      },
+      { onConflict: "agency_id,period_month" }
+    );
+  }
+
+  function formatMonth(monthKey: string): string {
+    const [y, m] = monthKey.split("-");
+    return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("fr-FR", {
+      month: "long",
+      year: "numeric",
+    });
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">Comment ça marche</h3>
+        <p className="mt-2 text-sm text-gray-600">
+          Chaque mois : un abonnement fixe de {SUBSCRIPTION_FEE} DH, plus une
+          commission de {COMMISSION_PER_DAY} DH par jour de location, uniquement
+          sur les réservations venues du comparateur Twiza. Vos clients directs ne
+          sont jamais commissionnés.
+        </p>
+      </div>
+
+      {months.length === 0 ? (
+        <p className="text-gray-500">
+          Aucune réservation issue du comparateur pour le moment. La facturation
+          apparaîtra ici dès la première réservation Twiza.
+        </p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+          <table className="w-full text-sm">
+            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
+              <tr>
+                <th className="px-4 py-3 font-medium">Mois</th>
+                <th className="px-4 py-3 font-medium">Réservations Twiza</th>
+                <th className="px-4 py-3 font-medium">Jours facturés</th>
+                <th className="px-4 py-3 font-medium">Abonnement</th>
+                <th className="px-4 py-3 font-medium">Commission</th>
+                <th className="px-4 py-3 font-medium">Total</th>
+                <th className="px-4 py-3 font-medium"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {months.map(([monthKey, data]) => (
+                <tr key={monthKey} className="text-gray-700">
+                  <td className="px-4 py-3 font-medium capitalize">
+                    {formatMonth(monthKey)}
+                  </td>
+                  <td className="px-4 py-3">{data.count}</td>
+                  <td className="px-4 py-3">{data.days}</td>
+                  <td className="px-4 py-3">{SUBSCRIPTION_FEE} MAD</td>
+                  <td className="px-4 py-3">
+                    {data.commission.toLocaleString("fr-FR")} MAD
+                  </td>
+                  <td className="px-4 py-3 font-semibold">
+                    {(SUBSCRIPTION_FEE + data.commission).toLocaleString("fr-FR")} MAD
+                  </td>
+                  <td className="px-4 py-3">
+                    <button
+                      onClick={() => generateInvoice(monthKey, data.commission)}
+                      className="text-sm font-medium hover:underline"
+                      style={{ color: "#B67B57" }}
+                    >
+                      Générer la facture
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

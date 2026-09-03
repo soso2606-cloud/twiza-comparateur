@@ -46,6 +46,7 @@ type Vehicle = {
   price_per_day: number;
   deposit: number;
   status: string;
+  photos: string[];
 };
 
 type Booking = {
@@ -392,6 +393,17 @@ function FleetTab({
               key={v.id}
               className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
             >
+              {v.photos && v.photos.length > 0 ? (
+                <img
+                  src={v.photos[0]}
+                  alt={`${v.brand} ${v.model}`}
+                  className="mb-4 h-40 w-full rounded-lg object-cover"
+                />
+              ) : (
+                <div className="mb-4 flex h-40 w-full items-center justify-center rounded-lg bg-gray-100 text-sm text-gray-400">
+                  Aucune photo
+                </div>
+              )}
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">
@@ -467,6 +479,7 @@ function AddVehicleDialog({
   });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
 
   function update<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -491,25 +504,56 @@ function AddVehicleDialog({
       return;
     }
     setSubmitting(true);
-    const { error } = await supabase.from("vehicles").insert({
-      agency_id: agencyId,
-      brand: form.brand,
-      model: form.model,
-      year: parseInt(form.year, 10),
-      plate: form.plate,
-      category: form.category,
-      transmission: form.transmission,
-      fuel: form.fuel,
-      seats: parseInt(form.seats, 10),
-      price_per_day: parseFloat(form.price_per_day),
-      deposit: parseFloat(form.deposit),
-      status: "available",
-    });
-    setSubmitting(false);
+    const { data: inserted, error } = await supabase
+      .from("vehicles")
+      .insert({
+        agency_id: agencyId,
+        brand: form.brand,
+        model: form.model,
+        year: parseInt(form.year, 10),
+        plate: form.plate,
+        category: form.category,
+        transmission: form.transmission,
+        fuel: form.fuel,
+        seats: parseInt(form.seats, 10),
+        price_per_day: parseFloat(form.price_per_day),
+        deposit: parseFloat(form.deposit),
+        status: "available",
+      })
+      .select()
+      .single();
     if (error) {
+      setSubmitting(false);
       setError(error.message);
       return;
     }
+
+    // Upload photos, if any, then attach their public URLs to the vehicle
+    if (photoFiles.length > 0 && inserted) {
+      const urls: string[] = [];
+      for (let i = 0; i < photoFiles.length; i++) {
+        const file = photoFiles[i];
+        const ext = file.name.split(".").pop();
+        const path = `${inserted.id}/${Date.now()}-${i}.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from("vehicle-photos")
+          .upload(path, file);
+        if (!uploadError) {
+          const { data: publicUrl } = supabase.storage
+            .from("vehicle-photos")
+            .getPublicUrl(path);
+          urls.push(publicUrl.publicUrl);
+        }
+      }
+      if (urls.length > 0) {
+        await supabase
+          .from("vehicles")
+          .update({ photos: urls })
+          .eq("id", inserted.id);
+      }
+    }
+
+    setSubmitting(false);
     setForm({
       brand: "",
       model: "",
@@ -522,6 +566,7 @@ function AddVehicleDialog({
       price_per_day: "",
       deposit: "",
     });
+    setPhotoFiles([]);
     setOpen(false);
     onAdded();
   }
@@ -669,6 +714,23 @@ function AddVehicleDialog({
                 placeholder="2000"
               />
             </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="v-photos">Photos de l'annonce</Label>
+            <Input
+              id="v-photos"
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) =>
+                setPhotoFiles(e.target.files ? Array.from(e.target.files) : [])
+              }
+            />
+            {photoFiles.length > 0 && (
+              <p className="text-xs text-gray-500">
+                {photoFiles.length} photo(s) sélectionnée(s) — la première sera la photo principale.
+              </p>
+            )}
           </div>
           {error && (
             <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
