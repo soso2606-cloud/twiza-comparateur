@@ -102,6 +102,10 @@ interface InvoiceData {
   status: string;
 }
 
+function formatDate(dateString: string) {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('fr-FR');
+}
 export function InvoicePDF({ data }: { data: InvoiceData }) {
   const typeLabel = data.type === "subscription" ? "Abonnement mensuel" : "Commission sur réservations";
 
