@@ -538,6 +538,9 @@ function AddVehicleDialog({
         const { error: uploadError } = await supabase.storage
           .from("vehicle-photos")
           .upload(path, file);
+          if (uploadError) {
+  console.error("Erreur upload photo:", uploadError);
+}
         if (!uploadError) {
           const { data: publicUrl } = supabase.storage
             .from("vehicle-photos")
@@ -545,18 +548,7 @@ function AddVehicleDialog({
           urls.push(publicUrl.publicUrl);
         }
       }
-      if (urls.length > 0) {
-  const { error: photoUpdateError } = await supabase
-    .from("vehicles")
-    .update({ photos: urls })
-    .eq("id", inserted.id);
-  if (photoUpdateError) {
-    console.error("Erreur mise à jour photos:", photoUpdateError);
-    setError(
-      `Véhicule créé, mais échec de l'enregistrement des photos : ${photoUpdateError.message}`
-    );
-  }
-}
+      
     }
 
     setSubmitting(false);
