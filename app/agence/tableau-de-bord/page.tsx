@@ -546,11 +546,17 @@ function AddVehicleDialog({
         }
       }
       if (urls.length > 0) {
-        await supabase
-          .from("vehicles")
-          .update({ photos: urls })
-          .eq("id", inserted.id);
-      }
+  const { error: photoUpdateError } = await supabase
+    .from("vehicles")
+    .update({ photos: urls })
+    .eq("id", inserted.id);
+  if (photoUpdateError) {
+    console.error("Erreur mise à jour photos:", photoUpdateError);
+    setError(
+      `Véhicule créé, mais échec de l'enregistrement des photos : ${photoUpdateError.message}`
+    );
+  }
+}
     }
 
     setSubmitting(false);
