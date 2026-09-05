@@ -229,6 +229,3 @@ export default function RecherchePage() {
     </Suspense>
   );
 }
-[dir="rtl"] body {
-  font-family: var(--font-arabic), sans-serif;
-}
