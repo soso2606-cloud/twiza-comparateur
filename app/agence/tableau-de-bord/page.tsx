@@ -488,6 +488,9 @@ function AddVehicleDialog({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    console.log("=== DEBUT handleSubmit ===");
+    console.log("photoFiles au moment du submit:", photoFiles);
+
     if (
       !form.brand ||
       !form.model ||
@@ -504,7 +507,8 @@ function AddVehicleDialog({
       return;
     }
     setSubmitting(true);
-    const { data: inserted, error } = await supabase
+
+    const { data: inserted, error: insertError } = await supabase
       .from("vehicles")
       .insert({
         agency_id: agencyId,
@@ -522,34 +526,68 @@ function AddVehicleDialog({
       })
       .select()
       .single();
-    if (error) {
+
+    console.log("Résultat insertion véhicule:", inserted, insertError);
+
+    if (insertError) {
       setSubmitting(false);
-      setError(error.message);
+      setError(insertError.message);
       return;
     }
 
     // Upload photos, if any, then attach their public URLs to the vehicle
+    console.log("Nombre de photos à envoyer:", photoFiles.length);
+    console.log("inserted existe:", !!inserted);
+
     if (photoFiles.length > 0 && inserted) {
       const urls: string[] = [];
       for (let i = 0; i < photoFiles.length; i++) {
         const file = photoFiles[i];
         const ext = file.name.split(".").pop();
         const path = `${inserted.id}/${Date.now()}-${i}.${ext}`;
+
+        console.log(`Envoi photo ${i} vers le chemin:`, path);
+
         const { error: uploadError } = await supabase.storage
           .from("vehicle-photos")
           .upload(path, file);
-          if (uploadError) {
-  console.error("Erreur upload photo:", uploadError);
-}
+
+        console.log(`Résultat envoi photo ${i}:`, uploadError);
+
         if (!uploadError) {
-          const { data: publicUrl } = supabase.storage
+          const { data: publicUrlData } = supabase.storage
             .from("vehicle-photos")
             .getPublicUrl(path);
-          urls.push(publicUrl.publicUrl);
+          console.log(`URL publique générée pour photo ${i}:`, publicUrlData.publicUrl);
+          urls.push(publicUrlData.publicUrl);
         }
       }
-      
+
+      console.log("Tableau urls final avant mise à jour:", urls);
+
+      if (urls.length > 0) {
+        const { data: updateData, error: photoUpdateError } = await supabase
+          .from("vehicles")
+          .update({ photos: urls })
+          .eq("id", inserted.id)
+          .select();
+
+        console.log("Résultat de la mise à jour photos:", updateData, photoUpdateError);
+
+        if (photoUpdateError) {
+          console.error("Erreur mise à jour photos:", photoUpdateError);
+          setError(
+            `Véhicule créé, mais échec de l'enregistrement des photos : ${photoUpdateError.message}`
+          );
+        }
+      } else {
+        console.warn("Le tableau urls est vide, aucune mise à jour envoyée.");
+      }
+    } else {
+      console.warn("Condition non remplie : pas de photos ou pas de véhicule inséré.");
     }
+
+    console.log("=== FIN handleSubmit ===");
 
     setSubmitting(false);
     setForm({
@@ -720,9 +758,11 @@ function AddVehicleDialog({
               type="file"
               accept="image/*"
               multiple
-              onChange={(e) =>
-                setPhotoFiles(e.target.files ? Array.from(e.target.files) : [])
-              }
+              onChange={(e) => {
+                const files = e.target.files ? Array.from(e.target.files) : [];
+                console.log("Fichiers sélectionnés dans le champ:", files);
+                setPhotoFiles(files);
+              }}
             />
             {photoFiles.length > 0 && (
               <p className="text-xs text-gray-500">
@@ -1089,12 +1129,11 @@ function FacturationTab({
     return Math.max(diff, 1);
   }
 
-  // Group comparateur-sourced, confirmed bookings by month (based on start_date)
   const byMonth = new Map<string, { count: number; days: number; commission: number }>();
   bookings
     .filter((b) => b.source === "comparateur" && b.status !== "cancelled")
     .forEach((b) => {
-      const monthKey = b.start_date.slice(0, 7); // YYYY-MM
+      const monthKey = b.start_date.slice(0, 7);
       const days = daysBetween(b.start_date, b.end_date);
       const commission = days * COMMISSION_PER_DAY;
       const existing = byMonth.get(monthKey) ?? { count: 0, days: 0, commission: 0 };
