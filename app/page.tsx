@@ -1,10 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabaseClient";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -14,54 +11,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import Link from "next/link";
-
-type Agency = {
-  id: string;
-  owner_id: string;
-  name: string;
-  city: string;
-  phone: string | null;
-};
-
-type Vehicle = {
-  id: string;
-  agency_id: string;
-  brand: string;
-  model: string;
-  year: number;
-  plate: string;
-  category: string;
-  transmission: string;
-  fuel: string;
-  seats: number;
-  price_per_day: number;
-  deposit: number;
-  status: string;
-  photos: string[];
-};
-
-type Booking = {
-  id: string;
-  agency_id: string;
-  customer_name: string;
-  customer_phone: string | null;
-  customer_email: string | null;
-  vehicle_id: string | null;
-  start_date: string;
-  end_date: string;
-  total_price: number;
-  status: string;
-  source: "comparateur" | "direct";
-};
 
 const CITIES = [
   "Casablanca",
@@ -84,189 +35,23 @@ const CITIES = [
   "Essaouira",
 ];
 
-const CATEGORIES = ["Citadine", "Berline", "SUV", "Utilitaire", "4x4", "Prestige"];
-const TRANSMISSIONS = ["manuelle", "automatique"];
-const FUELS = ["diesel", "essence", "hybride", "électrique"];
-
-export default function TableauDeBordPage() {
+export default function HomePage() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [agency, setAgency] = useState<Agency | null>(null);
-
-  useEffect(() => {
-    (async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        router.push("/agence/connexion");
-        return;
-      }
-      const { data } = await supabase
-        .from("agencies")
-        .select()
-        .eq("owner_id", user.id)
-        .maybeSingle();
-      setAgency(data as Agency | null);
-      setLoading(false);
-    })();
-  }, [router]);
-
-  if (loading) {
-    return (
-      <div
-        className="flex min-h-screen items-center justify-center"
-        style={{ backgroundColor: "#0C2340" }}
-      >
-        <p className="text-white/70">Chargement…</p>
-      </div>
-    );
-  }
-
-  if (!agency) {
-    return <OnboardingForm onCreated={(a) => setAgency(a)} />;
-  }
-
-  return <Dashboard agency={agency} onLogout={async () => {
-    await supabase.auth.signOut();
-    router.push("/agence/connexion");
-  }} />;
-}
-
-function OnboardingForm({ onCreated }: { onCreated: (a: Agency) => void }) {
-  const [name, setName] = useState("");
   const [city, setCity] = useState("");
-  const [phone, setPhone] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (!name || !city) {
-      setError("Veuillez remplir le nom et la ville.");
+    if (!city || !startDate || !endDate) {
+      setError("Merci de choisir une ville et des dates.");
       return;
     }
-    setSubmitting(true);
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-    const { data, error } = await supabase
-      .from("agencies")
-      .insert({ name, city, phone, owner_id: user.id })
-      .select()
-      .single();
-    setSubmitting(false);
-    if (error) {
-      setError(error.message);
-      return;
-    }
-    onCreated(data as Agency);
+    const params = new URLSearchParams({ city, start: startDate, end: endDate });
+    router.push(`/recherche?${params.toString()}`);
   }
-
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center px-4 py-12"
-      style={{ backgroundColor: "#0C2340" }}
-    >
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
-        <div className="mb-6 text-center">
-          <h1 className="text-2xl font-bold text-gray-900">Twiza Mobility</h1>
-          <p className="mt-1 text-sm text-gray-500">Créez votre agence</p>
-        </div>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="agency-name">Nom de l'agence</Label>
-            <Input
-              id="agency-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Atlas Cars"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>Ville</Label>
-            <Select value={city} onValueChange={setCity}>
-              <SelectTrigger>
-                <SelectValue placeholder="Choisir une ville" />
-              </SelectTrigger>
-              <SelectContent>
-                {CITIES.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="agency-phone">Téléphone</Label>
-            <Input
-              id="agency-phone"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+212 6 12 34 56 78"
-            />
-          </div>
-          {error && (
-            <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
-              {error}
-            </p>
-          )}
-          <Button
-            type="submit"
-            className="w-full text-white"
-            style={{ backgroundColor: "#B67B57" }}
-            disabled={submitting}
-          >
-            {submitting ? "Création…" : "Créer mon agence"}
-          </Button>
-        </form>
-      </div>
-    </div>
-  );
-}
-
-function Dashboard({
-  agency,
-  onLogout,
-}: {
-  agency: Agency;
-  onLogout: () => void;
-}) {
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [tab, setTab] = useState("flotte");
-
-  const loadVehicles = useCallback(async () => {
-    const { data } = await supabase
-      .from("vehicles")
-      .select()
-      .eq("agency_id", agency.id)
-      .order("created_at", { ascending: false });
-    setVehicles((data as Vehicle[]) ?? []);
-  }, [agency.id]);
-
-  const loadBookings = useCallback(async () => {
-    const { data } = await supabase
-      .from("bookings")
-      .select()
-      .eq("agency_id", agency.id)
-      .order("created_at", { ascending: false });
-    setBookings((data as Booking[]) ?? []);
-  }, [agency.id]);
-
-  useEffect(() => {
-    loadVehicles();
-    loadBookings();
-  }, [loadVehicles, loadBookings]);
-
-  const availableCount = vehicles.filter((v) => v.status === "available").length;
-  const pendingBookings = bookings.filter((b) => b.status === "pending");
-  const confirmedRevenue = bookings
-    .filter((b) => b.status === "confirmed")
-    .reduce((sum, b) => sum + Number(b.total_price), 0);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -276,924 +61,106 @@ function Dashboard({
         style={{ backgroundColor: "#0C2340" }}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold text-white">{agency.name}</h1>
-            <p className="text-sm text-white/60">{agency.city}</p>
-          </div>
-          <Button
-            variant="outline"
-            onClick={onLogout}
-            className="border-white/30 text-white hover:bg-white/10 hover:text-white"
-          >
-            Déconnexion
-          </Button>
+          <Link href="/" className="text-xl font-bold text-white">
+            Twiza Mobility
+          </Link>
+          <nav className="flex items-center gap-6 text-sm text-white/70">
+            <Link href="/" className="hover:text-white">Accueil</Link>
+            <Link href="/recherche" className="hover:text-white">Offres</Link>
+            <Link href="/agence/connexion" className="hover:text-white">Agences</Link>
+            <Link href="/aide" className="hover:text-white">Aide</Link>
+          </nav>
+          <Link href="/agence/connexion">
+            <Button
+              variant="outline"
+              className="border-white/30 text-white hover:bg-white/10 hover:text-white"
+            >
+              Espace agences
+            </Button>
+          </Link>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Stats */}
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatCard label="Véhicules" value={vehicles.length.toString()} />
-          <StatCard label="Disponibles" value={availableCount.toString()} />
-          <StatCard
-            label="Réservations en attente"
-            value={pendingBookings.length.toString()}
-          />
-          <StatCard
-            label="Revenus confirmés"
-            value={`${confirmedRevenue.toLocaleString("fr-FR")} MAD`}
-          />
+      {/* Hero + recherche */}
+      <section
+        className="px-4 py-16 sm:px-6 lg:px-8"
+        style={{ backgroundColor: "#0C2340" }}
+      >
+        <div className="mx-auto max-w-3xl text-center">
+          <h1 className="text-3xl font-bold text-white sm:text-4xl">
+            Louez une voiture partout au Maroc
+          </h1>
+          <p className="mt-3 text-white/70">
+            Comparez les agences locales, réservez en quelques clics.
+          </p>
         </div>
 
-        {/* Tabs */}
-        <Tabs value={tab} onValueChange={setTab} className="mt-8">
-          <TabsList>
-            <TabsTrigger value="flotte">Ma flotte</TabsTrigger>
-            <TabsTrigger value="reservations">Réservations</TabsTrigger>
-            <TabsTrigger value="facturation">Facturation</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="flotte" className="mt-6">
-            <FleetTab
-              agencyId={agency.id}
-              vehicles={vehicles}
-              onChanged={loadVehicles}
-            />
-          </TabsContent>
-
-          <TabsContent value="reservations" className="mt-6">
-            <BookingsTab
-              agencyId={agency.id}
-              vehicles={vehicles}
-              bookings={bookings}
-              onChanged={loadBookings}
-            />
-          </TabsContent>
-
-          <TabsContent value="facturation" className="mt-6">
-            <FacturationTab agencyId={agency.id} bookings={bookings} />
-          </TabsContent>
-        </Tabs>
-      </main>
-    </div>
-  );
-}
-
-function StatCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-      <p className="text-sm text-gray-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
-    </div>
-  );
-}
-
-function FleetTab({
-  agencyId,
-  vehicles,
-  onChanged,
-}: {
-  agencyId: string;
-  vehicles: Vehicle[];
-  onChanged: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-
-  async function toggleStatus(v: Vehicle) {
-    const newStatus = v.status === "available" ? "unavailable" : "available";
-    await supabase
-      .from("vehicles")
-      .update({ status: newStatus })
-      .eq("id", v.id);
-    onChanged();
-  }
-
-  async function deleteVehicle(id: string) {
-    await supabase.from("vehicles").delete().eq("id", id);
-    onChanged();
-  }
-
-  return (
-    <div>
-      <div className="mb-6">
-        <AddVehicleDialog
-          agencyId={agencyId}
-          open={open}
-          setOpen={setOpen}
-          onAdded={onChanged}
-        />
-      </div>
-
-      {vehicles.length === 0 ? (
-        <p className="text-gray-500">Aucun véhicule pour le moment.</p>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {vehicles.map((v) => (
-            <div
-              key={v.id}
-              className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
-            >
-              {v.photos && v.photos.length > 0 ? (
-                <img
-                  src={v.photos[0]}
-                  alt={`${v.brand} ${v.model}`}
-                  className="mb-4 h-40 w-full rounded-lg object-cover"
-                />
-              ) : (
-                <div className="mb-4 flex h-40 w-full items-center justify-center rounded-lg bg-gray-100 text-sm text-gray-400">
-                  Aucune photo
-                </div>
-              )}
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900">
-                    {v.brand} {v.model}
-                  </h3>
-                  <p className="text-sm text-gray-500">{v.year}</p>
-                </div>
-                <button onClick={() => toggleStatus(v)}>
-                  <Badge
-                    className={
-                      v.status === "available"
-                        ? "bg-green-100 text-green-700 hover:bg-green-200"
-                        : "bg-gray-200 text-gray-600 hover:bg-gray-300"
-                    }
-                  >
-                    {v.status === "available" ? "Disponible" : "Indisponible"}
-                  </Badge>
-                </button>
-              </div>
-              <div className="mt-4 space-y-1 text-sm text-gray-600">
-                <p>
-                  {v.category} · {v.transmission} · {v.fuel} · {v.seats} places
-                </p>
-                <p>Immatriculation : {v.plate}</p>
-              </div>
-              <div className="mt-4 flex items-center justify-between">
-                <div>
-                  <span className="text-xl font-bold text-gray-900">
-                    {Number(v.price_per_day).toLocaleString("fr-FR")}
-                  </span>
-                  <span className="text-sm text-gray-500"> MAD/jour</span>
-                </div>
-                <button
-                  onClick={() => deleteVehicle(v.id)}
-                  className="text-sm font-medium text-red-600 hover:text-red-700"
-                >
-                  Supprimer
-                </button>
-              </div>
-              <p className="mt-2 text-xs text-gray-400">
-                Caution : {Number(v.deposit).toLocaleString("fr-FR")} MAD
-              </p>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function AddVehicleDialog({
-  agencyId,
-  open,
-  setOpen,
-  onAdded,
-}: {
-  agencyId: string;
-  open: boolean;
-  setOpen: (v: boolean) => void;
-  onAdded: () => void;
-}) {
-  const [form, setForm] = useState({
-    brand: "",
-    model: "",
-    year: "",
-    plate: "",
-    category: "",
-    transmission: "",
-    fuel: "",
-    seats: "",
-    price_per_day: "",
-    deposit: "",
-  });
-  const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
-
-  function update<K extends keyof typeof form>(key: K, value: string) {
-    setForm((f) => ({ ...f, [key]: value }));
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    if (
-      !form.brand ||
-      !form.model ||
-      !form.year ||
-      !form.plate ||
-      !form.category ||
-      !form.transmission ||
-      !form.fuel ||
-      !form.seats ||
-      !form.price_per_day ||
-      !form.deposit
-    ) {
-      setError("Veuillez remplir tous les champs.");
-      return;
-    }
-    setSubmitting(true);
-    const { data: inserted, error } = await supabase
-      .from("vehicles")
-      .insert({
-        agency_id: agencyId,
-        brand: form.brand,
-        model: form.model,
-        year: parseInt(form.year, 10),
-        plate: form.plate,
-        category: form.category,
-        transmission: form.transmission,
-        fuel: form.fuel,
-        seats: parseInt(form.seats, 10),
-        price_per_day: parseFloat(form.price_per_day),
-        deposit: parseFloat(form.deposit),
-        status: "available",
-      })
-      .select()
-      .single();
-    if (error) {
-      setSubmitting(false);
-      setError(error.message);
-      return;
-    }
-
-    // Upload photos, if any, then attach their public URLs to the vehicle
-    if (photoFiles.length > 0 && inserted) {
-      const urls: string[] = [];
-      for (let i = 0; i < photoFiles.length; i++) {
-        const file = photoFiles[i];
-        const ext = file.name.split(".").pop();
-        const path = `${inserted.id}/${Date.now()}-${i}.${ext}`;
-        const { error: uploadError } = await supabase.storage
-          .from("vehicle-photos")
-          .upload(path, file);
-        if (!uploadError) {
-          const { data: publicUrl } = supabase.storage
-            .from("vehicle-photos")
-            .getPublicUrl(path);
-          urls.push(publicUrl.publicUrl);
-        }
-      }
-      if (urls.length > 0) {
-        await supabase
-          .from("vehicles")
-          .update({ photos: urls })
-          .eq("id", inserted.id);
-      }
-    }
-
-    setSubmitting(false);
-    setForm({
-      brand: "",
-      model: "",
-      year: "",
-      plate: "",
-      category: "",
-      transmission: "",
-      fuel: "",
-      seats: "",
-      price_per_day: "",
-      deposit: "",
-    });
-    setPhotoFiles([]);
-    setOpen(false);
-    onAdded();
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          className="text-white"
-          style={{ backgroundColor: "#B67B57" }}
+        <form
+          onSubmit={handleSearch}
+          className="mx-auto mt-8 max-w-3xl rounded-2xl bg-white p-6 shadow-2xl"
         >
-          + Ajouter un véhicule
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Ajouter un véhicule</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-2">
-              <Label htmlFor="v-brand">Marque</Label>
-              <Input
-                id="v-brand"
-                value={form.brand}
-                onChange={(e) => update("brand", e.target.value)}
-                placeholder="Renault"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="v-model">Modèle</Label>
-              <Input
-                id="v-model"
-                value={form.model}
-                onChange={(e) => update("model", e.target.value)}
-                placeholder="Clio 5"
-              />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="v-year">Année</Label>
-              <Input
-                id="v-year"
-                type="number"
-                value={form.year}
-                onChange={(e) => update("year", e.target.value)}
-                placeholder="2023"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="v-plate">Immatriculation</Label>
-              <Input
-                id="v-plate"
-                value={form.plate}
-                onChange={(e) => update("plate", e.target.value)}
-                placeholder="12345-A-6"
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label>Catégorie</Label>
-            <Select
-              value={form.category}
-              onValueChange={(v) => update("category", v)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Choisir" />
-              </SelectTrigger>
-              <SelectContent>
-                {CATEGORIES.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Boîte</Label>
-              <Select
-                value={form.transmission}
-                onValueChange={(v) => update("transmission", v)}
-              >
+              <Label>Ville</Label>
+              <Select value={city} onValueChange={setCity}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Choisir" />
+                  <SelectValue placeholder="Choisir une ville" />
                 </SelectTrigger>
                 <SelectContent>
-                  {TRANSMISSIONS.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t}
+                  {CITIES.map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Carburant</Label>
-              <Select
-                value={form.fuel}
-                onValueChange={(v) => update("fuel", v)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Choisir" />
-                </SelectTrigger>
-                <SelectContent>
-                  {FUELS.map((f) => (
-                    <SelectItem key={f} value={f}>
-                      {f}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="grid grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="v-seats">Places</Label>
+              <Label htmlFor="start-date">Date de début</Label>
               <Input
-                id="v-seats"
-                type="number"
-                value={form.seats}
-                onChange={(e) => update("seats", e.target.value)}
-                placeholder="5"
+                id="start-date"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="v-price">Prix/jour (MAD)</Label>
+              <Label htmlFor="end-date">Date de fin</Label>
               <Input
-                id="v-price"
-                type="number"
-                value={form.price_per_day}
-                onChange={(e) => update("price_per_day", e.target.value)}
-                placeholder="300"
+                id="end-date"
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="v-deposit">Caution (MAD)</Label>
-              <Input
-                id="v-deposit"
-                type="number"
-                value={form.deposit}
-                onChange={(e) => update("deposit", e.target.value)}
-                placeholder="2000"
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="v-photos">Photos de l'annonce</Label>
-            <Input
-              id="v-photos"
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) =>
-                setPhotoFiles(e.target.files ? Array.from(e.target.files) : [])
-              }
-            />
-            {photoFiles.length > 0 && (
-              <p className="text-xs text-gray-500">
-                {photoFiles.length} photo(s) sélectionnée(s) — la première sera la photo principale.
-              </p>
-            )}
           </div>
           {error && (
-            <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
+            <p className="mt-3 text-sm font-medium" style={{ color: "#B8442B" }}>
               {error}
             </p>
           )}
           <Button
             type="submit"
-            className="w-full text-white"
+            className="mt-5 w-full text-white"
             style={{ backgroundColor: "#B67B57" }}
-            disabled={submitting}
           >
-            {submitting ? "Ajout…" : "Ajouter le véhicule"}
+            Rechercher
           </Button>
         </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
+      </section>
 
-function BookingsTab({
-  agencyId,
-  vehicles,
-  bookings,
-  onChanged,
-}: {
-  agencyId: string;
-  vehicles: Vehicle[];
-  bookings: Booking[];
-  onChanged: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-
-  const statusLabel: Record<string, string> = {
-    pending: "En attente",
-    confirmed: "Confirmée",
-    cancelled: "Annulée",
-  };
-  const statusColor: Record<string, string> = {
-    pending: "bg-amber-100 text-amber-700",
-    confirmed: "bg-green-100 text-green-700",
-    cancelled: "bg-red-100 text-red-700",
-  };
-  const sourceLabel: Record<string, string> = {
-    comparateur: "Comparateur Twiza",
-    direct: "Client direct",
-  };
-  const sourceColor: Record<string, string> = {
-    comparateur: "bg-blue-100 text-blue-700",
-    direct: "bg-gray-100 text-gray-600",
-  };
-
-  return (
-    <div>
-      <div className="mb-6">
-        <AddBookingDialog
-          agencyId={agencyId}
-          vehicles={vehicles}
-          open={open}
-          setOpen={setOpen}
-          onAdded={onChanged}
-        />
-      </div>
-
-      {bookings.length === 0 ? (
-        <p className="text-gray-500">Aucune réservation pour le moment.</p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-          <table className="w-full text-sm">
-            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">Téléphone</th>
-                <th className="px-4 py-3 font-medium">Du</th>
-                <th className="px-4 py-3 font-medium">Au</th>
-                <th className="px-4 py-3 font-medium">Prix total</th>
-                <th className="px-4 py-3 font-medium">Origine</th>
-                <th className="px-4 py-3 font-medium">Statut</th>
-                <th className="px-4 py-3 font-medium">Contrat</th>
-                <th className="px-4 py-3 font-medium">État des lieux</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {bookings.map((b) => (
-                <tr key={b.id} className="text-gray-700">
-                  <td className="px-4 py-3 font-medium">{b.customer_name}</td>
-                  <td className="px-4 py-3">{b.customer_phone ?? "—"}</td>
-                  <td className="px-4 py-3">{b.start_date}</td>
-                  <td className="px-4 py-3">{b.end_date}</td>
-                  <td className="px-4 py-3 font-semibold">
-                    {Number(b.total_price).toLocaleString("fr-FR")} MAD
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge className={sourceColor[b.source] ?? "bg-gray-100"}>
-                      {sourceLabel[b.source] ?? b.source}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge className={statusColor[b.status] ?? "bg-gray-100"}>
-                      {statusLabel[b.status] ?? b.status}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/agence/contrat/${b.id}`}
-                      target="_blank"
-                      className="text-sm font-medium hover:underline"
-                      style={{ color: "#B67B57" }}
-                    >
-                      Contrat
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/agence/etat-des-lieux/${b.id}`}
-                      className="text-sm font-medium hover:underline"
-                      style={{ color: "#B67B57" }}
-                    >
-                      Ouvrir
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* Footer */}
+      <footer className="border-t border-gray-200 bg-white px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-sm text-gray-500 sm:flex-row">
+          <p>© {new Date().getFullYear()} Twiza Mobility</p>
+          <div className="flex gap-6">
+            <Link href="/" className="hover:text-gray-900">Accueil</Link>
+            <Link href="/recherche" className="hover:text-gray-900">Offres</Link>
+            <Link href="/agence/connexion" className="hover:text-gray-900">Agences</Link>
+            <Link href="/aide" className="hover:text-gray-900">Aide</Link>
+          </div>
         </div>
-      )}
-    </div>
-  );
-}
-
-function AddBookingDialog({
-  agencyId,
-  vehicles,
-  open,
-  setOpen,
-  onAdded,
-}: {
-  agencyId: string;
-  vehicles: Vehicle[];
-  open: boolean;
-  setOpen: (v: boolean) => void;
-  onAdded: () => void;
-}) {
-  const emptyForm = {
-    customer_name: "",
-    customer_phone: "",
-    customer_email: "",
-    vehicle_id: "",
-    start_date: "",
-    end_date: "",
-    total_price: "",
-    source: "direct" as "direct" | "comparateur",
-  };
-  const [form, setForm] = useState(emptyForm);
-  const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
-  function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
-    setForm((f) => ({ ...f, [key]: value }));
-  }
-
-  function daysBetween(): number {
-    if (!form.start_date || !form.end_date) return 0;
-    const s = new Date(form.start_date);
-    const e = new Date(form.end_date);
-    const diff = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24));
-    return Math.max(diff, 1);
-  }
-
-  function handleVehicleChange(vehicleId: string) {
-    update("vehicle_id", vehicleId);
-    const vehicle = vehicles.find((v) => v.id === vehicleId);
-    if (vehicle && form.start_date && form.end_date) {
-      const n = daysBetween();
-      update("total_price", (n * Number(vehicle.price_per_day)).toString());
-    }
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    if (
-      !form.customer_name ||
-      !form.start_date ||
-      !form.end_date ||
-      !form.total_price
-    ) {
-      setError("Veuillez remplir au moins le client, les dates et le prix.");
-      return;
-    }
-    setSubmitting(true);
-    const { error } = await supabase.from("bookings").insert({
-      agency_id: agencyId,
-      customer_name: form.customer_name,
-      customer_phone: form.customer_phone || null,
-      customer_email: form.customer_email || null,
-      vehicle_id: form.vehicle_id || null,
-      start_date: form.start_date,
-      end_date: form.end_date,
-      total_price: parseFloat(form.total_price),
-      status: "pending",
-      source: form.source,
-    });
-    setSubmitting(false);
-    if (error) {
-      setError(error.message);
-      return;
-    }
-    setForm(emptyForm);
-    setOpen(false);
-    onAdded();
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
-          + Nouvelle réservation
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Nouvelle réservation</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="b-name">Nom du client</Label>
-            <Input
-              id="b-name"
-              value={form.customer_name}
-              onChange={(e) => update("customer_name", e.target.value)}
-              placeholder="Mohamed Alaoui"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="b-phone">Téléphone</Label>
-              <Input
-                id="b-phone"
-                value={form.customer_phone}
-                onChange={(e) => update("customer_phone", e.target.value)}
-                placeholder="+212 6 12 34 56 78"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="b-email">Email</Label>
-              <Input
-                id="b-email"
-                type="email"
-                value={form.customer_email}
-                onChange={(e) => update("customer_email", e.target.value)}
-                placeholder="client@email.com"
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label>Véhicule</Label>
-            <Select value={form.vehicle_id} onValueChange={handleVehicleChange}>
-              <SelectTrigger>
-                <SelectValue placeholder="Choisir un véhicule" />
-              </SelectTrigger>
-              <SelectContent>
-                {vehicles.map((v) => (
-                  <SelectItem key={v.id} value={v.id}>
-                    {v.brand} {v.model} — {v.plate}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="b-start">Date de début</Label>
-              <Input
-                id="b-start"
-                type="date"
-                value={form.start_date}
-                onChange={(e) => {
-                  update("start_date", e.target.value);
-                }}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="b-end">Date de fin</Label>
-              <Input
-                id="b-end"
-                type="date"
-                value={form.end_date}
-                onChange={(e) => {
-                  update("end_date", e.target.value);
-                }}
-              />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="b-price">Prix total (MAD)</Label>
-              <Input
-                id="b-price"
-                type="number"
-                value={form.total_price}
-                onChange={(e) => update("total_price", e.target.value)}
-                placeholder="1200"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Origine de la réservation</Label>
-              <Select
-                value={form.source}
-                onValueChange={(v) => update("source", v as "direct" | "comparateur")}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="direct">Client direct (pas de commission)</SelectItem>
-                  <SelectItem value="comparateur">
-                    Comparateur Twiza (commission 30 DH/jour)
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          {error && (
-            <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
-              {error}
-            </p>
-          )}
-          <Button
-            type="submit"
-            className="w-full text-white"
-            style={{ backgroundColor: "#B67B57" }}
-            disabled={submitting}
-          >
-            {submitting ? "Création…" : "Créer la réservation"}
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function FacturationTab({
-  agencyId,
-  bookings,
-}: {
-  agencyId: string;
-  bookings: Booking[];
-}) {
-  const SUBSCRIPTION_FEE = 150;
-  const COMMISSION_PER_DAY = 30;
-
-  function daysBetween(start: string, end: string): number {
-    const s = new Date(start);
-    const e = new Date(end);
-    const diff = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24));
-    return Math.max(diff, 1);
-  }
-
-  // Group comparateur-sourced, confirmed bookings by month (based on start_date)
-  const byMonth = new Map<string, { count: number; days: number; commission: number }>();
-  bookings
-    .filter((b) => b.source === "comparateur" && b.status !== "cancelled")
-    .forEach((b) => {
-      const monthKey = b.start_date.slice(0, 7); // YYYY-MM
-      const days = daysBetween(b.start_date, b.end_date);
-      const commission = days * COMMISSION_PER_DAY;
-      const existing = byMonth.get(monthKey) ?? { count: 0, days: 0, commission: 0 };
-      byMonth.set(monthKey, {
-        count: existing.count + 1,
-        days: existing.days + days,
-        commission: existing.commission + commission,
-      });
-    });
-
-  const months = Array.from(byMonth.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-
-  async function generateInvoice(monthKey: string, commission: number) {
-    const periodMonth = `${monthKey}-01`;
-    const total = SUBSCRIPTION_FEE + commission;
-    await supabase.from("invoices").upsert(
-      {
-        agency_id: agencyId,
-        period_month: periodMonth,
-        subscription_amount: SUBSCRIPTION_FEE,
-        commission_amount: commission,
-        total_amount: total,
-        status: "pending",
-      },
-      { onConflict: "agency_id,period_month" }
-    );
-  }
-
-  function formatMonth(monthKey: string): string {
-    const [y, m] = monthKey.split("-");
-    return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("fr-FR", {
-      month: "long",
-      year: "numeric",
-    });
-  }
-
-  return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-gray-900">Comment ça marche</h3>
-        <p className="mt-2 text-sm text-gray-600">
-          Chaque mois : un abonnement fixe de {SUBSCRIPTION_FEE} DH, plus une
-          commission de {COMMISSION_PER_DAY} DH par jour de location, uniquement
-          sur les réservations venues du comparateur Twiza. Vos clients directs ne
-          sont jamais commissionnés.
-        </p>
-      </div>
-
-      {months.length === 0 ? (
-        <p className="text-gray-500">
-          Aucune réservation issue du comparateur pour le moment. La facturation
-          apparaîtra ici dès la première réservation Twiza.
-        </p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-          <table className="w-full text-sm">
-            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">Mois</th>
-                <th className="px-4 py-3 font-medium">Réservations Twiza</th>
-                <th className="px-4 py-3 font-medium">Jours facturés</th>
-                <th className="px-4 py-3 font-medium">Abonnement</th>
-                <th className="px-4 py-3 font-medium">Commission</th>
-                <th className="px-4 py-3 font-medium">Total</th>
-                <th className="px-4 py-3 font-medium"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {months.map(([monthKey, data]) => (
-                <tr key={monthKey} className="text-gray-700">
-                  <td className="px-4 py-3 font-medium capitalize">
-                    {formatMonth(monthKey)}
-                  </td>
-                  <td className="px-4 py-3">{data.count}</td>
-                  <td className="px-4 py-3">{data.days}</td>
-                  <td className="px-4 py-3">{SUBSCRIPTION_FEE} MAD</td>
-                  <td className="px-4 py-3">
-                    {data.commission.toLocaleString("fr-FR")} MAD
-                  </td>
-                  <td className="px-4 py-3 font-semibold">
-                    {(SUBSCRIPTION_FEE + data.commission).toLocaleString("fr-FR")} MAD
-                  </td>
-                  <td className="px-4 py-3">
-                    <button
-                      onClick={() => generateInvoice(monthKey, data.commission)}
-                      className="text-sm font-medium hover:underline"
-                      style={{ color: "#B67B57" }}
-                    >
-                      Générer la facture
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      </footer>
     </div>
   );
 }
