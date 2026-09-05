@@ -23,9 +23,7 @@ export default function RootLayout({
   return (
     <html lang="fr" dir="ltr" suppressHydrationWarning>
       <body className={`${inter.variable} ${notoSansArabic.variable} font-sans`}>
-        <style>{`
-          [dir="rtl"] body { font-family: var(--font-arabic), sans-serif; }
-        `}</style>
+        <style>{`[dir="rtl"] body { font-family: var(--font-arabic), sans-serif; }`}</style>
         <script
           dangerouslySetInnerHTML={{
             __html: `
