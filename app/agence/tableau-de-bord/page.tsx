@@ -365,10 +365,7 @@ function Dashboard({
             />
           </TabsContent>
           <TabsContent value="narsa" className="mt-6">
-            <ComingSoonTab
-              title="Vérification des amendes NARSA"
-              description="Recherche rapide des amendes par véhicule (copie automatique de la plaque), avec rapprochement automatique au contrat concerné selon la date."
-            />
+            <NarsaTab agencyId={agency.id} vehicles={vehicles} bookings={bookings} />
           </TabsContent>
           <TabsContent value="avis" className="mt-6">
             <AvisTab agencyId={agency.id} />
@@ -739,6 +736,289 @@ function BlacklistTab({
                   <td className="px-4 py-3">{e.reporting_agency_name}</td>
                   <td className="px-4 py-3">
                     {new Date(e.created_at).toLocaleDateString("fr-FR")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NarsaTab({
+  agencyId,
+  vehicles,
+  bookings,
+}: {
+  agencyId: string;
+  vehicles: Vehicle[];
+  bookings: Booking[];
+}) {
+  type Fine = {
+    id: string;
+    vehicle_id: string;
+    fine_date: string;
+    amount: number;
+    description: string | null;
+    matched_booking_id: string | null;
+  };
+
+  const [fines, setFines] = useState<Fine[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [copiedPlate, setCopiedPlate] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [selectedVehicleId, setSelectedVehicleId] = useState("");
+
+  const [form, setForm] = useState({
+    fine_date: "",
+    amount: "",
+    description: "",
+  });
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadFines = useCallback(async () => {
+    const { data } = await supabase
+      .from("fines")
+      .select()
+      .eq("agency_id", agencyId)
+      .order("fine_date", { ascending: false });
+    setFines((data as Fine[]) ?? []);
+    setLoading(false);
+  }, [agencyId]);
+
+  useEffect(() => {
+    loadFines();
+  }, [loadFines]);
+
+  async function copyPlate(plate: string) {
+    try {
+      await navigator.clipboard.writeText(plate);
+      setCopiedPlate(plate);
+      setTimeout(() => setCopiedPlate(null), 2000);
+    } catch {
+      setCopiedPlate(null);
+    }
+  }
+
+  function update<K extends keyof typeof form>(key: K, value: string) {
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  function findMatchingBooking(vehicleId: string, fineDate: string): string | null {
+    const match = bookings.find(
+      (b) =>
+        b.vehicle_id === vehicleId &&
+        b.start_date <= fineDate &&
+        b.end_date >= fineDate
+    );
+    return match ? match.id : null;
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+
+    if (!selectedVehicleId || !form.fine_date || !form.amount) {
+      setError("Merci de remplir le véhicule, la date et le montant.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    const matchedBookingId = findMatchingBooking(selectedVehicleId, form.fine_date);
+
+    const { error: insertError } = await supabase.from("fines").insert({
+      agency_id: agencyId,
+      vehicle_id: selectedVehicleId,
+      fine_date: form.fine_date,
+      amount: parseFloat(form.amount),
+      description: form.description || null,
+      matched_booking_id: matchedBookingId,
+    });
+
+    setSubmitting(false);
+
+    if (insertError) {
+      setError("Une erreur est survenue. Merci de réessayer.");
+      return;
+    }
+
+    setForm({ fine_date: "", amount: "", description: "" });
+    setSelectedVehicleId("");
+    setOpen(false);
+    loadFines();
+  }
+
+  function vehicleLabel(vehicleId: string): string {
+    const v = vehicles.find((v) => v.id === vehicleId);
+    return v ? `${v.brand} ${v.model} — ${v.plate}` : "Véhicule inconnu";
+  }
+
+  function bookingLabel(bookingId: string | null): string {
+    if (!bookingId) return "Aucune réservation correspondante";
+    const b = bookings.find((b) => b.id === bookingId);
+    return b ? `${b.customer_name} (${b.start_date} → ${b.end_date})` : "—";
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">
+          Comment ça marche
+        </h3>
+        <p className="mt-2 text-sm text-gray-600">
+          Copiez la plaque d'un véhicule pour vérifier ses amendes sur le site
+          NARSA (aucune API officielle n'existe, la vérification se fait
+          manuellement). Enregistrez ensuite l'amende trouvée : elle sera
+          automatiquement rapprochée de la réservation correspondante selon
+          la date.
+        </p>
+      </div>
+
+      <div>
+        <h3 className="mb-3 text-sm font-semibold text-gray-900">
+          Vos véhicules
+        </h3>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {vehicles.map((v) => (
+            <div
+              key={v.id}
+              className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+            >
+              <div>
+                <p className="font-medium text-gray-900">
+                  {v.brand} {v.model}
+                </p>
+                <p className="text-sm text-gray-500">{v.plate}</p>
+              </div>
+              <Button
+                variant="outline"
+                onClick={() => copyPlate(v.plate)}
+                className="text-sm"
+              >
+                {copiedPlate === v.plate ? "Copié !" : "Copier"}
+              </Button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+              + Enregistrer une amende trouvée
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Enregistrer une amende</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label>Véhicule</Label>
+                <Select
+                  value={selectedVehicleId}
+                  onValueChange={setSelectedVehicleId}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choisir un véhicule" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {vehicles.map((v) => (
+                      <SelectItem key={v.id} value={v.id}>
+                        {v.brand} {v.model} — {v.plate}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="f-date">Date de l'amende</Label>
+                <Input
+                  id="f-date"
+                  type="date"
+                  value={form.fine_date}
+                  onChange={(e) => update("fine_date", e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="f-amount">Montant (MAD)</Label>
+                <Input
+                  id="f-amount"
+                  type="number"
+                  value={form.amount}
+                  onChange={(e) => update("amount", e.target.value)}
+                  placeholder="300"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="f-desc">Description (facultatif)</Label>
+                <Input
+                  id="f-desc"
+                  value={form.description}
+                  onChange={(e) => update("description", e.target.value)}
+                  placeholder="Ex : excès de vitesse"
+                />
+              </div>
+              {error && (
+                <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
+                  {error}
+                </p>
+              )}
+              <Button
+                type="submit"
+                disabled={submitting}
+                className="w-full text-white"
+                style={{ backgroundColor: "#B67B57" }}
+              >
+                {submitting ? "Enregistrement…" : "Enregistrer"}
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {loading ? (
+        <p className="text-gray-500">Chargement…</p>
+      ) : fines.length === 0 ? (
+        <p className="text-gray-500">Aucune amende enregistrée pour le moment.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+          <table className="w-full text-sm">
+            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
+              <tr>
+                <th className="px-4 py-3 font-medium">Véhicule</th>
+                <th className="px-4 py-3 font-medium">Date</th>
+                <th className="px-4 py-3 font-medium">Montant</th>
+                <th className="px-4 py-3 font-medium">Description</th>
+                <th className="px-4 py-3 font-medium">Réservation liée</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {fines.map((f) => (
+                <tr key={f.id} className="text-gray-700">
+                  <td className="px-4 py-3 font-medium">
+                    {vehicleLabel(f.vehicle_id)}
+                  </td>
+                  <td className="px-4 py-3">{f.fine_date}</td>
+                  <td className="px-4 py-3 font-semibold">
+                    {Number(f.amount).toLocaleString("fr-FR")} MAD
+                  </td>
+                  <td className="px-4 py-3">{f.description ?? "—"}</td>
+                  <td className="px-4 py-3">
+                    <Badge
+                      className={
+                        f.matched_booking_id
+                          ? "bg-green-100 text-green-700"
+                          : "bg-gray-100 text-gray-600"
+                      }
+                    >
+                      {bookingLabel(f.matched_booking_id)}
+                    </Badge>
                   </td>
                 </tr>
               ))}
