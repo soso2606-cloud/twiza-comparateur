@@ -380,10 +380,7 @@ function Dashboard({
             />
           </TabsContent>
           <TabsContent value="liste-noire" className="mt-6">
-            <ComingSoonTab
-              title="Liste noire clients réseau"
-              description="Signalez un client à problème (impayé, dégâts) et consultez les signalements des autres agences du réseau avant d'accepter une réservation."
-            />
+            <BlacklistTab agencyId={agency.id} agencyName={agency.name} />
           </TabsContent>
           <TabsContent value="identite" className="mt-6">
             <ComingSoonTab
@@ -454,7 +451,6 @@ function StatCard({ label, value }: { label: string; value: string }){
     </div>
   );
 }
-
 function ComingSoonTab({
   title,
   description,
@@ -475,16 +471,16 @@ function ComingSoonTab({
   );
 }
 
-type Review = {
-  id: string;
-  customer_name: string;
-  rating: number;
-  comment: string | null;
-  created_at: string;
-};
-
 function AvisTab({ agencyId }: { agencyId: string }) {
-  const [reviews, setReviews] = useState<Review[]>([]);
+  const [reviews, setReviews] = useState<
+    {
+      id: string;
+      customer_name: string;
+      rating: number;
+      comment: string | null;
+      created_at: string;
+    }[]
+  >([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -494,7 +490,7 @@ function AvisTab({ agencyId }: { agencyId: string }) {
         .select("id, customer_name, rating, comment, created_at")
         .eq("agency_id", agencyId)
         .order("created_at", { ascending: false });
-      setReviews((data as Review[]) ?? []);
+      setReviews(data ?? []);
       setLoading(false);
     })();
   }, [agencyId]);
@@ -549,6 +545,207 @@ function AvisTab({ agencyId }: { agencyId: string }) {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function BlacklistTab({
+  agencyId,
+  agencyName,
+}: {
+  agencyId: string;
+  agencyName: string;
+}) {
+  type BlacklistEntry = {
+    id: string;
+    reporting_agency_id: string;
+    reporting_agency_name: string;
+    customer_name: string;
+    customer_phone: string | null;
+    reason: string;
+    created_at: string;
+  };
+
+  const [entries, setEntries] = useState<BlacklistEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const [form, setForm] = useState({
+    customer_name: "",
+    customer_phone: "",
+    reason: "",
+  });
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadEntries = useCallback(async () => {
+    const { data } = await supabase
+      .from("blacklist_entries")
+      .select()
+      .order("created_at", { ascending: false });
+    setEntries((data as BlacklistEntry[]) ?? []);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadEntries();
+  }, [loadEntries]);
+
+  function update<K extends keyof typeof form>(key: K, value: string) {
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+
+    if (!form.customer_name || !form.reason) {
+      setError("Merci de remplir au moins le nom et le motif.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    const { error: insertError } = await supabase
+      .from("blacklist_entries")
+      .insert({
+        reporting_agency_id: agencyId,
+        reporting_agency_name: agencyName,
+        customer_name: form.customer_name,
+        customer_phone: form.customer_phone || null,
+        reason: form.reason,
+      });
+
+    setSubmitting(false);
+
+    if (insertError) {
+      setError("Une erreur est survenue. Merci de réessayer.");
+      return;
+    }
+
+    setForm({ customer_name: "", customer_phone: "", reason: "" });
+    setOpen(false);
+    loadEntries();
+  }
+
+  const filtered = entries.filter((e) => {
+    const q = search.toLowerCase();
+    return (
+      e.customer_name.toLowerCase().includes(q) ||
+      (e.customer_phone ?? "").toLowerCase().includes(q)
+    );
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">
+          Comment ça marche
+        </h3>
+        <p className="mt-2 text-sm text-gray-600">
+          Cette liste est partagée entre toutes les agences du réseau Twiza.
+          Signalez un client à problème (impayé, dégâts) pour protéger les
+          autres agences, et consultez les signalements existants avant
+          d'accepter une réservation.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Rechercher par nom ou téléphone…"
+          className="sm:max-w-xs"
+        />
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+              + Signaler un client
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Signaler un client</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="bl-name">Nom du client</Label>
+                <Input
+                  id="bl-name"
+                  value={form.customer_name}
+                  onChange={(e) => update("customer_name", e.target.value)}
+                  placeholder="Nom complet"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="bl-phone">Téléphone (facultatif)</Label>
+                <Input
+                  id="bl-phone"
+                  value={form.customer_phone}
+                  onChange={(e) => update("customer_phone", e.target.value)}
+                  placeholder="+212 6 12 34 56 78"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="bl-reason">Motif du signalement</Label>
+                <Input
+                  id="bl-reason"
+                  value={form.reason}
+                  onChange={(e) => update("reason", e.target.value)}
+                  placeholder="Ex : impayé, dégâts non déclarés…"
+                />
+              </div>
+              {error && (
+                <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
+                  {error}
+                </p>
+              )}
+              <Button
+                type="submit"
+                disabled={submitting}
+                className="w-full text-white"
+                style={{ backgroundColor: "#B67B57" }}
+              >
+                {submitting ? "Envoi…" : "Signaler"}
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {loading ? (
+        <p className="text-gray-500">Chargement…</p>
+      ) : filtered.length === 0 ? (
+        <p className="text-gray-500">Aucun signalement pour le moment.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+          <table className="w-full text-sm">
+            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
+              <tr>
+                <th className="px-4 py-3 font-medium">Client</th>
+                <th className="px-4 py-3 font-medium">Téléphone</th>
+                <th className="px-4 py-3 font-medium">Motif</th>
+                <th className="px-4 py-3 font-medium">Signalé par</th>
+                <th className="px-4 py-3 font-medium">Date</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {filtered.map((e) => (
+                <tr key={e.id} className="text-gray-700">
+                  <td className="px-4 py-3 font-medium">{e.customer_name}</td>
+                  <td className="px-4 py-3">{e.customer_phone ?? "—"}</td>
+                  <td className="px-4 py-3">{e.reason}</td>
+                  <td className="px-4 py-3">{e.reporting_agency_name}</td>
+                  <td className="px-4 py-3">
+                    {new Date(e.created_at).toLocaleDateString("fr-FR")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
@@ -693,7 +890,6 @@ function AddVehicleDialog({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-
     if (
       !form.brand ||
       !form.model ||
