@@ -371,10 +371,7 @@ function Dashboard({
             />
           </TabsContent>
           <TabsContent value="avis" className="mt-6">
-            <ComingSoonTab
-              title="Avis clients"
-              description="Notes et avis laissés par vos clients après leur location, pour valoriser votre agence."
-            />
+            <AvisTab agencyId={agency.id} />
           </TabsContent>
           <TabsContent value="entraide" className="mt-6">
             <ComingSoonTab
@@ -457,6 +454,7 @@ function StatCard({ label, value }: { label: string; value: string }){
     </div>
   );
 }
+
 function ComingSoonTab({
   title,
   description,
@@ -473,6 +471,84 @@ function ComingSoonTab({
       <span className="mt-4 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-700">
         Bientôt disponible
       </span>
+    </div>
+  );
+}
+
+type Review = {
+  id: string;
+  customer_name: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+};
+
+function AvisTab({ agencyId }: { agencyId: string }) {
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("reviews")
+        .select("id, customer_name, rating, comment, created_at")
+        .eq("agency_id", agencyId)
+        .order("created_at", { ascending: false });
+      setReviews((data as Review[]) ?? []);
+      setLoading(false);
+    })();
+  }, [agencyId]);
+
+  if (loading) {
+    return <p className="text-gray-500">Chargement…</p>;
+  }
+
+  if (reviews.length === 0) {
+    return (
+      <p className="text-gray-500">
+        Aucun avis pour le moment. Le lien d'avis est visible pour chaque
+        réservation dans l'onglet "Réservations".
+      </p>
+    );
+  }
+
+  const average =
+    reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <p className="text-sm text-gray-500">Note moyenne</p>
+        <p className="mt-1 text-2xl font-bold text-gray-900">
+          {average.toFixed(1)} / 5{" "}
+          <span className="text-sm font-normal text-gray-500">
+            ({reviews.length} avis)
+          </span>
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        {reviews.map((r) => (
+          <div
+            key={r.id}
+            className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+          >
+            <div className="flex items-center justify-between">
+              <p className="font-medium text-gray-900">{r.customer_name}</p>
+              <p style={{ color: "#B67B57" }}>
+                {"★".repeat(r.rating)}
+                {"☆".repeat(5 - r.rating)}
+              </p>
+            </div>
+            {r.comment && (
+              <p className="mt-2 text-sm text-gray-600">{r.comment}</p>
+            )}
+            <p className="mt-2 text-xs text-gray-400">
+              {new Date(r.created_at).toLocaleDateString("fr-FR")}
+            </p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -617,8 +693,6 @@ function AddVehicleDialog({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    console.log("=== DEBUT handleSubmit ===");
-    console.log("photoFiles au moment du submit:", photoFiles);
 
     if (
       !form.brand ||
@@ -656,17 +730,11 @@ function AddVehicleDialog({
       .select()
       .single();
 
-    console.log("Résultat insertion véhicule:", inserted, insertError);
-
     if (insertError) {
       setSubmitting(false);
       setError(insertError.message);
       return;
     }
-
-    // Upload photos, if any, then attach their public URLs to the vehicle
-    console.log("Nombre de photos à envoyer:", photoFiles.length);
-    console.log("inserted existe:", !!inserted);
 
     if (photoFiles.length > 0 && inserted) {
       const urls: string[] = [];
@@ -675,48 +743,32 @@ function AddVehicleDialog({
         const ext = file.name.split(".").pop();
         const path = `${inserted.id}/${Date.now()}-${i}.${ext}`;
 
-        console.log(`Envoi photo ${i} vers le chemin:`, path);
-
         const { error: uploadError } = await supabase.storage
           .from("vehicle-photos")
           .upload(path, file);
-
-        console.log(`Résultat envoi photo ${i}:`, uploadError);
 
         if (!uploadError) {
           const { data: publicUrlData } = supabase.storage
             .from("vehicle-photos")
             .getPublicUrl(path);
-          console.log(`URL publique générée pour photo ${i}:`, publicUrlData.publicUrl);
           urls.push(publicUrlData.publicUrl);
         }
       }
 
-      console.log("Tableau urls final avant mise à jour:", urls);
-
       if (urls.length > 0) {
-        const { data: updateData, error: photoUpdateError } = await supabase
+        const { error: photoUpdateError } = await supabase
           .from("vehicles")
           .update({ photos: urls })
           .eq("id", inserted.id)
           .select();
 
-        console.log("Résultat de la mise à jour photos:", updateData, photoUpdateError);
-
         if (photoUpdateError) {
-          console.error("Erreur mise à jour photos:", photoUpdateError);
           setError(
             `Véhicule créé, mais échec de l'enregistrement des photos : ${photoUpdateError.message}`
           );
         }
-      } else {
-        console.warn("Le tableau urls est vide, aucune mise à jour envoyée.");
       }
-    } else {
-      console.warn("Condition non remplie : pas de photos ou pas de véhicule inséré.");
     }
-
-    console.log("=== FIN handleSubmit ===");
 
     setSubmitting(false);
     setForm({
@@ -889,7 +941,6 @@ function AddVehicleDialog({
               multiple
               onChange={(e) => {
                 const files = e.target.files ? Array.from(e.target.files) : [];
-                console.log("Fichiers sélectionnés dans le champ:", files);
                 setPhotoFiles(files);
               }}
             />
