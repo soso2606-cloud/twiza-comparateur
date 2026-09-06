@@ -316,7 +316,18 @@ function Dashboard({
             <TabsTrigger value="narsa">Amendes NARSA</TabsTrigger>
             <TabsTrigger value="avis">Avis clients</TabsTrigger>
             <TabsTrigger value="entraide">Entraide</TabsTrigger>
+            <TabsTrigger value="liste-noire">Liste noire clients</TabsTrigger>
+            <TabsTrigger value="identite">Vérification identité</TabsTrigger>
+            <TabsTrigger value="alerte-double">Alerte double réservation</TabsTrigger>
+            <TabsTrigger value="gps">Suivi GPS</TabsTrigger>
+            <TabsTrigger value="succursales">Multi-succursales</TabsTrigger>
+            <TabsTrigger value="planning">Planning employés</TabsTrigger>
+            <TabsTrigger value="fidelite">Programme fidélité</TabsTrigger>
+            <TabsTrigger value="stats">Statistiques réseau</TabsTrigger>
+            <TabsTrigger value="rentabilite">Rentabilité véhicules</TabsTrigger>
+            <TabsTrigger value="export-compta">Export comptable</TabsTrigger>
           </TabsList>
+
           <TabsContent value="flotte" className="mt-6">
             <FleetTab
               agencyId={agency.id}
@@ -369,6 +380,66 @@ function Dashboard({
             <ComingSoonTab
               title="Entraide inter-agences"
               description="Proposez ou trouvez un véhicule de dépannage auprès d'une agence partenaire proche en cas de rupture de stock."
+            />
+          </TabsContent>
+          <TabsContent value="liste-noire" className="mt-6">
+            <ComingSoonTab
+              title="Liste noire clients réseau"
+              description="Signalez un client à problème (impayé, dégâts) et consultez les signalements des autres agences du réseau avant d'accepter une réservation."
+            />
+          </TabsContent>
+          <TabsContent value="identite" className="mt-6">
+            <ComingSoonTab
+              title="Vérification d'identité"
+              description="Upload de la CIN ou du permis de conduire au moment de la réservation, pour sécuriser chaque location."
+            />
+          </TabsContent>
+          <TabsContent value="alerte-double" className="mt-6">
+            <ComingSoonTab
+              title="Alerte double réservation"
+              description="Avertissement automatique si un client blacklisté par une agence tente de réserver ailleurs sur le réseau."
+            />
+          </TabsContent>
+          <TabsContent value="gps" className="mt-6">
+            <ComingSoonTab
+              title="Suivi GPS & kilométrage"
+              description="Historique des trajets pour les véhicules équipés, utile en cas de litige avec un client."
+            />
+          </TabsContent>
+          <TabsContent value="succursales" className="mt-6">
+            <ComingSoonTab
+              title="Gestion multi-succursales"
+              description="Gérez plusieurs points de location dans différentes villes depuis un seul compte agence."
+            />
+          </TabsContent>
+          <TabsContent value="planning" className="mt-6">
+            <ComingSoonTab
+              title="Planning des employés"
+              description="Organisez qui est de service pour la remise et la récupération des véhicules."
+            />
+          </TabsContent>
+          <TabsContent value="fidelite" className="mt-6">
+            <ComingSoonTab
+              title="Programme de fidélité"
+              description="Offrez des points ou des réductions à vos clients réguliers pour les fidéliser."
+            />
+          </TabsContent>
+          <TabsContent value="stats" className="mt-6">
+            <ComingSoonTab
+              title="Statistiques comparatives réseau"
+              description="Comparez votre taux d'occupation et vos performances à la moyenne du réseau Twiza, de façon anonymisée."
+            />
+          </TabsContent>
+          <TabsContent value="rentabilite" className="mt-6">
+            <ComingSoonTab
+              title="Simulateur de rentabilité"
+              description="Estimez le coût et les revenus générés par véhicule pour décider quels véhicules acheter ensuite."
+            />
+          </TabsContent>
+          <TabsContent value="export-compta" className="mt-6">
+            <ComingSoonTab
+              title="Export comptable"
+              description="Générez des fichiers compatibles avec votre logiciel de comptabilité pour simplifier votre gestion."
             />
           </TabsContent>
         </Tabs>
