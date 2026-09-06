@@ -368,10 +368,7 @@ function Dashboard({
             <BlacklistTab agencyId={agency.id} agencyName={agency.name} />
           </TabsContent>
           <TabsContent value="identite" className="mt-6">
-            <ComingSoonTab
-              title="VÃ©rification d'identitÃ©"
-              description="Upload de la CIN ou du permis de conduire au moment de la rÃ©servation, pour sÃ©curiser chaque location."
-            />
+            <IdentityTab agencyId={agency.id} bookings={bookings} />
           </TabsContent>
           <TabsContent value="alerte-double" className="mt-6">
             <ComingSoonTab
@@ -724,6 +721,239 @@ function BlacklistTab({
                   <td className="px-4 py-3">{e.reporting_agency_name}</td>
                   <td className="px-4 py-3">
                     {new Date(e.created_at).toLocaleDateString("fr-FR")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function IdentityTab({
+  agencyId,
+  bookings,
+}: {
+  agencyId: string;
+  bookings: Booking[];
+}) {
+  type IdentityDoc = {
+    id: string;
+    booking_id: string;
+    customer_name: string;
+    doc_type: string;
+    storage_path: string;
+    created_at: string;
+  };
+
+  const DOC_TYPES = ["CIN", "Permis de conduire", "Passeport"];
+
+  const [docs, setDocs] = useState<IdentityDoc[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [selectedBookingId, setSelectedBookingId] = useState("");
+  const [docType, setDocType] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+
+  const loadDocs = useCallback(async () => {
+    const { data } = await supabase
+      .from("customer_identity_docs")
+      .select()
+      .eq("agency_id", agencyId)
+      .order("created_at", { ascending: false });
+    setDocs((data as IdentityDoc[]) ?? []);
+    setLoading(false);
+  }, [agencyId]);
+
+  useEffect(() => {
+    loadDocs();
+  }, [loadDocs]);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+
+    if (!selectedBookingId || !docType || !file) {
+      setError("Merci de choisir la rÃ©servation, le type de document et le fichier.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    const booking = bookings.find((b) => b.id === selectedBookingId);
+    const path = `${agencyId}/${Date.now()}-${file.name}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("customer-ids")
+      .upload(path, file);
+
+    if (uploadError) {
+      setSubmitting(false);
+      setError("Ã‰chec de l'envoi du fichier. Merci de rÃ©essayer.");
+      return;
+    }
+
+    const { error: insertError } = await supabase
+      .from("customer_identity_docs")
+      .insert({
+        booking_id: selectedBookingId,
+        agency_id: agencyId,
+        customer_name: booking?.customer_name ?? "Inconnu",
+        doc_type: docType,
+        storage_path: path,
+      });
+
+    setSubmitting(false);
+
+    if (insertError) {
+      setError("Fichier envoyÃ©, mais Ã©chec de l'enregistrement.");
+      return;
+    }
+
+    setSelectedBookingId("");
+    setDocType("");
+    setFile(null);
+    setOpen(false);
+    loadDocs();
+  }
+
+  async function viewDoc(storagePath: string) {
+    if (signedUrls[storagePath]) {
+      window.open(signedUrls[storagePath], "_blank");
+      return;
+    }
+    const { data } = await supabase.storage
+      .from("customer-ids")
+      .createSignedUrl(storagePath, 300);
+    if (data?.signedUrl) {
+      setSignedUrls((prev) => ({ ...prev, [storagePath]: data.signedUrl }));
+      window.open(data.signedUrl, "_blank");
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">
+          Comment Ã§a marche
+        </h3>
+        <p className="mt-2 text-sm text-gray-600">
+          Enregistrez la CIN, le permis ou le passeport du client pour
+          chaque rÃ©servation. Ces documents sont stockÃ©s de faÃ§on privÃ©e et
+          accessibles uniquement Ã  votre agence.
+        </p>
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+            + Ajouter un document
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Ajouter une piÃ¨ce d'identitÃ©</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label>RÃ©servation</Label>
+              <Select
+                value={selectedBookingId}
+                onValueChange={setSelectedBookingId}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Choisir une rÃ©servation" />
+                </SelectTrigger>
+                <SelectContent>
+                  {bookings.map((b) => (
+                    <SelectItem key={b.id} value={b.id}>
+                      {b.customer_name} ({b.start_date} â†’ {b.end_date})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Type de document</Label>
+              <Select value={docType} onValueChange={setDocType}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choisir" />
+                </SelectTrigger>
+                <SelectContent>
+                  {DOC_TYPES.map((t) => (
+                    <SelectItem key={t} value={t}>
+                      {t}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="id-file">Fichier (photo ou scan)</Label>
+              <Input
+                id="id-file"
+                type="file"
+                accept="image/*,.pdf"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
+            </div>
+            {error && (
+              <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
+                {error}
+              </p>
+            )}
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="w-full text-white"
+              style={{ backgroundColor: "#B67B57" }}
+            >
+              {submitting ? "Envoiâ€¦" : "Ajouter"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {loading ? (
+        <p className="text-gray-500">Chargementâ€¦</p>
+      ) : docs.length === 0 ? (
+        <p className="text-gray-500">Aucun document enregistrÃ© pour le moment.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+          <table className="w-full text-sm">
+            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
+              <tr>
+                <th className="px-4 py-3 font-medium">Client</th>
+                <th className="px-4 py-3 font-medium">Type</th>
+                <th className="px-4 py-3 font-medium">Date</th>
+                <th className="px-4 py-3 font-medium"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {docs.map((d) => (
+                <tr key={d.id} className="text-gray-700">
+                  <td className="px-4 py-3 font-medium">{d.customer_name}</td>
+                  <td className="px-4 py-3">
+                    <Badge className="bg-blue-100 text-blue-700">
+                      {d.doc_type}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3">
+                    {new Date(d.created_at).toLocaleDateString("fr-FR")}
+                  </td>
+                  <td className="px-4 py-3">
+                    <button
+                      onClick={() => viewDoc(d.storage_path)}
+                      className="text-sm font-medium hover:underline"
+                      style={{ color: "#B67B57" }}
+                    >
+                      Voir
+                    </button>
                   </td>
                 </tr>
               ))}
