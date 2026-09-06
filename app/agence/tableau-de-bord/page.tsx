@@ -353,10 +353,7 @@ function Dashboard({
             <MaintenanceTab agencyId={agency.id} vehicles={vehicles} />
           </TabsContent>
           <TabsContent value="documents" className="mt-6">
-            <ComingSoonTab
-              title="Documents & comptabilité"
-              description="Espace pour joindre et stocker vos factures et justificatifs, utile pour votre gestion administrative."
-            />
+            <DocumentsTab agencyId={agency.id} />
           </TabsContent>
           <TabsContent value="narsa" className="mt-6">
             <NarsaTab agencyId={agency.id} vehicles={vehicles} bookings={bookings} />
@@ -730,6 +727,216 @@ function BlacklistTab({
                   <td className="px-4 py-3">{e.reporting_agency_name}</td>
                   <td className="px-4 py-3">
                     {new Date(e.created_at).toLocaleDateString("fr-FR")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DocumentsTab({ agencyId }: { agencyId: string }) {
+  type Doc = {
+    id: string;
+    name: string;
+    category: string;
+    file_url: string;
+    created_at: string;
+  };
+
+  const CATEGORIES_DOC = [
+    "Facture",
+    "Justificatif",
+    "Assurance",
+    "Contrat",
+    "Autre",
+  ];
+
+  const [docs, setDocs] = useState<Doc[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [category, setCategory] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadDocs = useCallback(async () => {
+    const { data } = await supabase
+      .from("agency_documents")
+      .select()
+      .eq("agency_id", agencyId)
+      .order("created_at", { ascending: false });
+    setDocs((data as Doc[]) ?? []);
+    setLoading(false);
+  }, [agencyId]);
+
+  useEffect(() => {
+    loadDocs();
+  }, [loadDocs]);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+
+    if (!file || !category) {
+      setError("Merci de choisir une catégorie et un fichier.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    const path = `${agencyId}/${Date.now()}-${file.name}`;
+    const { error: uploadError } = await supabase.storage
+      .from("agency-documents")
+      .upload(path, file);
+
+    if (uploadError) {
+      setSubmitting(false);
+      setError("Échec de l'envoi du fichier. Merci de réessayer.");
+      return;
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from("agency-documents")
+      .getPublicUrl(path);
+
+    const { error: insertError } = await supabase
+      .from("agency_documents")
+      .insert({
+        agency_id: agencyId,
+        name: file.name,
+        category,
+        file_url: publicUrlData.publicUrl,
+      });
+
+    setSubmitting(false);
+
+    if (insertError) {
+      setError("Fichier envoyé, mais échec de l'enregistrement.");
+      return;
+    }
+
+    setFile(null);
+    setCategory("");
+    setOpen(false);
+    loadDocs();
+  }
+
+  async function deleteDoc(id: string) {
+    await supabase.from("agency_documents").delete().eq("id", id);
+    loadDocs();
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">
+          Comment ça marche
+        </h3>
+        <p className="mt-2 text-sm text-gray-600">
+          Stockez vos factures et justificatifs directement ici, classés par
+          catégorie, pour une gestion administrative plus simple.
+        </p>
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+            + Ajouter un document
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Ajouter un document</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label>Catégorie</Label>
+              <Select value={category} onValueChange={setCategory}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choisir" />
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORIES_DOC.map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="doc-file">Fichier</Label>
+              <Input
+                id="doc-file"
+                type="file"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
+            </div>
+            {error && (
+              <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
+                {error}
+              </p>
+            )}
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="w-full text-white"
+              style={{ backgroundColor: "#B67B57" }}
+            >
+              {submitting ? "Envoi…" : "Ajouter"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {loading ? (
+        <p className="text-gray-500">Chargement…</p>
+      ) : docs.length === 0 ? (
+        <p className="text-gray-500">Aucun document pour le moment.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+          <table className="w-full text-sm">
+            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
+              <tr>
+                <th className="px-4 py-3 font-medium">Nom</th>
+                <th className="px-4 py-3 font-medium">Catégorie</th>
+                <th className="px-4 py-3 font-medium">Date</th>
+                <th className="px-4 py-3 font-medium"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {docs.map((d) => (
+                <tr key={d.id} className="text-gray-700">
+                  <td className="px-4 py-3 font-medium">
+                    <a
+                      href={d.file_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline"
+                      style={{ color: "#B67B57" }}
+                    >
+                      {d.name}
+                    </a>
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge className="bg-blue-100 text-blue-700">
+                      {d.category}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3">
+                    {new Date(d.created_at).toLocaleDateString("fr-FR")}
+                  </td>
+                  <td className="px-4 py-3">
+                    <button
+                      onClick={() => deleteDoc(d.id)}
+                      className="text-sm font-medium text-red-600 hover:text-red-700"
+                    >
+                      Supprimer
+                    </button>
                   </td>
                 </tr>
               ))}
