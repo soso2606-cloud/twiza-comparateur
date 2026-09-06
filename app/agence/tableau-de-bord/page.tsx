@@ -304,15 +304,19 @@ function Dashboard({
             value={`${confirmedRevenue.toLocaleString("fr-FR")} MAD`}
           />
         </div>
-
         {/* Tabs */}
         <Tabs value={tab} onValueChange={setTab} className="mt-8">
-          <TabsList>
+          <TabsList className="h-auto flex-wrap gap-1">
             <TabsTrigger value="flotte">Ma flotte</TabsTrigger>
             <TabsTrigger value="reservations">Réservations</TabsTrigger>
             <TabsTrigger value="facturation">Facturation</TabsTrigger>
+            <TabsTrigger value="calendrier">Calendrier</TabsTrigger>
+            <TabsTrigger value="maintenance">Maintenance</TabsTrigger>
+            <TabsTrigger value="documents">Documents</TabsTrigger>
+            <TabsTrigger value="narsa">Amendes NARSA</TabsTrigger>
+            <TabsTrigger value="avis">Avis clients</TabsTrigger>
+            <TabsTrigger value="entraide">Entraide</TabsTrigger>
           </TabsList>
-
           <TabsContent value="flotte" className="mt-6">
             <FleetTab
               agencyId={agency.id}
@@ -320,7 +324,6 @@ function Dashboard({
               onChanged={loadVehicles}
             />
           </TabsContent>
-
           <TabsContent value="reservations" className="mt-6">
             <BookingsTab
               agencyId={agency.id}
@@ -329,21 +332,76 @@ function Dashboard({
               onChanged={loadBookings}
             />
           </TabsContent>
-
           <TabsContent value="facturation" className="mt-6">
             <FacturationTab agencyId={agency.id} bookings={bookings} />
           </TabsContent>
+          <TabsContent value="calendrier" className="mt-6">
+            <ComingSoonTab
+              title="Calendrier de disponibilité"
+              description="Vue d'ensemble de toute la flotte sur un calendrier, pour repérer les créneaux libres en un coup d'œil."
+            />
+          </TabsContent>
+          <TabsContent value="maintenance" className="mt-6">
+            <ComingSoonTab
+              title="Maintenance & échéances"
+              description="Suivi du kilométrage, des vidanges, et alertes automatiques avant expiration de l'assurance, de la visite technique ou de la vignette."
+            />
+          </TabsContent>
+          <TabsContent value="documents" className="mt-6">
+            <ComingSoonTab
+              title="Documents & comptabilité"
+              description="Espace pour joindre et stocker vos factures et justificatifs, utile pour votre gestion administrative."
+            />
+          </TabsContent>
+          <TabsContent value="narsa" className="mt-6">
+            <ComingSoonTab
+              title="Vérification des amendes NARSA"
+              description="Recherche rapide des amendes par véhicule (copie automatique de la plaque), avec rapprochement automatique au contrat concerné selon la date."
+            />
+          </TabsContent>
+          <TabsContent value="avis" className="mt-6">
+            <ComingSoonTab
+              title="Avis clients"
+              description="Notes et avis laissés par vos clients après leur location, pour valoriser votre agence."
+            />
+          </TabsContent>
+          <TabsContent value="entraide" className="mt-6">
+            <ComingSoonTab
+              title="Entraide inter-agences"
+              description="Proposez ou trouvez un véhicule de dépannage auprès d'une agence partenaire proche en cas de rupture de stock."
+            />
+          </TabsContent>
         </Tabs>
+
       </main>
     </div>
   );
 }
 
-function StatCard({ label, value }: { label: string; value: string }) {
+function StatCard({ label, value }: { label: string; value: string }){
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
       <p className="text-sm text-gray-500">{label}</p>
       <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
+    </div>
+  );
+}
+function ComingSoonTab({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center">
+      <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+      <p className="mx-auto mt-2 max-w-md text-sm text-gray-500">
+        {description}
+      </p>
+      <span className="mt-4 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-700">
+        Bientôt disponible
+      </span>
     </div>
   );
 }
