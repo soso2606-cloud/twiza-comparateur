@@ -66,27 +66,27 @@ type Booking = {
 const CITIES = [
   "Casablanca",
   "Rabat",
-  "SalÃ©",
-  "TÃ©mara",
+  "Salé",
+  "Témara",
   "Marrakech",
-  "FÃ¨s",
+  "Fès",
   "Tanger",
   "Agadir",
-  "MeknÃ¨s",
+  "Meknès",
   "Oujda",
-  "KÃ©nitra",
-  "TÃ©touan",
+  "Kénitra",
+  "Tétouan",
   "Mohammedia",
   "El Jadida",
   "Safi",
-  "BÃ©ni Mellal",
+  "Béni Mellal",
   "Nador",
   "Essaouira",
 ];
 
 const CATEGORIES = ["Citadine", "Berline", "SUV", "Utilitaire", "4x4", "Prestige"];
 const TRANSMISSIONS = ["manuelle", "automatique"];
-const FUELS = ["diesel", "essence", "hybride", "Ã©lectrique"];
+const FUELS = ["diesel", "essence", "hybride", "électrique"];
 
 export default function TableauDeBordPage() {
   const router = useRouter();
@@ -118,7 +118,7 @@ export default function TableauDeBordPage() {
         className="flex min-h-screen items-center justify-center"
         style={{ backgroundColor: "#0C2340" }}
       >
-        <p className="text-white/70">Chargementâ€¦</p>
+        <p className="text-white/70">Chargement…</p>
       </div>
     );
   }
@@ -173,7 +173,7 @@ function OnboardingForm({ onCreated }: { onCreated: (a: Agency) => void }) {
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold text-gray-900">Twiza Mobility</h1>
-          <p className="mt-1 text-sm text-gray-500">CrÃ©ez votre agence</p>
+          <p className="mt-1 text-sm text-gray-500">Créez votre agence</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -201,7 +201,7 @@ function OnboardingForm({ onCreated }: { onCreated: (a: Agency) => void }) {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="agency-phone">TÃ©lÃ©phone</Label>
+            <Label htmlFor="agency-phone">Téléphone</Label>
             <Input
               id="agency-phone"
               value={phone}
@@ -220,7 +220,7 @@ function OnboardingForm({ onCreated }: { onCreated: (a: Agency) => void }) {
             style={{ backgroundColor: "#B67B57" }}
             disabled={submitting}
           >
-            {submitting ? "CrÃ©ationâ€¦" : "CrÃ©er mon agence"}
+            {submitting ? "Création…" : "Créer mon agence"}
           </Button>
         </form>
       </div>
@@ -285,7 +285,7 @@ function Dashboard({
             onClick={onLogout}
             className="border-white/30 text-white hover:bg-white/10 hover:text-white"
           >
-            DÃ©connexion
+            Déconnexion
           </Button>
         </div>
       </header>
@@ -293,14 +293,14 @@ function Dashboard({
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Stats */}
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatCard label="VÃ©hicules" value={vehicles.length.toString()} />
+          <StatCard label="Véhicules" value={vehicles.length.toString()} />
           <StatCard label="Disponibles" value={availableCount.toString()} />
           <StatCard
-            label="RÃ©servations en attente"
+            label="Réservations en attente"
             value={pendingBookings.length.toString()}
           />
           <StatCard
-            label="Revenus confirmÃ©s"
+            label="Revenus confirmés"
             value={`${confirmedRevenue.toLocaleString("fr-FR")} MAD`}
           />
         </div>
@@ -308,7 +308,7 @@ function Dashboard({
         <Tabs value={tab} onValueChange={setTab} className="mt-8">
           <TabsList className="h-auto flex-wrap gap-1">
             <TabsTrigger value="flotte">Ma flotte</TabsTrigger>
-            <TabsTrigger value="reservations">RÃ©servations</TabsTrigger>
+            <TabsTrigger value="reservations">Réservations</TabsTrigger>
             <TabsTrigger value="facturation">Facturation</TabsTrigger>
             <TabsTrigger value="calendrier">Calendrier</TabsTrigger>
             <TabsTrigger value="maintenance">Maintenance</TabsTrigger>
@@ -317,14 +317,14 @@ function Dashboard({
             <TabsTrigger value="avis">Avis clients</TabsTrigger>
             <TabsTrigger value="entraide">Entraide</TabsTrigger>
             <TabsTrigger value="liste-noire">Liste noire clients</TabsTrigger>
-            <TabsTrigger value="identite">VÃ©rification identitÃ©</TabsTrigger>
-            <TabsTrigger value="alerte-double">Alerte double rÃ©servation</TabsTrigger>
+            <TabsTrigger value="identite">Vérification identité</TabsTrigger>
+            <TabsTrigger value="alerte-double">Alerte double réservation</TabsTrigger>
             <TabsTrigger value="gps">Suivi GPS</TabsTrigger>
             <TabsTrigger value="succursales">Multi-succursales</TabsTrigger>
-            <TabsTrigger value="planning">Planning employÃ©s</TabsTrigger>
-            <TabsTrigger value="fidelite">Programme fidÃ©litÃ©</TabsTrigger>
-            <TabsTrigger value="stats">Statistiques rÃ©seau</TabsTrigger>
-            <TabsTrigger value="rentabilite">RentabilitÃ© vÃ©hicules</TabsTrigger>
+            <TabsTrigger value="planning">Planning employés</TabsTrigger>
+            <TabsTrigger value="fidelite">Programme fidélité</TabsTrigger>
+            <TabsTrigger value="stats">Statistiques réseau</TabsTrigger>
+            <TabsTrigger value="rentabilite">Rentabilité véhicules</TabsTrigger>
             <TabsTrigger value="export-compta">Export comptable</TabsTrigger>
           </TabsList>
 
@@ -362,60 +362,66 @@ function Dashboard({
             <AvisTab agencyId={agency.id} />
           </TabsContent>
           <TabsContent value="entraide" className="mt-6">
-            <EntraideTab agencyId={agency.id} agencyName={agency.name} />
+            <ComingSoonTab
+              title="Entraide inter-agences"
+              description="Proposez ou trouvez un véhicule de dépannage auprès d'une agence partenaire proche en cas de rupture de stock."
+            />
           </TabsContent>
           <TabsContent value="liste-noire" className="mt-6">
             <BlacklistTab agencyId={agency.id} agencyName={agency.name} />
           </TabsContent>
           <TabsContent value="identite" className="mt-6">
-            <IdentityTab agencyId={agency.id} bookings={bookings} />
+            <ComingSoonTab
+              title="Vérification d'identité"
+              description="Upload de la CIN ou du permis de conduire au moment de la réservation, pour sécuriser chaque location."
+            />
           </TabsContent>
           <TabsContent value="alerte-double" className="mt-6">
             <ComingSoonTab
-              title="Alerte double rÃ©servation"
-              description="Avertissement automatique si un client blacklistÃ© par une agence tente de rÃ©server ailleurs sur le rÃ©seau."
+              title="Alerte double réservation"
+              description="Avertissement automatique si un client blacklisté par une agence tente de réserver ailleurs sur le réseau."
             />
           </TabsContent>
           <TabsContent value="gps" className="mt-6">
             <ComingSoonTab
-              title="Suivi GPS & kilomÃ©trage"
-              description="Historique des trajets pour les vÃ©hicules Ã©quipÃ©s, utile en cas de litige avec un client."
+              title="Suivi GPS & kilométrage"
+              description="Historique des trajets pour les véhicules équipés, utile en cas de litige avec un client."
             />
           </TabsContent>
           <TabsContent value="succursales" className="mt-6">
             <ComingSoonTab
               title="Gestion multi-succursales"
-              description="GÃ©rez plusieurs points de location dans diffÃ©rentes villes depuis un seul compte agence."
+              description="Gérez plusieurs points de location dans différentes villes depuis un seul compte agence."
             />
           </TabsContent>
           <TabsContent value="planning" className="mt-6">
             <ComingSoonTab
-              title="Planning des employÃ©s"
-              description="Organisez qui est de service pour la remise et la rÃ©cupÃ©ration des vÃ©hicules."
+              title="Planning des employés"
+              description="Organisez qui est de service pour la remise et la récupération des véhicules."
             />
           </TabsContent>
           <TabsContent value="fidelite" className="mt-6">
             <ComingSoonTab
-              title="Programme de fidÃ©litÃ©"
-              description="Offrez des points ou des rÃ©ductions Ã  vos clients rÃ©guliers pour les fidÃ©liser."
+              title="Programme de fidélité"
+              description="Offrez des points ou des réductions à vos clients réguliers pour les fidéliser."
             />
           </TabsContent>
           <TabsContent value="stats" className="mt-6">
             <ComingSoonTab
-              title="Statistiques comparatives rÃ©seau"
-              description="Comparez votre taux d'occupation et vos performances Ã  la moyenne du rÃ©seau Twiza, de faÃ§on anonymisÃ©e."
+              title="Statistiques comparatives réseau"
+              description="Comparez votre taux d'occupation et vos performances à la moyenne du réseau Twiza, de façon anonymisée."
             />
           </TabsContent>
           <TabsContent value="rentabilite" className="mt-6">
             <ComingSoonTab
-              title="Simulateur de rentabilitÃ©"
-              description="Estimez le coÃ»t et les revenus gÃ©nÃ©rÃ©s par vÃ©hicule pour dÃ©cider quels vÃ©hicules acheter ensuite."
+              title="Simulateur de rentabilité"
+              description="Estimez le coût et les revenus générés par véhicule pour décider quels véhicules acheter ensuite."
             />
           </TabsContent>
           <TabsContent value="export-compta" className="mt-6">
             <ComingSoonTab
               title="Export comptable"
-              description="GÃ©nÃ©rez des fichiers compatibles avec votre logiciel de comptabilitÃ© pour simplifier votre gestion."
+              description="Générez des fichiers compatibles avec votre logiciel de comptabilité pour simplifier votre gestion."
             />
           </TabsContent>
         </Tabs>
@@ -447,7 +453,7 @@ function ComingSoonTab({
         {description}
       </p>
       <span className="mt-4 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-700">
-        BientÃ´t disponible
+        Bientôt disponible
       </span>
     </div>
   );
@@ -478,14 +484,14 @@ function AvisTab({ agencyId }: { agencyId: string }) {
   }, [agencyId]);
 
   if (loading) {
-    return <p className="text-gray-500">Chargementâ€¦</p>;
+    return <p className="text-gray-500">Chargement…</p>;
   }
 
   if (reviews.length === 0) {
     return (
       <p className="text-gray-500">
         Aucun avis pour le moment. Le lien d'avis est visible pour chaque
-        rÃ©servation dans l'onglet "RÃ©servations".
+        réservation dans l'onglet "Réservations".
       </p>
     );
   }
@@ -514,8 +520,8 @@ function AvisTab({ agencyId }: { agencyId: string }) {
             <div className="flex items-center justify-between">
               <p className="font-medium text-gray-900">{r.customer_name}</p>
               <p style={{ color: "#B67B57" }}>
-                {"â˜…".repeat(r.rating)}
-                {"â˜†".repeat(5 - r.rating)}
+                {"★".repeat(r.rating)}
+                {"☆".repeat(5 - r.rating)}
               </p>
             </div>
             {r.comment && (
@@ -602,7 +608,7 @@ function BlacklistTab({
     setSubmitting(false);
 
     if (insertError) {
-      setError("Une erreur est survenue. Merci de rÃ©essayer.");
+      setError("Une erreur est survenue. Merci de réessayer.");
       return;
     }
 
@@ -623,13 +629,13 @@ function BlacklistTab({
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment Ã§a marche
+          Comment ça marche
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          Cette liste est partagÃ©e entre toutes les agences du rÃ©seau Twiza.
-          Signalez un client Ã  problÃ¨me (impayÃ©, dÃ©gÃ¢ts) pour protÃ©ger les
+          Cette liste est partagée entre toutes les agences du réseau Twiza.
+          Signalez un client à problème (impayé, dégâts) pour protéger les
           autres agences, et consultez les signalements existants avant
-          d'accepter une rÃ©servation.
+          d'accepter une réservation.
         </p>
       </div>
 
@@ -637,7 +643,7 @@ function BlacklistTab({
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Rechercher par nom ou tÃ©lÃ©phoneâ€¦"
+          placeholder="Rechercher par nom ou téléphone…"
           className="sm:max-w-xs"
         />
         <Dialog open={open} onOpenChange={setOpen}>
@@ -661,7 +667,7 @@ function BlacklistTab({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="bl-phone">TÃ©lÃ©phone (facultatif)</Label>
+                <Label htmlFor="bl-phone">Téléphone (facultatif)</Label>
                 <Input
                   id="bl-phone"
                   value={form.customer_phone}
@@ -675,7 +681,7 @@ function BlacklistTab({
                   id="bl-reason"
                   value={form.reason}
                   onChange={(e) => update("reason", e.target.value)}
-                  placeholder="Ex : impayÃ©, dÃ©gÃ¢ts non dÃ©clarÃ©sâ€¦"
+                  placeholder="Ex : impayé, dégâts non déclarés…"
                 />
               </div>
               {error && (
@@ -689,7 +695,7 @@ function BlacklistTab({
                 className="w-full text-white"
                 style={{ backgroundColor: "#B67B57" }}
               >
-                {submitting ? "Envoiâ€¦" : "Signaler"}
+                {submitting ? "Envoi…" : "Signaler"}
               </Button>
             </form>
           </DialogContent>
@@ -697,7 +703,7 @@ function BlacklistTab({
       </div>
 
       {loading ? (
-        <p className="text-gray-500">Chargementâ€¦</p>
+        <p className="text-gray-500">Chargement…</p>
       ) : filtered.length === 0 ? (
         <p className="text-gray-500">Aucun signalement pour le moment.</p>
       ) : (
@@ -706,9 +712,9 @@ function BlacklistTab({
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
                 <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">TÃ©lÃ©phone</th>
+                <th className="px-4 py-3 font-medium">Téléphone</th>
                 <th className="px-4 py-3 font-medium">Motif</th>
-                <th className="px-4 py-3 font-medium">SignalÃ© par</th>
+                <th className="px-4 py-3 font-medium">Signalé par</th>
                 <th className="px-4 py-3 font-medium">Date</th>
               </tr>
             </thead>
@@ -716,7 +722,7 @@ function BlacklistTab({
               {filtered.map((e) => (
                 <tr key={e.id} className="text-gray-700">
                   <td className="px-4 py-3 font-medium">{e.customer_name}</td>
-                  <td className="px-4 py-3">{e.customer_phone ?? "â€”"}</td>
+                  <td className="px-4 py-3">{e.customer_phone ?? "—"}</td>
                   <td className="px-4 py-3">{e.reason}</td>
                   <td className="px-4 py-3">{e.reporting_agency_name}</td>
                   <td className="px-4 py-3">
@@ -726,486 +732,6 @@ function BlacklistTab({
               ))}
             </tbody>
           </table>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function IdentityTab({
-  agencyId,
-  bookings,
-}: {
-  agencyId: string;
-  bookings: Booking[];
-}) {
-  type IdentityDoc = {
-    id: string;
-    booking_id: string;
-    customer_name: string;
-    doc_type: string;
-    storage_path: string;
-    created_at: string;
-  };
-
-  const DOC_TYPES = ["CIN", "Permis de conduire", "Passeport"];
-
-  const [docs, setDocs] = useState<IdentityDoc[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [open, setOpen] = useState(false);
-  const [selectedBookingId, setSelectedBookingId] = useState("");
-  const [docType, setDocType] = useState("");
-  const [file, setFile] = useState<File | null>(null);
-  const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
-
-  const loadDocs = useCallback(async () => {
-    const { data } = await supabase
-      .from("customer_identity_docs")
-      .select()
-      .eq("agency_id", agencyId)
-      .order("created_at", { ascending: false });
-    setDocs((data as IdentityDoc[]) ?? []);
-    setLoading(false);
-  }, [agencyId]);
-
-  useEffect(() => {
-    loadDocs();
-  }, [loadDocs]);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-
-    if (!selectedBookingId || !docType || !file) {
-      setError("Merci de choisir la rÃ©servation, le type de document et le fichier.");
-      return;
-    }
-
-    setSubmitting(true);
-
-    const booking = bookings.find((b) => b.id === selectedBookingId);
-    const path = `${agencyId}/${Date.now()}-${file.name}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from("customer-ids")
-      .upload(path, file);
-
-    if (uploadError) {
-      setSubmitting(false);
-      setError("Ã‰chec de l'envoi du fichier. Merci de rÃ©essayer.");
-      return;
-    }
-
-    const { error: insertError } = await supabase
-      .from("customer_identity_docs")
-      .insert({
-        booking_id: selectedBookingId,
-        agency_id: agencyId,
-        customer_name: booking?.customer_name ?? "Inconnu",
-        doc_type: docType,
-        storage_path: path,
-      });
-
-    setSubmitting(false);
-
-    if (insertError) {
-      setError("Fichier envoyÃ©, mais Ã©chec de l'enregistrement.");
-      return;
-    }
-
-    setSelectedBookingId("");
-    setDocType("");
-    setFile(null);
-    setOpen(false);
-    loadDocs();
-  }
-
-  async function viewDoc(storagePath: string) {
-    if (signedUrls[storagePath]) {
-      window.open(signedUrls[storagePath], "_blank");
-      return;
-    }
-    const { data } = await supabase.storage
-      .from("customer-ids")
-      .createSignedUrl(storagePath, 300);
-    if (data?.signedUrl) {
-      setSignedUrls((prev) => ({ ...prev, [storagePath]: data.signedUrl }));
-      window.open(data.signedUrl, "_blank");
-    }
-  }
-
-  return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-gray-900">
-          Comment Ã§a marche
-        </h3>
-        <p className="mt-2 text-sm text-gray-600">
-          Enregistrez la CIN, le permis ou le passeport du client pour
-          chaque rÃ©servation. Ces documents sont stockÃ©s de faÃ§on privÃ©e et
-          accessibles uniquement Ã  votre agence.
-        </p>
-      </div>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
-          <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
-            + Ajouter un document
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Ajouter une piÃ¨ce d'identitÃ©</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label>RÃ©servation</Label>
-              <Select
-                value={selectedBookingId}
-                onValueChange={setSelectedBookingId}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Choisir une rÃ©servation" />
-                </SelectTrigger>
-                <SelectContent>
-                  {bookings.map((b) => (
-                    <SelectItem key={b.id} value={b.id}>
-                      {b.customer_name} ({b.start_date} â†’ {b.end_date})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Type de document</Label>
-              <Select value={docType} onValueChange={setDocType}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Choisir" />
-                </SelectTrigger>
-                <SelectContent>
-                  {DOC_TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="id-file">Fichier (photo ou scan)</Label>
-              <Input
-                id="id-file"
-                type="file"
-                accept="image/*,.pdf"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              />
-            </div>
-            {error && (
-              <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
-                {error}
-              </p>
-            )}
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="w-full text-white"
-              style={{ backgroundColor: "#B67B57" }}
-            >
-              {submitting ? "Envoiâ€¦" : "Ajouter"}
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {loading ? (
-        <p className="text-gray-500">Chargementâ€¦</p>
-      ) : docs.length === 0 ? (
-        <p className="text-gray-500">Aucun document enregistrÃ© pour le moment.</p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-          <table className="w-full text-sm">
-            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">Type</th>
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {docs.map((d) => (
-                <tr key={d.id} className="text-gray-700">
-                  <td className="px-4 py-3 font-medium">{d.customer_name}</td>
-                  <td className="px-4 py-3">
-                    <Badge className="bg-blue-100 text-blue-700">
-                      {d.doc_type}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3">
-                    {new Date(d.created_at).toLocaleDateString("fr-FR")}
-                  </td>
-                  <td className="px-4 py-3">
-                    <button
-                      onClick={() => viewDoc(d.storage_path)}
-                      className="text-sm font-medium hover:underline"
-                      style={{ color: "#B67B57" }}
-                    >
-                      Voir
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function EntraideTab({
-  agencyId,
-  agencyName,
-}: {
-  agencyId: string;
-  agencyName: string;
-}) {
-  type MutualAidRequest = {
-    id: string;
-    requesting_agency_id: string;
-    requesting_agency_name: string;
-    city: string;
-    category: string;
-    start_date: string;
-    end_date: string;
-    notes: string | null;
-    status: string;
-    created_at: string;
-  };
-
-  const [requests, setRequests] = useState<MutualAidRequest[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [open, setOpen] = useState(false);
-
-  const [form, setForm] = useState({
-    city: "",
-    category: "",
-    start_date: "",
-    end_date: "",
-    notes: "",
-  });
-  const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
-  const loadRequests = useCallback(async () => {
-    const { data } = await supabase
-      .from("mutual_aid_requests")
-      .select()
-      .order("created_at", { ascending: false });
-    setRequests((data as MutualAidRequest[]) ?? []);
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    loadRequests();
-  }, [loadRequests]);
-
-  function update<K extends keyof typeof form>(key: K, value: string) {
-    setForm((f) => ({ ...f, [key]: value }));
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-
-    if (!form.city || !form.category || !form.start_date || !form.end_date) {
-      setError("Merci de remplir la ville, la catÃ©gorie et les dates.");
-      return;
-    }
-
-    setSubmitting(true);
-
-    const { error: insertError } = await supabase
-      .from("mutual_aid_requests")
-      .insert({
-        requesting_agency_id: agencyId,
-        requesting_agency_name: agencyName,
-        city: form.city,
-        category: form.category,
-        start_date: form.start_date,
-        end_date: form.end_date,
-        notes: form.notes || null,
-        status: "open",
-      });
-
-    setSubmitting(false);
-
-    if (insertError) {
-      setError("Une erreur est survenue. Merci de rÃ©essayer.");
-      return;
-    }
-
-    setForm({ city: "", category: "", start_date: "", end_date: "", notes: "" });
-    setOpen(false);
-    loadRequests();
-  }
-
-  async function markResolved(id: string) {
-    await supabase
-      .from("mutual_aid_requests")
-      .update({ status: "resolved" })
-      .eq("id", id);
-    loadRequests();
-  }
-
-  const openRequests = requests.filter((r) => r.status === "open");
-
-  return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-gray-900">
-          Comment Ã§a marche
-        </h3>
-        <p className="mt-2 text-sm text-gray-600">
-          En cas de rupture de stock, publiez une demande de dÃ©pannage
-          visible par toutes les agences du rÃ©seau Twiza. Contactez
-          directement l'agence qui publie une demande pour proposer un
-          vÃ©hicule.
-        </p>
-      </div>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
-          <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
-            + Publier une demande
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Publier une demande de dÃ©pannage</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label>Ville</Label>
-              <Select value={form.city} onValueChange={(v) => update("city", v)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Choisir une ville" />
-                </SelectTrigger>
-                <SelectContent>
-                  {CITIES.map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {c}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>CatÃ©gorie recherchÃ©e</Label>
-              <Select
-                value={form.category}
-                onValueChange={(v) => update("category", v)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Choisir" />
-                </SelectTrigger>
-                <SelectContent>
-                  {CATEGORIES.map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {c}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="ea-start">Date de dÃ©but</Label>
-                <Input
-                  id="ea-start"
-                  type="date"
-                  value={form.start_date}
-                  onChange={(e) => update("start_date", e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="ea-end">Date de fin</Label>
-                <Input
-                  id="ea-end"
-                  type="date"
-                  value={form.end_date}
-                  onChange={(e) => update("end_date", e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="ea-notes">Notes (facultatif)</Label>
-              <Input
-                id="ea-notes"
-                value={form.notes}
-                onChange={(e) => update("notes", e.target.value)}
-                placeholder="Ex : boÃ®te automatique de prÃ©fÃ©rence"
-              />
-            </div>
-            {error && (
-              <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
-                {error}
-              </p>
-            )}
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="w-full text-white"
-              style={{ backgroundColor: "#B67B57" }}
-            >
-              {submitting ? "Publicationâ€¦" : "Publier"}
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {loading ? (
-        <p className="text-gray-500">Chargementâ€¦</p>
-      ) : openRequests.length === 0 ? (
-        <p className="text-gray-500">
-          Aucune demande de dÃ©pannage en cours sur le rÃ©seau.
-        </p>
-      ) : (
-        <div className="space-y-4">
-          {openRequests.map((r) => (
-            <div
-              key={r.id}
-              className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="font-semibold text-gray-900">
-                    {r.category} Ã  {r.city}
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    Du {r.start_date} au {r.end_date}
-                  </p>
-                  <p className="mt-1 text-sm text-gray-600">
-                    DemandÃ© par {r.requesting_agency_name}
-                  </p>
-                  {r.notes && (
-                    <p className="mt-1 text-sm text-gray-500">{r.notes}</p>
-                  )}
-                </div>
-                {r.requesting_agency_id === agencyId && (
-                  <button
-                    onClick={() => markResolved(r.id)}
-                    className="text-sm font-medium hover:underline"
-                    style={{ color: "#B67B57" }}
-                  >
-                    Marquer rÃ©solu
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
         </div>
       )}
     </div>
@@ -1256,7 +782,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
     setError("");
 
     if (!file || !category) {
-      setError("Merci de choisir une catÃ©gorie et un fichier.");
+      setError("Merci de choisir une catégorie et un fichier.");
       return;
     }
 
@@ -1269,7 +795,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
 
     if (uploadError) {
       setSubmitting(false);
-      setError("Ã‰chec de l'envoi du fichier. Merci de rÃ©essayer.");
+      setError("Échec de l'envoi du fichier. Merci de réessayer.");
       return;
     }
 
@@ -1289,7 +815,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
     setSubmitting(false);
 
     if (insertError) {
-      setError("Fichier envoyÃ©, mais Ã©chec de l'enregistrement.");
+      setError("Fichier envoyé, mais échec de l'enregistrement.");
       return;
     }
 
@@ -1308,11 +834,11 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment Ã§a marche
+          Comment ça marche
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          Stockez vos factures et justificatifs directement ici, classÃ©s par
-          catÃ©gorie, pour une gestion administrative plus simple.
+          Stockez vos factures et justificatifs directement ici, classés par
+          catégorie, pour une gestion administrative plus simple.
         </p>
       </div>
 
@@ -1328,7 +854,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label>CatÃ©gorie</Label>
+              <Label>Catégorie</Label>
               <Select value={category} onValueChange={setCategory}>
                 <SelectTrigger>
                   <SelectValue placeholder="Choisir" />
@@ -1361,14 +887,14 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
               className="w-full text-white"
               style={{ backgroundColor: "#B67B57" }}
             >
-              {submitting ? "Envoiâ€¦" : "Ajouter"}
+              {submitting ? "Envoi…" : "Ajouter"}
             </Button>
           </form>
         </DialogContent>
       </Dialog>
 
       {loading ? (
-        <p className="text-gray-500">Chargementâ€¦</p>
+        <p className="text-gray-500">Chargement…</p>
       ) : docs.length === 0 ? (
         <p className="text-gray-500">Aucun document pour le moment.</p>
       ) : (
@@ -1377,7 +903,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
                 <th className="px-4 py-3 font-medium">Nom</th>
-                <th className="px-4 py-3 font-medium">CatÃ©gorie</th>
+                <th className="px-4 py-3 font-medium">Catégorie</th>
                 <th className="px-4 py-3 font-medium">Date</th>
                 <th className="px-4 py-3 font-medium"></th>
               </tr>
@@ -1512,7 +1038,7 @@ function MaintenanceTab({
     setSubmitting(false);
 
     if (upsertError) {
-      setError("Une erreur est survenue. Merci de rÃ©essayer.");
+      setError("Une erreur est survenue. Merci de réessayer.");
       return;
     }
 
@@ -1530,10 +1056,10 @@ function MaintenanceTab({
   function expiryBadge(dateStr: string | null) {
     const d = daysUntil(dateStr);
     if (d === null) {
-      return <Badge className="bg-gray-100 text-gray-500">Non renseignÃ©</Badge>;
+      return <Badge className="bg-gray-100 text-gray-500">Non renseigné</Badge>;
     }
     if (d < 0) {
-      return <Badge className="bg-red-100 text-red-700">ExpirÃ©</Badge>;
+      return <Badge className="bg-red-100 text-red-700">Expiré</Badge>;
     }
     if (d <= 30) {
       return (
@@ -1549,19 +1075,19 @@ function MaintenanceTab({
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment Ã§a marche
+          Comment ça marche
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          Suivez le kilomÃ©trage et les Ã©chÃ©ances de chaque vÃ©hicule. Une
-          alerte orange apparaÃ®t 30 jours avant l'expiration de l'assurance,
+          Suivez le kilométrage et les échéances de chaque véhicule. Une
+          alerte orange apparaît 30 jours avant l'expiration de l'assurance,
           de la visite technique ou de la vignette.
         </p>
       </div>
 
       {loading ? (
-        <p className="text-gray-500">Chargementâ€¦</p>
+        <p className="text-gray-500">Chargement…</p>
       ) : vehicles.length === 0 ? (
-        <p className="text-gray-500">Aucun vÃ©hicule pour le moment.</p>
+        <p className="text-gray-500">Aucun véhicule pour le moment.</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {vehicles.map((v) => {
@@ -1578,11 +1104,11 @@ function MaintenanceTab({
 
                 <div className="mt-4 space-y-2 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-gray-500">KilomÃ©trage</span>
+                    <span className="text-gray-500">Kilométrage</span>
                     <span className="font-medium text-gray-900">
                       {record?.mileage
                         ? `${record.mileage.toLocaleString("fr-FR")} km`
-                        : "â€”"}
+                        : "—"}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
@@ -1604,7 +1130,7 @@ function MaintenanceTab({
                   onClick={() => openFor(v.id)}
                   className="mt-4 w-full"
                 >
-                  Mettre Ã  jour
+                  Mettre à jour
                 </Button>
               </div>
             );
@@ -1615,11 +1141,11 @@ function MaintenanceTab({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Mise Ã  jour maintenance</DialogTitle>
+            <DialogTitle>Mise à jour maintenance</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="m-mileage">KilomÃ©trage actuel</Label>
+              <Label htmlFor="m-mileage">Kilométrage actuel</Label>
               <Input
                 id="m-mileage"
                 type="number"
@@ -1658,7 +1184,7 @@ function MaintenanceTab({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="m-oil">DerniÃ¨re vidange</Label>
+              <Label htmlFor="m-oil">Dernière vidange</Label>
               <Input
                 id="m-oil"
                 type="date"
@@ -1672,7 +1198,7 @@ function MaintenanceTab({
                 id="m-notes"
                 value={form.notes}
                 onChange={(e) => update("notes", e.target.value)}
-                placeholder="Ex : plaquettes de frein Ã  changer"
+                placeholder="Ex : plaquettes de frein à changer"
               />
             </div>
             {error && (
@@ -1686,7 +1212,7 @@ function MaintenanceTab({
               className="w-full text-white"
               style={{ backgroundColor: "#B67B57" }}
             >
-              {submitting ? "Enregistrementâ€¦" : "Enregistrer"}
+              {submitting ? "Enregistrement…" : "Enregistrer"}
             </Button>
           </form>
         </DialogContent>
@@ -1731,12 +1257,12 @@ function CalendarTab({
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment Ã§a marche
+          Comment ça marche
         </h3>
         <p className="mt-2 text-sm text-gray-600">
           Vue d'ensemble de toute votre flotte : les jours en orange sont
-          rÃ©servÃ©s, les jours en vert sont libres. Naviguez entre les mois
-          pour anticiper vos disponibilitÃ©s.
+          réservés, les jours en vert sont libres. Naviguez entre les mois
+          pour anticiper vos disponibilités.
         </p>
       </div>
 
@@ -1745,7 +1271,7 @@ function CalendarTab({
           variant="outline"
           onClick={() => setMonthOffset((m) => m - 1)}
         >
-          â† Mois prÃ©cÃ©dent
+          ← Mois précédent
         </Button>
         <p className="text-lg font-semibold capitalize text-gray-900">
           {monthLabel}
@@ -1754,19 +1280,19 @@ function CalendarTab({
           variant="outline"
           onClick={() => setMonthOffset((m) => m + 1)}
         >
-          Mois suivant â†’
+          Mois suivant →
         </Button>
       </div>
 
       {vehicles.length === 0 ? (
-        <p className="text-gray-500">Aucun vÃ©hicule pour le moment.</p>
+        <p className="text-gray-500">Aucun véhicule pour le moment.</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           <table className="w-full text-xs">
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
                 <th className="sticky left-0 bg-gray-50 px-3 py-2 font-medium">
-                  VÃ©hicule
+                  Véhicule
                 </th>
                 {days.map((d) => (
                   <th key={d} className="px-1 py-2 text-center font-medium">
@@ -1790,7 +1316,7 @@ function CalendarTab({
                             ? "#B67B57"
                             : "#86EFAC",
                         }}
-                        title={isBooked(v.id, d) ? "RÃ©servÃ©" : "Disponible"}
+                        title={isBooked(v.id, d) ? "Réservé" : "Disponible"}
                       />
                     </td>
                   ))}
@@ -1814,7 +1340,7 @@ function CalendarTab({
             className="inline-block h-4 w-4 rounded-sm"
             style={{ backgroundColor: "#B67B57" }}
           />
-          RÃ©servÃ©
+          Réservé
         </div>
       </div>
     </div>
@@ -1896,7 +1422,7 @@ function NarsaTab({
     setError("");
 
     if (!selectedVehicleId || !form.fine_date || !form.amount) {
-      setError("Merci de remplir le vÃ©hicule, la date et le montant.");
+      setError("Merci de remplir le véhicule, la date et le montant.");
       return;
     }
 
@@ -1916,7 +1442,7 @@ function NarsaTab({
     setSubmitting(false);
 
     if (insertError) {
-      setError("Une erreur est survenue. Merci de rÃ©essayer.");
+      setError("Une erreur est survenue. Merci de réessayer.");
       return;
     }
 
@@ -1928,33 +1454,33 @@ function NarsaTab({
 
   function vehicleLabel(vehicleId: string): string {
     const v = vehicles.find((v) => v.id === vehicleId);
-    return v ? `${v.brand} ${v.model} â€” ${v.plate}` : "VÃ©hicule inconnu";
+    return v ? `${v.brand} ${v.model} — ${v.plate}` : "Véhicule inconnu";
   }
 
   function bookingLabel(bookingId: string | null): string {
-    if (!bookingId) return "Aucune rÃ©servation correspondante";
+    if (!bookingId) return "Aucune réservation correspondante";
     const b = bookings.find((b) => b.id === bookingId);
-    return b ? `${b.customer_name} (${b.start_date} â†’ ${b.end_date})` : "â€”";
+    return b ? `${b.customer_name} (${b.start_date} → ${b.end_date})` : "—";
   }
 
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment Ã§a marche
+          Comment ça marche
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          Copiez la plaque d'un vÃ©hicule pour vÃ©rifier ses amendes sur le site
-          NARSA (aucune API officielle n'existe, la vÃ©rification se fait
-          manuellement). Enregistrez ensuite l'amende trouvÃ©e : elle sera
-          automatiquement rapprochÃ©e de la rÃ©servation correspondante selon
+          Copiez la plaque d'un véhicule pour vérifier ses amendes sur le site
+          NARSA (aucune API officielle n'existe, la vérification se fait
+          manuellement). Enregistrez ensuite l'amende trouvée : elle sera
+          automatiquement rapprochée de la réservation correspondante selon
           la date.
         </p>
       </div>
 
       <div>
         <h3 className="mb-3 text-sm font-semibold text-gray-900">
-          Vos vÃ©hicules
+          Vos véhicules
         </h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {vehicles.map((v) => (
@@ -1973,7 +1499,7 @@ function NarsaTab({
                 onClick={() => copyPlate(v.plate)}
                 className="text-sm"
               >
-                {copiedPlate === v.plate ? "CopiÃ© !" : "Copier"}
+                {copiedPlate === v.plate ? "Copié !" : "Copier"}
               </Button>
             </div>
           ))}
@@ -1984,7 +1510,7 @@ function NarsaTab({
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
-              + Enregistrer une amende trouvÃ©e
+              + Enregistrer une amende trouvée
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-lg">
@@ -1993,18 +1519,18 @@ function NarsaTab({
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label>VÃ©hicule</Label>
+                <Label>Véhicule</Label>
                 <Select
                   value={selectedVehicleId}
                   onValueChange={setSelectedVehicleId}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Choisir un vÃ©hicule" />
+                    <SelectValue placeholder="Choisir un véhicule" />
                   </SelectTrigger>
                   <SelectContent>
                     {vehicles.map((v) => (
                       <SelectItem key={v.id} value={v.id}>
-                        {v.brand} {v.model} â€” {v.plate}
+                        {v.brand} {v.model} — {v.plate}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -2035,7 +1561,7 @@ function NarsaTab({
                   id="f-desc"
                   value={form.description}
                   onChange={(e) => update("description", e.target.value)}
-                  placeholder="Ex : excÃ¨s de vitesse"
+                  placeholder="Ex : excès de vitesse"
                 />
               </div>
               {error && (
@@ -2049,7 +1575,7 @@ function NarsaTab({
                 className="w-full text-white"
                 style={{ backgroundColor: "#B67B57" }}
               >
-                {submitting ? "Enregistrementâ€¦" : "Enregistrer"}
+                {submitting ? "Enregistrement…" : "Enregistrer"}
               </Button>
             </form>
           </DialogContent>
@@ -2057,19 +1583,19 @@ function NarsaTab({
       </div>
 
       {loading ? (
-        <p className="text-gray-500">Chargementâ€¦</p>
+        <p className="text-gray-500">Chargement…</p>
       ) : fines.length === 0 ? (
-        <p className="text-gray-500">Aucune amende enregistrÃ©e pour le moment.</p>
+        <p className="text-gray-500">Aucune amende enregistrée pour le moment.</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
-                <th className="px-4 py-3 font-medium">VÃ©hicule</th>
+                <th className="px-4 py-3 font-medium">Véhicule</th>
                 <th className="px-4 py-3 font-medium">Date</th>
                 <th className="px-4 py-3 font-medium">Montant</th>
                 <th className="px-4 py-3 font-medium">Description</th>
-                <th className="px-4 py-3 font-medium">RÃ©servation liÃ©e</th>
+                <th className="px-4 py-3 font-medium">Réservation liée</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -2082,7 +1608,7 @@ function NarsaTab({
                   <td className="px-4 py-3 font-semibold">
                     {Number(f.amount).toLocaleString("fr-FR")} MAD
                   </td>
-                  <td className="px-4 py-3">{f.description ?? "â€”"}</td>
+                  <td className="px-4 py-3">{f.description ?? "—"}</td>
                   <td className="px-4 py-3">
                     <Badge
                       className={
@@ -2141,7 +1667,7 @@ function FleetTab({
       </div>
 
       {vehicles.length === 0 ? (
-        <p className="text-gray-500">Aucun vÃ©hicule pour le moment.</p>
+        <p className="text-gray-500">Aucun véhicule pour le moment.</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {vehicles.map((v) => (
@@ -2181,7 +1707,7 @@ function FleetTab({
               </div>
               <div className="mt-4 space-y-1 text-sm text-gray-600">
                 <p>
-                  {v.category} Â· {v.transmission} Â· {v.fuel} Â· {v.seats} places
+                  {v.category} · {v.transmission} · {v.fuel} · {v.seats} places
                 </p>
                 <p>Immatriculation : {v.plate}</p>
               </div>
@@ -2314,7 +1840,7 @@ function AddVehicleDialog({
 
         if (photoUpdateError) {
           setError(
-            `VÃ©hicule crÃ©Ã©, mais Ã©chec de l'enregistrement des photos : ${photoUpdateError.message}`
+            `Véhicule créé, mais échec de l'enregistrement des photos : ${photoUpdateError.message}`
           );
         }
       }
@@ -2345,12 +1871,12 @@ function AddVehicleDialog({
           className="text-white"
           style={{ backgroundColor: "#B67B57" }}
         >
-          + Ajouter un vÃ©hicule
+          + Ajouter un véhicule
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Ajouter un vÃ©hicule</DialogTitle>
+          <DialogTitle>Ajouter un véhicule</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
@@ -2364,7 +1890,7 @@ function AddVehicleDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="v-model">ModÃ¨le</Label>
+              <Label htmlFor="v-model">Modèle</Label>
               <Input
                 id="v-model"
                 value={form.model}
@@ -2375,7 +1901,7 @@ function AddVehicleDialog({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="v-year">AnnÃ©e</Label>
+              <Label htmlFor="v-year">Année</Label>
               <Input
                 id="v-year"
                 type="number"
@@ -2395,7 +1921,7 @@ function AddVehicleDialog({
             </div>
           </div>
           <div className="space-y-2">
-            <Label>CatÃ©gorie</Label>
+            <Label>Catégorie</Label>
             <Select
               value={form.category}
               onValueChange={(v) => update("category", v)}
@@ -2414,7 +1940,7 @@ function AddVehicleDialog({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>BoÃ®te</Label>
+              <Label>Boîte</Label>
               <Select
                 value={form.transmission}
                 onValueChange={(v) => update("transmission", v)}
@@ -2496,7 +2022,7 @@ function AddVehicleDialog({
             />
             {photoFiles.length > 0 && (
               <p className="text-xs text-gray-500">
-                {photoFiles.length} photo(s) sÃ©lectionnÃ©e(s) â€” la premiÃ¨re sera la photo principale.
+                {photoFiles.length} photo(s) sélectionnée(s) — la première sera la photo principale.
               </p>
             )}
           </div>
@@ -2511,7 +2037,7 @@ function AddVehicleDialog({
             style={{ backgroundColor: "#B67B57" }}
             disabled={submitting}
           >
-            {submitting ? "Ajoutâ€¦" : "Ajouter le vÃ©hicule"}
+            {submitting ? "Ajout…" : "Ajouter le véhicule"}
           </Button>
         </form>
       </DialogContent>
@@ -2534,8 +2060,8 @@ function BookingsTab({
 
   const statusLabel: Record<string, string> = {
     pending: "En attente",
-    confirmed: "ConfirmÃ©e",
-    cancelled: "AnnulÃ©e",
+    confirmed: "Confirmée",
+    cancelled: "Annulée",
   };
   const statusColor: Record<string, string> = {
     pending: "bg-amber-100 text-amber-700",
@@ -2564,28 +2090,28 @@ function BookingsTab({
       </div>
 
       {bookings.length === 0 ? (
-        <p className="text-gray-500">Aucune rÃ©servation pour le moment.</p>
+        <p className="text-gray-500">Aucune réservation pour le moment.</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
                 <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">TÃ©lÃ©phone</th>
+                <th className="px-4 py-3 font-medium">Téléphone</th>
                 <th className="px-4 py-3 font-medium">Du</th>
                 <th className="px-4 py-3 font-medium">Au</th>
                 <th className="px-4 py-3 font-medium">Prix total</th>
                 <th className="px-4 py-3 font-medium">Origine</th>
                 <th className="px-4 py-3 font-medium">Statut</th>
                 <th className="px-4 py-3 font-medium">Contrat</th>
-                <th className="px-4 py-3 font-medium">Ã‰tat des lieux</th>
+                <th className="px-4 py-3 font-medium">État des lieux</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {bookings.map((b) => (
                 <tr key={b.id} className="text-gray-700">
                   <td className="px-4 py-3 font-medium">{b.customer_name}</td>
-                  <td className="px-4 py-3">{b.customer_phone ?? "â€”"}</td>
+                  <td className="px-4 py-3">{b.customer_phone ?? "—"}</td>
                   <td className="px-4 py-3">{b.start_date}</td>
                   <td className="px-4 py-3">{b.end_date}</td>
                   <td className="px-4 py-3 font-semibold">
@@ -2717,12 +2243,12 @@ function AddBookingDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
-          + Nouvelle rÃ©servation
+          + Nouvelle réservation
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Nouvelle rÃ©servation</DialogTitle>
+          <DialogTitle>Nouvelle réservation</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -2736,7 +2262,7 @@ function AddBookingDialog({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="b-phone">TÃ©lÃ©phone</Label>
+              <Label htmlFor="b-phone">Téléphone</Label>
               <Input
                 id="b-phone"
                 value={form.customer_phone}
@@ -2756,15 +2282,15 @@ function AddBookingDialog({
             </div>
           </div>
           <div className="space-y-2">
-            <Label>VÃ©hicule</Label>
+            <Label>Véhicule</Label>
             <Select value={form.vehicle_id} onValueChange={handleVehicleChange}>
               <SelectTrigger>
-                <SelectValue placeholder="Choisir un vÃ©hicule" />
+                <SelectValue placeholder="Choisir un véhicule" />
               </SelectTrigger>
               <SelectContent>
                 {vehicles.map((v) => (
                   <SelectItem key={v.id} value={v.id}>
-                    {v.brand} {v.model} â€” {v.plate}
+                    {v.brand} {v.model} — {v.plate}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -2772,7 +2298,7 @@ function AddBookingDialog({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="b-start">Date de dÃ©but</Label>
+              <Label htmlFor="b-start">Date de début</Label>
               <Input
                 id="b-start"
                 type="date"
@@ -2806,7 +2332,7 @@ function AddBookingDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label>Origine de la rÃ©servation</Label>
+              <Label>Origine de la réservation</Label>
               <Select
                 value={form.source}
                 onValueChange={(v) => update("source", v as "direct" | "comparateur")}
@@ -2834,7 +2360,7 @@ function AddBookingDialog({
             style={{ backgroundColor: "#B67B57" }}
             disabled={submitting}
           >
-            {submitting ? "CrÃ©ationâ€¦" : "CrÃ©er la rÃ©servation"}
+            {submitting ? "Création…" : "Créer la réservation"}
           </Button>
         </form>
       </DialogContent>
@@ -2903,19 +2429,19 @@ function FacturationTab({
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-gray-900">Comment Ã§a marche</h3>
+        <h3 className="text-sm font-semibold text-gray-900">Comment ça marche</h3>
         <p className="mt-2 text-sm text-gray-600">
           Chaque mois : un abonnement fixe de {SUBSCRIPTION_FEE} DH, plus une
           commission de {COMMISSION_PER_DAY} DH par jour de location, uniquement
-          sur les rÃ©servations venues du comparateur Twiza. Vos clients directs ne
-          sont jamais commissionnÃ©s.
+          sur les réservations venues du comparateur Twiza. Vos clients directs ne
+          sont jamais commissionnés.
         </p>
       </div>
 
       {months.length === 0 ? (
         <p className="text-gray-500">
-          Aucune rÃ©servation issue du comparateur pour le moment. La facturation
-          apparaÃ®tra ici dÃ¨s la premiÃ¨re rÃ©servation Twiza.
+          Aucune réservation issue du comparateur pour le moment. La facturation
+          apparaîtra ici dès la première réservation Twiza.
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -2923,8 +2449,8 @@ function FacturationTab({
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
                 <th className="px-4 py-3 font-medium">Mois</th>
-                <th className="px-4 py-3 font-medium">RÃ©servations Twiza</th>
-                <th className="px-4 py-3 font-medium">Jours facturÃ©s</th>
+                <th className="px-4 py-3 font-medium">Réservations Twiza</th>
+                <th className="px-4 py-3 font-medium">Jours facturés</th>
                 <th className="px-4 py-3 font-medium">Abonnement</th>
                 <th className="px-4 py-3 font-medium">Commission</th>
                 <th className="px-4 py-3 font-medium">Total</th>
@@ -2952,7 +2478,7 @@ function FacturationTab({
                       className="text-sm font-medium hover:underline"
                       style={{ color: "#B67B57" }}
                     >
-                      GÃ©nÃ©rer la facture
+                      Générer la facture
                     </button>
                   </td>
                 </tr>
