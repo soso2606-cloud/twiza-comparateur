@@ -362,31 +362,22 @@ function Dashboard({
             <AvisTab agencyId={agency.id} />
           </TabsContent>
           <TabsContent value="entraide" className="mt-6">
-            <ComingSoonTab
-              title="Entraide inter-agences"
-              description="Proposez ou trouvez un véhicule de dépannage auprès d'une agence partenaire proche en cas de rupture de stock."
-            />
+            <EntraideTab agencyId={agency.id} agencyName={agency.name} />
           </TabsContent>
           <TabsContent value="liste-noire" className="mt-6">
             <BlacklistTab agencyId={agency.id} agencyName={agency.name} />
           </TabsContent>
           <TabsContent value="identite" className="mt-6">
-            <ComingSoonTab
-              title="Vérification d'identité"
-              description="Upload de la CIN ou du permis de conduire au moment de la réservation, pour sécuriser chaque location."
-            />
+            <IdentityTab agencyId={agency.id} bookings={bookings} />
           </TabsContent>
           <TabsContent value="alerte-double" className="mt-6">
             <ComingSoonTab
               title="Alerte double réservation"
-              description="Avertissement automatique si un client blacklisté par une agence tente de réserver ailleurs sur le réseau."
+              description="Cette alerte est maintenant active automatiquement dans le formulaire de nouvelle réservation (onglet Réservations), pas besoin d'un onglet séparé."
             />
           </TabsContent>
           <TabsContent value="gps" className="mt-6">
-            <ComingSoonTab
-              title="Suivi GPS & kilométrage"
-              description="Historique des trajets pour les véhicules équipés, utile en cas de litige avec un client."
-            />
+            <GpsTab agencyId={agency.id} vehicles={vehicles} bookings={bookings} />
           </TabsContent>
           <TabsContent value="succursales" className="mt-6">
             <ComingSoonTab
@@ -732,6 +723,778 @@ function BlacklistTab({
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GpsTab({
+  agencyId,
+  vehicles,
+  bookings,
+}: {
+  agencyId: string;
+  vehicles: Vehicle[];
+  bookings: Booking[];
+}) {
+  type Trip = {
+    id: string;
+    vehicle_id: string;
+    booking_id: string | null;
+    trip_date: string;
+    start_location: string | null;
+    end_location: string | null;
+    distance_km: number | null;
+    notes: string | null;
+  };
+
+  const [trips, setTrips] = useState<Trip[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [filterVehicleId, setFilterVehicleId] = useState("all");
+
+  const [form, setForm] = useState({
+    vehicle_id: "",
+    booking_id: "",
+    trip_date: "",
+    start_location: "",
+    end_location: "",
+    distance_km: "",
+    notes: "",
+  });
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadTrips = useCallback(async () => {
+    const { data } = await supabase
+      .from("vehicle_trips")
+      .select()
+      .eq("agency_id", agencyId)
+      .order("trip_date", { ascending: false });
+    setTrips((data as Trip[]) ?? []);
+    setLoading(false);
+  }, [agencyId]);
+
+  useEffect(() => {
+    loadTrips();
+  }, [loadTrips]);
+
+  function update<K extends keyof typeof form>(key: K, value: string) {
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+
+    if (!form.vehicle_id || !form.trip_date) {
+      setError("Merci de choisir un véhicule et une date.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    const { error: insertError } = await supabase.from("vehicle_trips").insert({
+      vehicle_id: form.vehicle_id,
+      agency_id: agencyId,
+      booking_id: form.booking_id || null,
+      trip_date: form.trip_date,
+      start_location: form.start_location || null,
+      end_location: form.end_location || null,
+      distance_km: form.distance_km ? parseFloat(form.distance_km) : null,
+      notes: form.notes || null,
+    });
+
+    setSubmitting(false);
+
+    if (insertError) {
+      setError("Une erreur est survenue. Merci de réessayer.");
+      return;
+    }
+
+    setForm({
+      vehicle_id: "",
+      booking_id: "",
+      trip_date: "",
+      start_location: "",
+      end_location: "",
+      distance_km: "",
+      notes: "",
+    });
+    setOpen(false);
+    loadTrips();
+  }
+
+  function vehicleLabel(vehicleId: string): string {
+    const v = vehicles.find((v) => v.id === vehicleId);
+    return v ? `${v.brand} ${v.model} — ${v.plate}` : "Véhicule inconnu";
+  }
+
+  const filtered =
+    filterVehicleId === "all"
+      ? trips
+      : trips.filter((t) => t.vehicle_id === filterVehicleId);
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">
+          Comment ça marche
+        </h3>
+        <p className="mt-2 text-sm text-gray-600">
+          Enregistrez les trajets de vos véhicules équipés (point de départ,
+          d'arrivée, distance) pour garder un historique utile en cas de
+          litige avec un client.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Select value={filterVehicleId} onValueChange={setFilterVehicleId}>
+          <SelectTrigger className="sm:max-w-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Tous les véhicules</SelectItem>
+            {vehicles.map((v) => (
+              <SelectItem key={v.id} value={v.id}>
+                {v.brand} {v.model} — {v.plate}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+              + Enregistrer un trajet
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Enregistrer un trajet</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label>Véhicule</Label>
+                <Select
+                  value={form.vehicle_id}
+                  onValueChange={(v) => update("vehicle_id", v)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choisir un véhicule" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {vehicles.map((v) => (
+                      <SelectItem key={v.id} value={v.id}>
+                        {v.brand} {v.model} — {v.plate}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Réservation liée (facultatif)</Label>
+                <Select
+                  value={form.booking_id}
+                  onValueChange={(v) => update("booking_id", v)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choisir" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {bookings.map((b) => (
+                      <SelectItem key={b.id} value={b.id}>
+                        {b.customer_name} ({b.start_date})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="gps-date">Date du trajet</Label>
+                <Input
+                  id="gps-date"
+                  type="date"
+                  value={form.trip_date}
+                  onChange={(e) => update("trip_date", e.target.value)}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="gps-start">Départ</Label>
+                  <Input
+                    id="gps-start"
+                    value={form.start_location}
+                    onChange={(e) => update("start_location", e.target.value)}
+                    placeholder="Tanger"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="gps-end">Arrivée</Label>
+                  <Input
+                    id="gps-end"
+                    value={form.end_location}
+                    onChange={(e) => update("end_location", e.target.value)}
+                    placeholder="Rabat"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="gps-distance">Distance (km)</Label>
+                <Input
+                  id="gps-distance"
+                  type="number"
+                  value={form.distance_km}
+                  onChange={(e) => update("distance_km", e.target.value)}
+                  placeholder="250"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="gps-notes">Notes (facultatif)</Label>
+                <Input
+                  id="gps-notes"
+                  value={form.notes}
+                  onChange={(e) => update("notes", e.target.value)}
+                  placeholder="Ex : détour signalé par le client"
+                />
+              </div>
+              {error && (
+                <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
+                  {error}
+                </p>
+              )}
+              <Button
+                type="submit"
+                disabled={submitting}
+                className="w-full text-white"
+                style={{ backgroundColor: "#B67B57" }}
+              >
+                {submitting ? "Enregistrement…" : "Enregistrer"}
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {loading ? (
+        <p className="text-gray-500">Chargement…</p>
+      ) : filtered.length === 0 ? (
+        <p className="text-gray-500">Aucun trajet enregistré pour le moment.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+          <table className="w-full text-sm">
+            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
+              <tr>
+                <th className="px-4 py-3 font-medium">Véhicule</th>
+                <th className="px-4 py-3 font-medium">Date</th>
+                <th className="px-4 py-3 font-medium">Trajet</th>
+                <th className="px-4 py-3 font-medium">Distance</th>
+                <th className="px-4 py-3 font-medium">Notes</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {filtered.map((t) => (
+                <tr key={t.id} className="text-gray-700">
+                  <td className="px-4 py-3 font-medium">
+                    {vehicleLabel(t.vehicle_id)}
+                  </td>
+                  <td className="px-4 py-3">{t.trip_date}</td>
+                  <td className="px-4 py-3">
+                    {t.start_location && t.end_location
+                      ? `${t.start_location} → ${t.end_location}`
+                      : "—"}
+                  </td>
+                  <td className="px-4 py-3">
+                    {t.distance_km
+                      ? `${t.distance_km.toLocaleString("fr-FR")} km`
+                      : "—"}
+                  </td>
+                  <td className="px-4 py-3">{t.notes ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function IdentityTab({
+  agencyId,
+  bookings,
+}: {
+  agencyId: string;
+  bookings: Booking[];
+}) {
+  type IdentityDoc = {
+    id: string;
+    booking_id: string;
+    customer_name: string;
+    doc_type: string;
+    storage_path: string;
+    created_at: string;
+  };
+
+  const DOC_TYPES = ["CIN", "Permis de conduire", "Passeport"];
+
+  const [docs, setDocs] = useState<IdentityDoc[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [selectedBookingId, setSelectedBookingId] = useState("");
+  const [docType, setDocType] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+
+  const loadDocs = useCallback(async () => {
+    const { data } = await supabase
+      .from("customer_identity_docs")
+      .select()
+      .eq("agency_id", agencyId)
+      .order("created_at", { ascending: false });
+    setDocs((data as IdentityDoc[]) ?? []);
+    setLoading(false);
+  }, [agencyId]);
+
+  useEffect(() => {
+    loadDocs();
+  }, [loadDocs]);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+
+    if (!selectedBookingId || !docType || !file) {
+      setError("Merci de choisir la réservation, le type de document et le fichier.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    const booking = bookings.find((b) => b.id === selectedBookingId);
+    const path = `${agencyId}/${Date.now()}-${file.name}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("customer-ids")
+      .upload(path, file);
+
+    if (uploadError) {
+      setSubmitting(false);
+      setError("Échec de l'envoi du fichier. Merci de réessayer.");
+      return;
+    }
+
+    const { error: insertError } = await supabase
+      .from("customer_identity_docs")
+      .insert({
+        booking_id: selectedBookingId,
+        agency_id: agencyId,
+        customer_name: booking?.customer_name ?? "Inconnu",
+        doc_type: docType,
+        storage_path: path,
+      });
+
+    setSubmitting(false);
+
+    if (insertError) {
+      setError("Fichier envoyé, mais échec de l'enregistrement.");
+      return;
+    }
+
+    setSelectedBookingId("");
+    setDocType("");
+    setFile(null);
+    setOpen(false);
+    loadDocs();
+  }
+
+  async function viewDoc(storagePath: string) {
+    if (signedUrls[storagePath]) {
+      window.open(signedUrls[storagePath], "_blank");
+      return;
+    }
+    const { data } = await supabase.storage
+      .from("customer-ids")
+      .createSignedUrl(storagePath, 300);
+    if (data?.signedUrl) {
+      setSignedUrls((prev) => ({ ...prev, [storagePath]: data.signedUrl }));
+      window.open(data.signedUrl, "_blank");
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">
+          Comment ça marche
+        </h3>
+        <p className="mt-2 text-sm text-gray-600">
+          Enregistrez la CIN, le permis ou le passeport du client pour
+          chaque réservation. Ces documents sont stockés de façon privée et
+          accessibles uniquement à votre agence.
+        </p>
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+            + Ajouter un document
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Ajouter une pièce d'identité</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label>Réservation</Label>
+              <Select
+                value={selectedBookingId}
+                onValueChange={setSelectedBookingId}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Choisir une réservation" />
+                </SelectTrigger>
+                <SelectContent>
+                  {bookings.map((b) => (
+                    <SelectItem key={b.id} value={b.id}>
+                      {b.customer_name} ({b.start_date} → {b.end_date})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Type de document</Label>
+              <Select value={docType} onValueChange={setDocType}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choisir" />
+                </SelectTrigger>
+                <SelectContent>
+                  {DOC_TYPES.map((t) => (
+                    <SelectItem key={t} value={t}>
+                      {t}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="id-file">Fichier (photo ou scan)</Label>
+              <Input
+                id="id-file"
+                type="file"
+                accept="image/*,.pdf"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
+            </div>
+            {error && (
+              <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
+                {error}
+              </p>
+            )}
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="w-full text-white"
+              style={{ backgroundColor: "#B67B57" }}
+            >
+              {submitting ? "Envoi…" : "Ajouter"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {loading ? (
+        <p className="text-gray-500">Chargement…</p>
+      ) : docs.length === 0 ? (
+        <p className="text-gray-500">Aucun document enregistré pour le moment.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+          <table className="w-full text-sm">
+            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
+              <tr>
+                <th className="px-4 py-3 font-medium">Client</th>
+                <th className="px-4 py-3 font-medium">Type</th>
+                <th className="px-4 py-3 font-medium">Date</th>
+                <th className="px-4 py-3 font-medium"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {docs.map((d) => (
+                <tr key={d.id} className="text-gray-700">
+                  <td className="px-4 py-3 font-medium">{d.customer_name}</td>
+                  <td className="px-4 py-3">
+                    <Badge className="bg-blue-100 text-blue-700">
+                      {d.doc_type}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3">
+                    {new Date(d.created_at).toLocaleDateString("fr-FR")}
+                  </td>
+                  <td className="px-4 py-3">
+                    <button
+                      onClick={() => viewDoc(d.storage_path)}
+                      className="text-sm font-medium hover:underline"
+                      style={{ color: "#B67B57" }}
+                    >
+                      Voir
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EntraideTab({
+  agencyId,
+  agencyName,
+}: {
+  agencyId: string;
+  agencyName: string;
+}) {
+  type MutualAidRequest = {
+    id: string;
+    requesting_agency_id: string;
+    requesting_agency_name: string;
+    city: string;
+    category: string;
+    start_date: string;
+    end_date: string;
+    notes: string | null;
+    status: string;
+    created_at: string;
+  };
+
+  const [requests, setRequests] = useState<MutualAidRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+
+  const [form, setForm] = useState({
+    city: "",
+    category: "",
+    start_date: "",
+    end_date: "",
+    notes: "",
+  });
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadRequests = useCallback(async () => {
+    const { data } = await supabase
+      .from("mutual_aid_requests")
+      .select()
+      .order("created_at", { ascending: false });
+    setRequests((data as MutualAidRequest[]) ?? []);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadRequests();
+  }, [loadRequests]);
+
+  function update<K extends keyof typeof form>(key: K, value: string) {
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+
+    if (!form.city || !form.category || !form.start_date || !form.end_date) {
+      setError("Merci de remplir la ville, la catégorie et les dates.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    const { error: insertError } = await supabase
+      .from("mutual_aid_requests")
+      .insert({
+        requesting_agency_id: agencyId,
+        requesting_agency_name: agencyName,
+        city: form.city,
+        category: form.category,
+        start_date: form.start_date,
+        end_date: form.end_date,
+        notes: form.notes || null,
+        status: "open",
+      });
+
+    setSubmitting(false);
+
+    if (insertError) {
+      setError("Une erreur est survenue. Merci de réessayer.");
+      return;
+    }
+
+    setForm({ city: "", category: "", start_date: "", end_date: "", notes: "" });
+    setOpen(false);
+    loadRequests();
+  }
+
+  async function markResolved(id: string) {
+    await supabase
+      .from("mutual_aid_requests")
+      .update({ status: "resolved" })
+      .eq("id", id);
+    loadRequests();
+  }
+
+  const openRequests = requests.filter((r) => r.status === "open");
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">
+          Comment ça marche
+        </h3>
+        <p className="mt-2 text-sm text-gray-600">
+          En cas de rupture de stock, publiez une demande de dépannage
+          visible par toutes les agences du réseau Twiza. Contactez
+          directement l'agence qui publie une demande pour proposer un
+          véhicule.
+        </p>
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+            + Publier une demande
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Publier une demande de dépannage</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label>Ville</Label>
+              <Select value={form.city} onValueChange={(v) => update("city", v)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choisir une ville" />
+                </SelectTrigger>
+                <SelectContent>
+                  {CITIES.map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Catégorie recherchée</Label>
+              <Select
+                value={form.category}
+                onValueChange={(v) => update("category", v)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Choisir" />
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORIES.map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="ea-start">Date de début</Label>
+                <Input
+                  id="ea-start"
+                  type="date"
+                  value={form.start_date}
+                  onChange={(e) => update("start_date", e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ea-end">Date de fin</Label>
+                <Input
+                  id="ea-end"
+                  type="date"
+                  value={form.end_date}
+                  onChange={(e) => update("end_date", e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="ea-notes">Notes (facultatif)</Label>
+              <Input
+                id="ea-notes"
+                value={form.notes}
+                onChange={(e) => update("notes", e.target.value)}
+                placeholder="Ex : boîte automatique de préférence"
+              />
+            </div>
+            {error && (
+              <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
+                {error}
+              </p>
+            )}
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="w-full text-white"
+              style={{ backgroundColor: "#B67B57" }}
+            >
+              {submitting ? "Publication…" : "Publier"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {loading ? (
+        <p className="text-gray-500">Chargement…</p>
+      ) : openRequests.length === 0 ? (
+        <p className="text-gray-500">
+          Aucune demande de dépannage en cours sur le réseau.
+        </p>
+      ) : (
+        <div className="space-y-4">
+          {openRequests.map((r) => (
+            <div
+              key={r.id}
+              className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="font-semibold text-gray-900">
+                    {r.category} à {r.city}
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    Du {r.start_date} au {r.end_date}
+                  </p>
+                  <p className="mt-1 text-sm text-gray-600">
+                    Demandé par {r.requesting_agency_name}
+                  </p>
+                  {r.notes && (
+                    <p className="mt-1 text-sm text-gray-500">{r.notes}</p>
+                  )}
+                </div>
+                {r.requesting_agency_id === agencyId && (
+                  <button
+                    onClick={() => markResolved(r.id)}
+                    className="text-sm font-medium hover:underline"
+                    style={{ color: "#B67B57" }}
+                  >
+                    Marquer résolu
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -2182,6 +2945,7 @@ function AddBookingDialog({
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [blacklistWarning, setBlacklistWarning] = useState<string | null>(null);
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -2193,6 +2957,33 @@ function AddBookingDialog({
     const e = new Date(form.end_date);
     const diff = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24));
     return Math.max(diff, 1);
+  }
+
+  async function checkBlacklist() {
+    if (!form.customer_name && !form.customer_phone) {
+      setBlacklistWarning(null);
+      return;
+    }
+    const orFilters: string[] = [];
+    if (form.customer_name) {
+      orFilters.push(`customer_name.ilike.%${form.customer_name}%`);
+    }
+    if (form.customer_phone) {
+      orFilters.push(`customer_phone.ilike.%${form.customer_phone}%`);
+    }
+    const { data } = await supabase
+      .from("blacklist_entries")
+      .select("reporting_agency_name, reason")
+      .or(orFilters.join(","))
+      .limit(1);
+
+    if (data && data.length > 0) {
+      setBlacklistWarning(
+        `Attention : ce client a été signalé par ${data[0].reporting_agency_name} — motif : ${data[0].reason}`
+      );
+    } else {
+      setBlacklistWarning(null);
+    }
   }
 
   function handleVehicleChange(vehicleId: string) {
@@ -2257,6 +3048,7 @@ function AddBookingDialog({
               id="b-name"
               value={form.customer_name}
               onChange={(e) => update("customer_name", e.target.value)}
+              onBlur={checkBlacklist}
               placeholder="Mohamed Alaoui"
             />
           </div>
@@ -2267,6 +3059,7 @@ function AddBookingDialog({
                 id="b-phone"
                 value={form.customer_phone}
                 onChange={(e) => update("customer_phone", e.target.value)}
+                onBlur={checkBlacklist}
                 placeholder="+212 6 12 34 56 78"
               />
             </div>
@@ -2349,6 +3142,14 @@ function AddBookingDialog({
               </Select>
             </div>
           </div>
+          {blacklistWarning && (
+            <p
+              className="rounded-lg p-3 text-sm font-medium"
+              style={{ backgroundColor: "#FEF2F2", color: "#B8442B" }}
+            >
+              ⚠️ {blacklistWarning}
+            </p>
+          )}
           {error && (
             <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
               {error}
