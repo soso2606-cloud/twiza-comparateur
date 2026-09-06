@@ -383,10 +383,7 @@ function Dashboard({
             <BranchesTab agencyId={agency.id} />
           </TabsContent>
           <TabsContent value="planning" className="mt-6">
-            <ComingSoonTab
-              title="Planning des employÃ©s"
-              description="Organisez qui est de service pour la remise et la rÃ©cupÃ©ration des vÃ©hicules."
-            />
+            <PlanningTab agencyId={agency.id} />
           </TabsContent>
           <TabsContent value="fidelite" className="mt-6">
             <ComingSoonTab
@@ -715,6 +712,218 @@ function BlacklistTab({
                   <td className="px-4 py-3">{e.reporting_agency_name}</td>
                   <td className="px-4 py-3">
                     {new Date(e.created_at).toLocaleDateString("fr-FR")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PlanningTab({ agencyId }: { agencyId: string }) {
+  type Shift = {
+    id: string;
+    employee_name: string;
+    shift_date: string;
+    start_time: string;
+    end_time: string;
+    notes: string | null;
+  };
+
+  const [shifts, setShifts] = useState<Shift[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+
+  const [form, setForm] = useState({
+    employee_name: "",
+    shift_date: "",
+    start_time: "",
+    end_time: "",
+    notes: "",
+  });
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadShifts = useCallback(async () => {
+    const { data } = await supabase
+      .from("employee_shifts")
+      .select()
+      .eq("agency_id", agencyId)
+      .order("shift_date", { ascending: true });
+    setShifts((data as Shift[]) ?? []);
+    setLoading(false);
+  }, [agencyId]);
+
+  useEffect(() => {
+    loadShifts();
+  }, [loadShifts]);
+
+  function update<K extends keyof typeof form>(key: K, value: string) {
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+
+    if (!form.employee_name || !form.shift_date || !form.start_time || !form.end_time) {
+      setError("Merci de remplir tous les champs.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    const { error: insertError } = await supabase.from("employee_shifts").insert({
+      agency_id: agencyId,
+      employee_name: form.employee_name,
+      shift_date: form.shift_date,
+      start_time: form.start_time,
+      end_time: form.end_time,
+      notes: form.notes || null,
+    });
+
+    setSubmitting(false);
+
+    if (insertError) {
+      setError("Une erreur est survenue. Merci de rÃ©essayer.");
+      return;
+    }
+
+    setForm({ employee_name: "", shift_date: "", start_time: "", end_time: "", notes: "" });
+    setOpen(false);
+    loadShifts();
+  }
+
+  async function deleteShift(id: string) {
+    await supabase.from("employee_shifts").delete().eq("id", id);
+    loadShifts();
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const upcoming = shifts.filter((s) => s.shift_date >= today);
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">
+          Comment Ã§a marche
+        </h3>
+        <p className="mt-2 text-sm text-gray-600">
+          Planifiez qui est de service, jour par jour, pour la remise et la
+          rÃ©cupÃ©ration des vÃ©hicules.
+        </p>
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+            + Ajouter un crÃ©neau
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Ajouter un crÃ©neau</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="pl-name">Nom de l'employÃ©</Label>
+              <Input
+                id="pl-name"
+                value={form.employee_name}
+                onChange={(e) => update("employee_name", e.target.value)}
+                placeholder="Youssef"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="pl-date">Date</Label>
+              <Input
+                id="pl-date"
+                type="date"
+                value={form.shift_date}
+                onChange={(e) => update("shift_date", e.target.value)}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="pl-start">Heure de dÃ©but</Label>
+                <Input
+                  id="pl-start"
+                  type="time"
+                  value={form.start_time}
+                  onChange={(e) => update("start_time", e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="pl-end">Heure de fin</Label>
+                <Input
+                  id="pl-end"
+                  type="time"
+                  value={form.end_time}
+                  onChange={(e) => update("end_time", e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="pl-notes">Notes (facultatif)</Label>
+              <Input
+                id="pl-notes"
+                value={form.notes}
+                onChange={(e) => update("notes", e.target.value)}
+                placeholder="Ex : remise BMW SÃ©rie 5 Ã  14h"
+              />
+            </div>
+            {error && (
+              <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
+                {error}
+              </p>
+            )}
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="w-full text-white"
+              style={{ backgroundColor: "#B67B57" }}
+            >
+              {submitting ? "Ajoutâ€¦" : "Ajouter"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {loading ? (
+        <p className="text-gray-500">Chargementâ€¦</p>
+      ) : upcoming.length === 0 ? (
+        <p className="text-gray-500">Aucun crÃ©neau planifiÃ© pour le moment.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+          <table className="w-full text-sm">
+            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
+              <tr>
+                <th className="px-4 py-3 font-medium">EmployÃ©</th>
+                <th className="px-4 py-3 font-medium">Date</th>
+                <th className="px-4 py-3 font-medium">Horaire</th>
+                <th className="px-4 py-3 font-medium">Notes</th>
+                <th className="px-4 py-3 font-medium"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {upcoming.map((s) => (
+                <tr key={s.id} className="text-gray-700">
+                  <td className="px-4 py-3 font-medium">{s.employee_name}</td>
+                  <td className="px-4 py-3">{s.shift_date}</td>
+                  <td className="px-4 py-3">
+                    {s.start_time} â€“ {s.end_time}
+                  </td>
+                  <td className="px-4 py-3">{s.notes ?? "â€”"}</td>
+                  <td className="px-4 py-3">
+                    <button
+                      onClick={() => deleteShift(s.id)}
+                      className="text-sm font-medium text-red-600 hover:text-red-700"
+                    >
+                      Supprimer
+                    </button>
                   </td>
                 </tr>
               ))}
