@@ -12,7 +12,19 @@ const notoSansArabic = Noto_Sans_Arabic({
 export const metadata: Metadata = {
   title: 'Twiza Mobility — Comparateur de location de voitures au Maroc',
   description:
-    'Comparez les meilleures offres de location de voitures au Maroc. Casablanca, Marrakech, Rabat, Tanger, Agadir.',
+    'Comparez les meilleures offres de location de voitures au Maroc. Casablanca, Marrakech, Rabat, Tanger, Agadir. Véhicules de prestige sur devis.',
+  keywords: [
+    'location voiture Maroc',
+    'louer une voiture au Maroc',
+    'comparateur location voiture Maroc',
+    'location voiture Tanger',
+    'location voiture Rabat',
+    'location voiture Casablanca',
+    'location voiture Marrakech',
+    'agence location voiture Maroc',
+    'voiture de prestige Maroc',
+    'Twiza Mobility',
+  ],
 };
 
 export default function RootLayout({
@@ -43,6 +55,30 @@ export default function RootLayout({
                 } catch (e) {}
               })();
             `,
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'LocalBusiness',
+              name: 'Twiza Mobility',
+              description:
+                'Comparateur de location de voiture au Maroc : Tanger, Rabat, Casablanca, Marrakech.',
+              url: 'https://twiza-mobility.vercel.app',
+              areaServed: [
+                'Tanger',
+                'Rabat',
+                'Salé',
+                'Témara',
+                'Casablanca',
+                'Marrakech',
+                'Fès',
+                'Agadir',
+              ],
+              priceRange: 'MAD',
+            }),
           }}
         />
         {children}
