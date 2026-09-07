@@ -32,11 +32,11 @@ export default function HomePage() {
       return;
     }
     if (!start || !end) {
-      setError("Merci de choisir les deux dates.");
+      setError("Merci de choisir la date et l'heure de début et de fin.");
       return;
     }
     if (new Date(end) <= new Date(start)) {
-      setError("La date de fin doit être après la date de début.");
+      setError("La date/heure de fin doit être après celle de début.");
       return;
     }
 
@@ -93,10 +93,10 @@ export default function HomePage() {
 
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
-                Date de début
+                Récupération
               </label>
               <input
-                type="date"
+                type="datetime-local"
                 value={start}
                 onChange={(e) => setStart(e.target.value)}
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
@@ -105,10 +105,10 @@ export default function HomePage() {
 
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
-                Date de fin
+                Retour
               </label>
               <input
-                type="date"
+                type="datetime-local"
                 value={end}
                 onChange={(e) => setEnd(e.target.value)}
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
