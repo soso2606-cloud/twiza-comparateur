@@ -82,15 +82,16 @@ export function OverviewTab() {
         Erreur : {error}
         <br />
         <span className="text-sm text-stone-500">
-          Vérifiez que votre compte est bien dans la table admin_users.
+          V&eacute;rifiez que votre compte est bien dans la table admin_users.
         </span>
       </div>
     );
   }
 
-  const activeAgencies = agencies.filter((a) => a.status === "active" && !a.is_locked);
   const lockedAgencies = agencies.filter((a) => a.is_locked);
-  const cancelledAgencies = agencies.filter((a) => a.status === "cancelled");
+  const cancelledAgencies = agencies.filter((a) => !a.is_locked && a.status === "cancelled");
+  const activeAgencies = agencies.filter((a) => !a.is_locked && a.status === "active");
+  const inactiveAgencies = agencies.filter((a) => !a.is_locked && a.status === "inactive");
 
   return (
     <Tabs defaultValue="active">
@@ -98,11 +99,14 @@ export function OverviewTab() {
         <TabsTrigger value="active">
           Agences actives ({activeAgencies.length})
         </TabsTrigger>
+        <TabsTrigger value="inactive">
+          Agences d&eacute;sactiv&eacute;es ({inactiveAgencies.length})
+        </TabsTrigger>
         <TabsTrigger value="locked">
-          Agences bloquées ({lockedAgencies.length})
+          Agences bloqu&eacute;es ({lockedAgencies.length})
         </TabsTrigger>
         <TabsTrigger value="cancelled">
-          Agences résiliées ({cancelledAgencies.length})
+          Agences r&eacute;sili&eacute;es ({cancelledAgencies.length})
         </TabsTrigger>
         <TabsTrigger value="finances">Finances</TabsTrigger>
       </TabsList>
@@ -116,12 +120,21 @@ export function OverviewTab() {
         />
       </TabsContent>
 
+      <TabsContent value="inactive" className="mt-6">
+        <AgencyList
+          agencies={inactiveAgencies}
+          showAmount={false}
+          onToggleStatus={handleToggleStatus}
+          emptyLabel="Aucune agence d&eacute;sactiv&eacute;e."
+        />
+      </TabsContent>
+
       <TabsContent value="locked" className="mt-6">
         <AgencyList
           agencies={lockedAgencies}
           showAmount={true}
           onToggleStatus={handleToggleStatus}
-          emptyLabel="Aucune agence bloquée."
+          emptyLabel="Aucune agence bloqu&eacute;e."
         />
       </TabsContent>
 
@@ -130,19 +143,19 @@ export function OverviewTab() {
           agencies={cancelledAgencies}
           showAmount={false}
           onToggleStatus={handleToggleStatus}
-          emptyLabel="Aucune agence résiliée."
+          emptyLabel="Aucune agence r&eacute;sili&eacute;e."
         />
       </TabsContent>
 
       <TabsContent value="finances" className="mt-6">
         <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-          Cet onglet contient des montants financiers — évitez de le laisser
-          ouvert si quelqu'un peut voir votre écran.
+          Cet onglet contient des montants financiers &mdash; &eacute;vitez de le laisser
+          ouvert si quelqu'un peut voir votre &eacute;cran.
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <StatCard label="Agences actives" value={stats?.active_agencies ?? 0} />
-          <StatCard label="Agences bloquées" value={stats?.locked_agencies ?? 0} color="text-red-600" />
-          <StatCard label="Agences résiliées" value={stats?.cancelled_agencies ?? 0} color="text-stone-500" />
+          <StatCard label="Agences bloqu&eacute;es" value={stats?.locked_agencies ?? 0} color="text-red-600" />
+          <StatCard label="Agences r&eacute;sili&eacute;es" value={stats?.cancelled_agencies ?? 0} color="text-stone-500" />
           <StatCard
             label="CA du mois"
             value={`${(stats?.mtd_revenue ?? 0).toFixed(2)} MAD`}
@@ -192,8 +205,8 @@ function AgencyList({
           <tr>
             <th className="p-3">Agence</th>
             <th className="p-3">Statut</th>
-            {showAmount && <th className="p-3">Total dû</th>}
-            <th className="p-3">Accès</th>
+            {showAmount && <th className="p-3">Total d&ucirc;</th>}
+            <th className="p-3">Acc&egrave;s</th>
             <th className="p-3">Action</th>
           </tr>
         </thead>
@@ -221,7 +234,7 @@ function AgencyList({
               )}
               <td className="p-3">
                 {a.is_locked ? (
-                  <span className="text-red-600">Bloqué</span>
+                  <span className="text-red-600">Bloqu&eacute;</span>
                 ) : (
                   <span className="text-green-600">OK</span>
                 )}
@@ -231,7 +244,7 @@ function AgencyList({
                   onClick={() => onToggleStatus(a.agency_id, a.status)}
                   className="text-xs px-3 py-1 rounded border border-stone-300 hover:bg-stone-50"
                 >
-                  {a.status === "active" ? "Désactiver" : "Activer"}
+                  {a.status === "active" ? "D\u00e9sactiver" : "Activer"}
                 </button>
               </td>
             </tr>
