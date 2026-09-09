@@ -97,8 +97,8 @@ export default function HomePage() {
               quelques minutes, et roulez l'esprit tranquille.
             </p>
 
-            <div className="mt-10 overflow-hidden rounded-2xl border border-[#22201B]/10 bg-white">
-              <div className="grid grid-cols-1 divide-y divide-[#22201B]/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="mt-10 rounded-2xl border border-[#22201B]/10 bg-white">
+              <div className="grid grid-cols-1 divide-y divide-[#22201B]/10 rounded-t-2xl sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                 <div className="px-5 py-4">
                   <label className="block text-xs font-medium uppercase tracking-wide text-[#22201B]/50">
                     Ville
@@ -144,7 +144,7 @@ export default function HomePage() {
 
               <button
                 onClick={handleSearch}
-                className="w-full bg-[#C89B3C] px-5 py-4 text-sm font-semibold text-[#22201B] transition-colors hover:bg-[#B98A2E]"
+                className="w-full rounded-b-2xl bg-[#C89B3C] px-5 py-4 text-sm font-semibold text-[#22201B] transition-colors hover:bg-[#B98A2E]"
               >
                 Comparer les offres
               </button>
