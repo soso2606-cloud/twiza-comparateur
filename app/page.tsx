@@ -128,6 +128,28 @@ export default function HomePage() {
             Rechercher
           </Button>
         </div>
+
+        <div className="mt-12 rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+          <h2 className="text-2xl font-bold text-gray-900">
+            Rejoindre le R&eacute;seau Twiza
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-gray-600">
+            Twiza n&apos;est pas une agence de location &mdash; c&apos;est un
+            r&eacute;seau qui connecte des agences ind&eacute;pendantes entre
+            elles et avec les clients. V&eacute;hicules partag&eacute;s entre
+            agences en cas de forte demande, visibilit&eacute; aupr&egrave;s
+            de milliers de clients, et une gestion compl&egrave;te de votre
+            flotte, le tout dans un seul outil.
+          </p>
+          <Link href="/agence/connexion">
+            <Button
+              className="mt-6 text-white"
+              style={{ backgroundColor: "#0C2340" }}
+            >
+              Rejoindre le r&eacute;seau &rarr;
+            </Button>
+          </Link>
+        </div>
       </main>
     </div>
   );

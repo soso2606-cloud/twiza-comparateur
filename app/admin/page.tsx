@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OverviewTab } from "./components/OverviewTab";
 import { BlacklistValidationTab } from "./components/BlacklistValidationTab";
+import { AgencyVerificationTab } from "./components/AgencyVerificationTab";
 
 export default function AdminDashboardPage() {
   return (
@@ -13,11 +14,15 @@ export default function AdminDashboardPage() {
       <Tabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
+          <TabsTrigger value="verification">V&eacute;rification Agences</TabsTrigger>
           <TabsTrigger value="blacklist">Validation Blacklist</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="mt-6">
           <OverviewTab />
+        </TabsContent>
+        <TabsContent value="verification" className="mt-6">
+          <AgencyVerificationTab />
         </TabsContent>
         <TabsContent value="blacklist" className="mt-6">
           <BlacklistValidationTab />

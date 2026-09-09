@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
+import { VerificationTab } from "./components/VerificationTab";
 
 type Agency = {
   id: string;
@@ -30,6 +31,7 @@ type Agency = {
   name: string;
   city: string;
   phone: string | null;
+  verified: boolean;
 };
 
 type Vehicle = {
@@ -313,6 +315,7 @@ function Dashboard({
             <TabsTrigger value="calendrier">Calendrier</TabsTrigger>
             <TabsTrigger value="maintenance">Maintenance</TabsTrigger>
             <TabsTrigger value="documents">Documents</TabsTrigger>
+            <TabsTrigger value="verification">V&eacute;rification</TabsTrigger>
             <TabsTrigger value="narsa">Amendes NARSA</TabsTrigger>
             <TabsTrigger value="avis">Avis clients</TabsTrigger>
             <TabsTrigger value="entraide">Entraide</TabsTrigger>
@@ -354,6 +357,9 @@ function Dashboard({
           </TabsContent>
           <TabsContent value="documents" className="mt-6">
             <DocumentsTab agencyId={agency.id} />
+          </TabsContent>
+          <TabsContent value="verification" className="mt-6">
+            <VerificationTab agencyId={agency.id} verified={agency.verified} />
           </TabsContent>
           <TabsContent value="narsa" className="mt-6">
             <NarsaTab agencyId={agency.id} vehicles={vehicles} bookings={bookings} />
