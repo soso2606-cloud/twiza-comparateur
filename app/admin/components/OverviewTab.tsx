@@ -72,6 +72,20 @@ export function OverviewTab() {
     loadData();
   }
 
+  async function handleClearOverdue(agencyId: string) {
+    if (!confirm("Confirmer que la facture en retard a bien ete payee ?")) {
+      return;
+    }
+    const { error } = await supabase.rpc("admin_clear_overdue", {
+      p_agency_id: agencyId,
+    });
+    if (error) {
+      alert("Erreur : " + error.message);
+      return;
+    }
+    loadData();
+  }
+
   if (loading) {
     return <div className="p-8 text-stone-500">Chargement du dashboard admin...</div>;
   }
@@ -134,6 +148,7 @@ export function OverviewTab() {
           agencies={lockedAgencies}
           showAmount={true}
           onToggleStatus={handleToggleStatus}
+          onClearOverdue={handleClearOverdue}
           emptyLabel="Aucune agence bloqu&eacute;e."
         />
       </TabsContent>
@@ -172,6 +187,7 @@ export function OverviewTab() {
           agencies={agencies}
           showAmount={true}
           onToggleStatus={handleToggleStatus}
+          onClearOverdue={handleClearOverdue}
           emptyLabel="Aucune agence."
         />
       </TabsContent>
@@ -183,11 +199,13 @@ function AgencyList({
   agencies,
   showAmount,
   onToggleStatus,
+  onClearOverdue,
   emptyLabel,
 }: {
   agencies: AgencyRow[];
   showAmount: boolean;
   onToggleStatus: (agencyId: string, currentStatus: string) => void;
+  onClearOverdue?: (agencyId: string) => void;
   emptyLabel: string;
 }) {
   if (agencies.length === 0) {
@@ -240,12 +258,22 @@ function AgencyList({
                 )}
               </td>
               <td className="p-3">
-                <button
-                  onClick={() => onToggleStatus(a.agency_id, a.status)}
-                  className="text-xs px-3 py-1 rounded border border-stone-300 hover:bg-stone-50"
-                >
-                  {a.status === "active" ? "D\u00e9sactiver" : "Activer"}
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => onToggleStatus(a.agency_id, a.status)}
+                    className="text-xs px-3 py-1 rounded border border-stone-300 hover:bg-stone-50"
+                  >
+                    {a.status === "active" ? "D\u00e9sactiver" : "Activer"}
+                  </button>
+                  {a.is_locked && onClearOverdue && (
+                    <button
+                      onClick={() => onClearOverdue(a.agency_id)}
+                      className="text-xs px-3 py-1 rounded border border-green-600 text-green-700 hover:bg-green-50"
+                    >
+                      Marquer factures pay&eacute;es
+                    </button>
+                  )}
+                </div>
               </td>
             </tr>
           ))}

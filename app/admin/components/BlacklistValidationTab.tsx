@@ -59,7 +59,7 @@ export function BlacklistValidationTab() {
         Erreur : {error}
         <br />
         <span className="text-sm text-stone-500">
-          Vérifiez que votre compte est bien dans la table admin_users.
+          V&eacute;rifiez que votre compte est bien dans la table admin_users.
         </span>
       </div>
     );
@@ -69,8 +69,8 @@ export function BlacklistValidationTab() {
     <div>
       <div className="mb-4 rounded-lg border border-stone-200 bg-white p-4 text-sm text-stone-600">
         Chaque signalement d'une agence reste invisible pour le reste du
-        réseau tant qu'il n'est pas validé ici. Approuvez uniquement les
-        motifs réels et documentés, pour éviter tout abus entre agences.
+        r&eacute;seau tant qu'il n'est pas valid&eacute; ici. Approuvez uniquement les
+        motifs r&eacute;els et document&eacute;s, pour &eacute;viter tout abus entre agences.
       </div>
 
       {entries.length === 0 ? (
@@ -98,7 +98,7 @@ export function BlacklistValidationTab() {
                     Motif : {entry.reason}
                   </div>
                   <div className="mt-1 text-xs text-stone-400">
-                    Signalé par {entry.reporting_agency_name} ·{" "}
+                    Signal&eacute; par {entry.reporting_agency_name} &middot;{" "}
                     {new Date(entry.created_at).toLocaleDateString("fr-FR")}
                   </div>
                 </div>
