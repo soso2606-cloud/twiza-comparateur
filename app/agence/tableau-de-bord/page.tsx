@@ -271,65 +271,69 @@ function Dashboard({
     .reduce((sum, b) => sum + Number(b.total_price), 0);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header
-        className="px-4 py-5 sm:px-6 lg:px-8"
-        style={{ backgroundColor: "#0C2340" }}
-      >
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold text-white">{agency.name}</h1>
-            <p className="text-sm text-white/60">{agency.city}</p>
-          </div>
-          <Button
-            variant="outline"
-            onClick={onLogout}
-            className="border-white/30 text-white hover:bg-white/10 hover:text-white"
-          >
-            Déconnexion
-          </Button>
-        </div>
-      </header>
+    <div className="min-h-screen" style={{ backgroundColor: "#0C1F17" }}>
+      <Tabs value={tab} onValueChange={setTab}>
+        <div className="flex min-h-screen">
+          <aside className="w-64 shrink-0 overflow-y-auto border-r border-white/10 bg-[#0A1912] p-4">
+            <div className="mb-6 px-2">
+              <h1 className="text-lg font-bold text-white">{agency.name}</h1>
+              <p className="text-sm text-white/50">{agency.city}</p>
+            </div>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Stats */}
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatCard label="Véhicules" value={vehicles.length.toString()} />
-          <StatCard label="Disponibles" value={availableCount.toString()} />
-          <StatCard
-            label="Réservations en attente"
-            value={pendingBookings.length.toString()}
-          />
-          <StatCard
-            label="Revenus confirmés"
-            value={`${confirmedRevenue.toLocaleString("fr-FR")} MAD`}
-          />
-        </div>
-        {/* Tabs */}
-        <Tabs value={tab} onValueChange={setTab} className="mt-8">
-          <TabsList className="h-auto flex-wrap gap-1">
-            <TabsTrigger value="flotte">Ma flotte</TabsTrigger>
-            <TabsTrigger value="reservations">Réservations</TabsTrigger>
-            <TabsTrigger value="facturation">Facturation</TabsTrigger>
-            <TabsTrigger value="calendrier">Calendrier</TabsTrigger>
-            <TabsTrigger value="maintenance">Maintenance</TabsTrigger>
-            <TabsTrigger value="documents">Documents</TabsTrigger>
-            <TabsTrigger value="verification">V&eacute;rification</TabsTrigger>
-            <TabsTrigger value="narsa">Amendes NARSA</TabsTrigger>
-            <TabsTrigger value="avis">Avis clients</TabsTrigger>
-            <TabsTrigger value="entraide">Entraide</TabsTrigger>
-            <TabsTrigger value="liste-noire">Liste noire clients</TabsTrigger>
-            <TabsTrigger value="identite">Vérification identité</TabsTrigger>
-            <TabsTrigger value="alerte-double">Alerte double réservation</TabsTrigger>
-            <TabsTrigger value="gps">Suivi GPS</TabsTrigger>
-            <TabsTrigger value="succursales">Multi-succursales</TabsTrigger>
-            <TabsTrigger value="planning">Planning employés</TabsTrigger>
-            <TabsTrigger value="fidelite">Programme fidélité</TabsTrigger>
-            <TabsTrigger value="stats">Statistiques réseau</TabsTrigger>
-            <TabsTrigger value="rentabilite">Rentabilité véhicules</TabsTrigger>
-            <TabsTrigger value="export-compta">Export comptable</TabsTrigger>
-          </TabsList>
+            <TabsList className="flex h-auto w-full flex-col items-stretch gap-1 rounded-none bg-transparent p-0">
+              <span className="px-2 pt-2 text-xs font-semibold uppercase tracking-wide text-[#E3A93A]">
+                V&eacute;hicule
+              </span>
+              <TabsTrigger value="flotte" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Ma flotte</TabsTrigger>
+              <TabsTrigger value="reservations" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">R&eacute;servations</TabsTrigger>
+              <TabsTrigger value="calendrier" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Calendrier</TabsTrigger>
+              <TabsTrigger value="maintenance" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Maintenance</TabsTrigger>
+              <TabsTrigger value="narsa" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Amendes NARSA</TabsTrigger>
+              <TabsTrigger value="entraide" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Entraide</TabsTrigger>
+              <TabsTrigger value="alerte-double" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Alerte double r&eacute;servation</TabsTrigger>
+              <TabsTrigger value="gps" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Suivi GPS</TabsTrigger>
+
+              <span className="mt-3 border-t border-white/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-[#E3A93A]">
+                Administratif
+              </span>
+              <TabsTrigger value="facturation" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Facturation</TabsTrigger>
+              <TabsTrigger value="documents" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Documents</TabsTrigger>
+              <TabsTrigger value="verification" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">V&eacute;rification</TabsTrigger>
+              <TabsTrigger value="avis" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Avis clients</TabsTrigger>
+              <TabsTrigger value="liste-noire" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Liste noire clients</TabsTrigger>
+              <TabsTrigger value="identite" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">V&eacute;rification identit&eacute;</TabsTrigger>
+              <TabsTrigger value="succursales" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Multi-succursales</TabsTrigger>
+              <TabsTrigger value="planning" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Planning employ&eacute;s</TabsTrigger>
+              <TabsTrigger value="fidelite" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Programme fid&eacute;lit&eacute;</TabsTrigger>
+              <TabsTrigger value="stats" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Statistiques r&eacute;seau</TabsTrigger>
+              <TabsTrigger value="rentabilite" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Rentabilit&eacute; v&eacute;hicules</TabsTrigger>
+              <TabsTrigger value="export-compta" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Export comptable</TabsTrigger>
+            </TabsList>
+
+            <Button
+              variant="outline"
+              onClick={onLogout}
+              className="mt-6 w-full border-white/20 text-white/70 hover:bg-white/10 hover:text-white"
+            >
+              D&eacute;connexion
+            </Button>
+          </aside>
+
+          <main className="flex-1 overflow-y-auto px-6 py-8">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <StatCard label="V&eacute;hicules" value={vehicles.length.toString()} />
+              <StatCard label="Disponibles" value={availableCount.toString()} />
+              <StatCard
+                label="R&eacute;servations en attente"
+                value={pendingBookings.length.toString()}
+              />
+              <StatCard
+                label="Revenus confirm&eacute;s"
+                value={`${confirmedRevenue.toLocaleString("fr-FR")} MAD`}
+              />
+            </div>
+
+            <div className="mt-8">
 
           <TabsContent value="flotte" className="mt-6">
             <FleetTab
@@ -412,9 +416,10 @@ function Dashboard({
               description="Générez des fichiers compatibles avec votre logiciel de comptabilité pour simplifier votre gestion."
             />
           </TabsContent>
-        </Tabs>
-
-      </main>
+            </div>
+          </main>
+        </div>
+      </Tabs>
     </div>
   );
 }
