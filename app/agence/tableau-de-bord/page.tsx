@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -24,6 +24,40 @@ import {
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { VerificationTab } from "./components/VerificationTab";
+import {
+  Car,
+  Wrench,
+  Handshake,
+  MapPin,
+  ClipboardList,
+  CalendarDays,
+  Building2,
+  Star,
+  ShieldAlert,
+  IdCard,
+  Gift,
+  AlertTriangle,
+  Receipt,
+  FileWarning,
+  FolderOpen,
+  BadgeCheck,
+  Users,
+  BarChart3,
+  TrendingUp,
+  FileSpreadsheet,
+  Clock,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 
 type Agency = {
   id: string;
@@ -270,58 +304,67 @@ function Dashboard({
     .filter((b) => b.status === "confirmed")
     .reduce((sum, b) => sum + Number(b.total_price), 0);
 
+  const chartData = bookings
+    .filter((b) => b.status === "confirmed")
+    .sort((a, b) => a.start_date.localeCompare(b.start_date))
+    .slice(-10)
+    .map((b) => ({
+      date: new Date(b.start_date).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }),
+      revenu: Number(b.total_price),
+    }));
+
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#0C1F17" }}>
+    <div className="min-h-screen bg-gray-50">
       <Tabs value={tab} onValueChange={setTab}>
         <div className="flex min-h-screen">
-          <aside className="w-64 shrink-0 overflow-y-auto border-r border-white/10 bg-[#0A1912] p-4">
+          <aside className="w-64 shrink-0 overflow-y-auto border-r border-gray-200 bg-white p-4">
             <div className="mb-6 px-2">
-              <h1 className="text-lg font-bold text-white">{agency.name}</h1>
-              <p className="text-sm text-white/50">{agency.city}</p>
+              <h1 className="text-lg font-bold text-gray-900">{agency.name}</h1>
+              <p className="text-sm text-gray-500">{agency.city}</p>
             </div>
 
             <TabsList className="flex h-auto w-full flex-col items-stretch gap-1 rounded-none bg-transparent p-0">
-              <span className="px-2 pt-2 text-xs font-semibold uppercase tracking-wide text-[#E3A93A]">
+              <span className="px-2 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
                 V&eacute;hicule
               </span>
-              <TabsTrigger value="flotte" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Ma flotte</TabsTrigger>
-              <TabsTrigger value="maintenance" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Maintenance</TabsTrigger>
-              <TabsTrigger value="entraide" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Entraide</TabsTrigger>
-              <TabsTrigger value="gps" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Suivi GPS</TabsTrigger>
+              <TabsTrigger value="flotte" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><Car className="h-4 w-4" />Ma flotte</TabsTrigger>
+              <TabsTrigger value="maintenance" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><Wrench className="h-4 w-4" />Maintenance</TabsTrigger>
+              <TabsTrigger value="entraide" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><Handshake className="h-4 w-4" />Entraide</TabsTrigger>
+              <TabsTrigger value="gps" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><MapPin className="h-4 w-4" />Suivi GPS</TabsTrigger>
 
-              <span className="mt-3 border-t border-white/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-[#E3A93A]">
+              <span className="mt-3 border-t border-gray-200 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
                 R&eacute;servation
               </span>
-              <TabsTrigger value="reservations" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">R&eacute;servations</TabsTrigger>
-              <TabsTrigger value="calendrier" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Calendrier</TabsTrigger>
-              <TabsTrigger value="succursales" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Multi-succursales</TabsTrigger>
+              <TabsTrigger value="reservations" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><ClipboardList className="h-4 w-4" />R&eacute;servations</TabsTrigger>
+              <TabsTrigger value="calendrier" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><CalendarDays className="h-4 w-4" />Calendrier</TabsTrigger>
+              <TabsTrigger value="succursales" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><Building2 className="h-4 w-4" />Multi-succursales</TabsTrigger>
 
-              <span className="mt-3 border-t border-white/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-[#E3A93A]">
+              <span className="mt-3 border-t border-gray-200 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
                 Client
               </span>
-              <TabsTrigger value="avis" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Avis clients</TabsTrigger>
-              <TabsTrigger value="liste-noire" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Liste noire clients</TabsTrigger>
-              <TabsTrigger value="identite" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">V&eacute;rification identit&eacute;</TabsTrigger>
-              <TabsTrigger value="fidelite" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Programme fid&eacute;lit&eacute;</TabsTrigger>
-              <TabsTrigger value="alerte-double" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Alerte double r&eacute;servation</TabsTrigger>
+              <TabsTrigger value="avis" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><Star className="h-4 w-4" />Avis clients</TabsTrigger>
+              <TabsTrigger value="liste-noire" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><ShieldAlert className="h-4 w-4" />Liste noire clients</TabsTrigger>
+              <TabsTrigger value="identite" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><IdCard className="h-4 w-4" />V&eacute;rification identit&eacute;</TabsTrigger>
+              <TabsTrigger value="fidelite" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><Gift className="h-4 w-4" />Programme fid&eacute;lit&eacute;</TabsTrigger>
+              <TabsTrigger value="alerte-double" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><AlertTriangle className="h-4 w-4" />Alerte double r&eacute;servation</TabsTrigger>
 
-              <span className="mt-3 border-t border-white/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-[#E3A93A]">
+              <span className="mt-3 border-t border-gray-200 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
                 Administratif
               </span>
-              <TabsTrigger value="facturation" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Facturation</TabsTrigger>
-              <TabsTrigger value="narsa" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Amendes NARSA</TabsTrigger>
-              <TabsTrigger value="documents" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Documents</TabsTrigger>
-              <TabsTrigger value="verification" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">V&eacute;rification</TabsTrigger>
-              <TabsTrigger value="planning" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Planning employ&eacute;s</TabsTrigger>
-              <TabsTrigger value="stats" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Statistiques r&eacute;seau</TabsTrigger>
-              <TabsTrigger value="rentabilite" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Rentabilit&eacute; v&eacute;hicules</TabsTrigger>
-              <TabsTrigger value="export-compta" className="justify-start rounded-md bg-transparent px-3 py-2 text-sm text-white/70 shadow-none hover:bg-white/5 hover:text-white data-[state=active]:bg-[#E3A93A]/15 data-[state=active]:text-[#E3A93A] data-[state=active]:shadow-none">Export comptable</TabsTrigger>
+              <TabsTrigger value="facturation" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><Receipt className="h-4 w-4" />Facturation</TabsTrigger>
+              <TabsTrigger value="narsa" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><FileWarning className="h-4 w-4" />Amendes NARSA</TabsTrigger>
+              <TabsTrigger value="documents" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><FolderOpen className="h-4 w-4" />Documents</TabsTrigger>
+              <TabsTrigger value="verification" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><BadgeCheck className="h-4 w-4" />V&eacute;rification</TabsTrigger>
+              <TabsTrigger value="planning" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><Users className="h-4 w-4" />Planning employ&eacute;s</TabsTrigger>
+              <TabsTrigger value="stats" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><BarChart3 className="h-4 w-4" />Statistiques r&eacute;seau</TabsTrigger>
+              <TabsTrigger value="rentabilite" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><TrendingUp className="h-4 w-4" />Rentabilit&eacute; v&eacute;hicules</TabsTrigger>
+              <TabsTrigger value="export-compta" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-600 shadow-none hover:bg-gray-100 hover:text-gray-900 data-[state=active]:bg-[#0C2340] data-[state=active]:text-white data-[state=active]:shadow-none"><FileSpreadsheet className="h-4 w-4" />Export comptable</TabsTrigger>
             </TabsList>
 
             <Button
               variant="outline"
               onClick={onLogout}
-              className="mt-6 w-full border-white/20 text-white/70 hover:bg-white/10 hover:text-white"
+              className="mt-6 w-full border-gray-300 text-gray-600 hover:bg-gray-100 hover:text-gray-900"
             >
               D&eacute;connexion
             </Button>
@@ -339,6 +382,25 @@ function Dashboard({
                 label="Revenus confirm&eacute;s"
                 value={`${confirmedRevenue.toLocaleString("fr-FR")} MAD`}
               />
+            </div>
+
+            <div className="mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+              <h3 className="mb-4 text-sm font-semibold text-gray-700">
+                Revenus par r&eacute;servation confirm&eacute;e (10 derni&egrave;res)
+              </h3>
+              {chartData.length === 0 ? (
+                <p className="text-sm text-gray-400">Aucune r&eacute;servation confirm&eacute;e pour le moment.</p>
+              ) : (
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                    <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#9ca3af" }} />
+                    <YAxis tick={{ fontSize: 12, fill: "#9ca3af" }} />
+                    <Tooltip formatter={(value: number) => [`${value.toLocaleString("fr-FR")} MAD`, "Revenu"]} />
+                    <Bar dataKey="revenu" fill="#0C2340" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
             </div>
 
             <div className="mt-8">
@@ -3457,6 +3519,11 @@ function BookingsTab({
     confirmed: "bg-green-100 text-green-700",
     cancelled: "bg-red-100 text-red-700",
   };
+  const statusIcon: Record<string, ReactNode> = {
+    pending: <Clock className="h-3.5 w-3.5" />,
+    confirmed: <CheckCircle2 className="h-3.5 w-3.5" />,
+    cancelled: <XCircle className="h-3.5 w-3.5" />,
+  };
   const sourceLabel: Record<string, string> = {
     comparateur: "Comparateur Twiza",
     direct: "Client direct",
@@ -3466,8 +3533,38 @@ function BookingsTab({
     direct: "bg-gray-100 text-gray-600",
   };
 
+  const countByStatus = {
+    pending: bookings.filter((b) => b.status === "pending").length,
+    confirmed: bookings.filter((b) => b.status === "confirmed").length,
+    cancelled: bookings.filter((b) => b.status === "cancelled").length,
+  };
+
   return (
     <div>
+      <div className="mb-6 grid grid-cols-3 gap-4">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <div className="flex items-center gap-2 text-amber-700">
+            <Clock className="h-4 w-4" />
+            <span className="text-xs font-medium">En attente</span>
+          </div>
+          <p className="mt-1 text-2xl font-bold text-amber-800">{countByStatus.pending}</p>
+        </div>
+        <div className="rounded-xl border border-green-200 bg-green-50 p-4">
+          <div className="flex items-center gap-2 text-green-700">
+            <CheckCircle2 className="h-4 w-4" />
+            <span className="text-xs font-medium">Confirmées</span>
+          </div>
+          <p className="mt-1 text-2xl font-bold text-green-800">{countByStatus.confirmed}</p>
+        </div>
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+          <div className="flex items-center gap-2 text-red-700">
+            <XCircle className="h-4 w-4" />
+            <span className="text-xs font-medium">Annulées</span>
+          </div>
+          <p className="mt-1 text-2xl font-bold text-red-800">{countByStatus.cancelled}</p>
+        </div>
+      </div>
+
       <div className="mb-6">
         <AddBookingDialog
           agencyId={agencyId}
@@ -3512,7 +3609,8 @@ function BookingsTab({
                     </Badge>
                   </td>
                   <td className="px-4 py-3">
-                    <Badge className={statusColor[b.status] ?? "bg-gray-100"}>
+                    <Badge className={`flex w-fit items-center gap-1 ${statusColor[b.status] ?? "bg-gray-100"}`}>
+                      {statusIcon[b.status]}
                       {statusLabel[b.status] ?? b.status}
                     </Badge>
                   </td>
