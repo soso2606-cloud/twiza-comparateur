@@ -1,8 +1,14 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Inter, Noto_Sans_Arabic } from 'next/font/google';
+import { Inter, Noto_Sans_Arabic, Fraunces } from 'next/font/google';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-display',
+  weight: ['500', '600'],
+  style: ['normal', 'italic'],
+});
 const notoSansArabic = Noto_Sans_Arabic({
   subsets: ['arabic'],
   variable: '--font-arabic',
@@ -34,7 +40,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr" dir="ltr" suppressHydrationWarning>
-      <body className={`${inter.variable} ${notoSansArabic.variable} font-sans`}>
+      <body className={`${inter.variable} ${fraunces.variable} ${notoSansArabic.variable} font-sans`}>
         <style>{`[dir="rtl"] body { font-family: var(--font-arabic), sans-serif; }`}</style>
         <script
           dangerouslySetInnerHTML={{
