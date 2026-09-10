@@ -2,155 +2,186 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabaseClient";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import Link from "next/link";
 
-const VILLES = [
-  "Rabat",
-  "Salé",
-  "Témara",
-  "Casablanca",
-  "Tanger",
-  "Marrakech",
-  "Fès",
-  "Agadir",
-];
-
-export default function HomePage() {
+export default function ClientConnexionPage() {
   const router = useRouter();
-
-  const [city, setCity] = useState("");
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSearch = () => {
+  async function handleSignIn() {
     setError("");
+    if (password.length < 6) {
+      setError("Le mot de passe doit contenir au moins 6 caract\u00e8res.");
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    router.push("/client/tableau-de-bord");
+  }
 
-    if (!city) {
-      setError("Merci de choisir une ville.");
+  async function handleSignUp() {
+    setError("");
+    if (!name.trim()) {
+      setError("Merci de renseigner votre nom.");
       return;
     }
-    if (!start || !end) {
-      setError("Merci de choisir la date et l'heure de début et de fin.");
+    if (password.length < 6) {
+      setError("Le mot de passe doit contenir au moins 6 caract\u00e8res.");
       return;
     }
-    if (new Date(end) <= new Date(start)) {
-      setError("La date/heure de fin doit être après celle de début.");
+    setLoading(true);
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) {
+      setLoading(false);
+      setError(error.message);
       return;
     }
-
-    const params = new URLSearchParams({ city, start, end });
-    router.push(`/recherche?${params.toString()}`);
-  };
+    if (data.user) {
+      await supabase.from("clients").insert({
+        id: data.user.id,
+        name: name.trim(),
+        phone: phone.trim() || null,
+      });
+    }
+    setLoading(false);
+    router.push("/client/tableau-de-bord");
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header
-        className="px-4 py-5 sm:px-6 lg:px-8"
-        style={{ backgroundColor: "#0C2340" }}
-      >
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <Link href="/" className="text-xl font-bold text-white">
+    <div
+      className="flex min-h-screen items-center justify-center px-4 py-12"
+      style={{ backgroundColor: "#10312B" }}
+    >
+      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
+        <div className="mb-8 text-center">
+          <h1 className="font-[family-name:var(--font-display)] text-2xl italic text-[#22201B]">
             Twiza Mobility
-          </Link>
-          <nav className="flex items-center gap-6 text-sm text-white/70">
-            <Link href="/" className="hover:text-white">Accueil</Link>
-            <Link href="/recherche" className="hover:text-white">Offres</Link>
-            <Link href="/agence/connexion" className="hover:text-white">Agences</Link>
-            <Link href="/aide" className="hover:text-white">Aide</Link>
-          </nav>
+          </h1>
+          <p className="mt-1 text-sm text-gray-500">Mon espace client</p>
         </div>
-      </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <h1 className="text-center text-3xl font-bold text-gray-900">
-          Trouvez votre véhicule au Maroc
-        </h1>
-        <p className="mt-2 text-center text-gray-500">
-          Comparez les offres des agences de location près de chez vous
-        </p>
+        <Tabs defaultValue="signin" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="signin">Connexion</TabsTrigger>
+            <TabsTrigger value="signup">Cr&eacute;er un compte</TabsTrigger>
+          </TabsList>
 
-        <div className="mt-10 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                Ville
-              </label>
-              <select
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+          <TabsContent value="signin" className="mt-6 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="signin-email">Email</Label>
+              <Input
+                id="signin-email"
+                type="email"
+                placeholder="vous@exemple.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="signin-password">Mot de passe</Label>
+              <Input
+                id="signin-password"
+                type="password"
+                placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            <div className="text-right">
+              <Link
+                href="/client/mot-de-passe-oublie"
+                className="text-sm text-gray-500 hover:text-gray-700"
               >
-                <option value="">Choisir une ville</option>
-                {VILLES.map((v) => (
-                  <option key={v} value={v}>
-                    {v}
-                  </option>
-                ))}
-              </select>
+                Mot de passe oubli&eacute; ?
+              </Link>
             </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                Récupération
-              </label>
-              <input
-                type="datetime-local"
-                value={start}
-                onChange={(e) => setStart(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                Retour
-              </label>
-              <input
-                type="datetime-local"
-                value={end}
-                onChange={(e) => setEnd(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-
-          {error && (
-            <p className="mt-3 text-sm text-red-600">{error}</p>
-          )}
-
-          <Button
-            onClick={handleSearch}
-            className="mt-6 w-full text-white sm:w-auto"
-            style={{ backgroundColor: "#B67B57" }}
-          >
-            Rechercher
-          </Button>
-        </div>
-
-        <div className="mt-12 rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
-          <h2 className="text-2xl font-bold text-gray-900">
-            Rejoindre le R&eacute;seau Twiza
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-gray-600">
-            Twiza n&apos;est pas une agence de location &mdash; c&apos;est un
-            r&eacute;seau qui connecte des agences ind&eacute;pendantes entre
-            elles et avec les clients. V&eacute;hicules partag&eacute;s entre
-            agences en cas de forte demande, visibilit&eacute; aupr&egrave;s
-            de milliers de clients, et une gestion compl&egrave;te de votre
-            flotte, le tout dans un seul outil.
-          </p>
-          <Link href="/agence/connexion">
+            {error && (
+              <p className="text-sm font-medium" style={{ color: "#A8552E" }}>
+                {error}
+              </p>
+            )}
             <Button
-              className="mt-6 text-white"
-              style={{ backgroundColor: "#0C2340" }}
+              className="w-full text-white"
+              style={{ backgroundColor: "#C89B3C" }}
+              onClick={handleSignIn}
+              disabled={loading}
             >
-              Rejoindre le r&eacute;seau &rarr;
+              {loading ? "Connexion..." : "Se connecter"}
             </Button>
-          </Link>
-        </div>
-      </main>
+          </TabsContent>
+
+          <TabsContent value="signup" className="mt-6 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="signup-name">Nom complet</Label>
+              <Input
+                id="signup-name"
+                type="text"
+                placeholder="Votre nom"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="signup-phone">T&eacute;l&eacute;phone (facultatif)</Label>
+              <Input
+                id="signup-phone"
+                type="tel"
+                placeholder="06 12 34 56 78"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="signup-email">Email</Label>
+              <Input
+                id="signup-email"
+                type="email"
+                placeholder="vous@exemple.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="signup-password">Mot de passe</Label>
+              <Input
+                id="signup-password"
+                type="password"
+                placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            {error && (
+              <p className="text-sm font-medium" style={{ color: "#A8552E" }}>
+                {error}
+              </p>
+            )}
+            <Button
+              className="w-full text-white"
+              style={{ backgroundColor: "#C89B3C" }}
+              onClick={handleSignUp}
+              disabled={loading}
+            >
+              {loading ? "Cr\u00e9ation..." : "Cr\u00e9er mon compte"}
+            </Button>
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 }
