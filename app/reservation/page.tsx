@@ -53,6 +53,30 @@ function ReservationForm() {
 
   useEffect(() => {
     (async () => {
+      // On exige un compte client avant de reserver, comme sur
+      // Booking.com -- si personne n'est connecte, on renvoie vers la
+      // connexion en gardant en memoire la page a laquelle revenir.
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        const currentPath = `/reservation?vehicle=${vehicleId}&start=${start}&end=${end}`;
+        router.push(`/client/connexion?redirect=${encodeURIComponent(currentPath)}`);
+        return;
+      }
+
+      setCustomerEmail(user.email ?? "");
+      const { data: clientData } = await supabase
+        .from("clients")
+        .select("name, phone")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (clientData) {
+        setCustomerName(clientData.name ?? "");
+        setCustomerPhone(clientData.phone ?? "");
+      }
+
       setLoading(true);
 
       const { data: vehicleData } = await supabase
@@ -77,7 +101,7 @@ function ReservationForm() {
 
       setLoading(false);
     })();
-  }, [vehicleId]);
+  }, [vehicleId, start, end, router]);
 
   const days = daysBetween(start, end);
   const totalPrice = vehicle ? days * Number(vehicle.price_per_day) : 0;
@@ -225,9 +249,12 @@ function ReservationForm() {
               id="customer-email"
               type="email"
               value={customerEmail}
-              onChange={(e) => setCustomerEmail(e.target.value)}
-              placeholder="vous@exemple.com"
+              disabled
+              className="bg-gray-100"
             />
+            <p className="text-xs text-gray-400">
+              Li&eacute; &agrave; votre compte, pour retrouver cette r&eacute;servation dans votre espace client.
+            </p>
           </div>
 
           {error && (

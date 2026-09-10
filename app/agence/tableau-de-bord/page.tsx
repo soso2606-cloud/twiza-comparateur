@@ -296,7 +296,7 @@ function Dashboard({
     // contacte le client en direct et contourne la commission Twiza.
     const masked = ((data as Booking[]) ?? []).map((b) =>
       b.source === "comparateur" && b.status !== "confirmed"
-        ? { ...b, customer_phone: null }
+        ? { ...b, customer_phone: null, customer_email: null }
         : b
     );
     setBookings(masked);

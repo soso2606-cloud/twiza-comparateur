@@ -45,6 +45,13 @@ function SearchResults() {
   const [loading, setLoading] = useState(true);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [agencies, setAgencies] = useState<Record<string, Agency>>({});
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      setIsLoggedIn(!!data.user);
+    });
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -181,7 +188,13 @@ function SearchResults() {
                         </p>
                       </div>
                       <Link
-                        href={`/reservation?vehicle=${v.id}&start=${start}&end=${end}`}
+                        href={
+                          isLoggedIn
+                            ? `/reservation?vehicle=${v.id}&start=${start}&end=${end}`
+                            : `/client/connexion?redirect=${encodeURIComponent(
+                                `/reservation?vehicle=${v.id}&start=${start}&end=${end}`
+                              )}`
+                        }
                       >
                         <Button
                           className="text-white"

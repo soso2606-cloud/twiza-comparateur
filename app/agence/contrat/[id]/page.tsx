@@ -80,6 +80,7 @@ export default function ContratPage() {
       // reservation venue du comparateur n'est pas confirmee.
       if (b.source === "comparateur" && b.status !== "confirmed") {
         b.customer_phone = null;
+        b.customer_email = null;
       }
       setBooking(b);
 

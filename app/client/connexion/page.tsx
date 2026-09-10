@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
@@ -9,8 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 
-export default function ClientConnexionPage() {
+function ClientConnexionForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get("redirect") || "/client/tableau-de-bord";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -31,7 +33,7 @@ export default function ClientConnexionPage() {
       setError(error.message);
       return;
     }
-    router.push("/client/tableau-de-bord");
+    router.push(redirect);
   }
 
   async function handleSignUp() {
@@ -59,7 +61,7 @@ export default function ClientConnexionPage() {
       });
     }
     setLoading(false);
-    router.push("/client/tableau-de-bord");
+    router.push(redirect);
   }
 
   return (
@@ -183,5 +185,13 @@ export default function ClientConnexionPage() {
         </Tabs>
       </div>
     </div>
+  );
+}
+
+export default function ClientConnexionPage() {
+  return (
+    <Suspense fallback={<div className="p-8">Chargement...</div>}>
+      <ClientConnexionForm />
+    </Suspense>
   );
 }
