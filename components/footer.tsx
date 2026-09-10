@@ -1,50 +1,42 @@
-import Footer from '@/app/components/footer';
+export default function Footer() {
+  const currentYear = new Date().getFullYear();
 
-export default function ConditionsGenerales() {
   return (
-    <div className="bg-[#121212] text-[#F4F4F0] min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 py-16">
-        <h1 className="text-5xl font-fraunces text-[#D4AF37] mb-12">Conditions Générales</h1>
-
-        <div className="space-y-8">
-          <section>
-            <h2 className="text-2xl font-fraunces text-[#D4AF37] mb-4">1. IDENTIFICATION</h2>
-            <p className="mb-2"><strong>Dénomination:</strong> Twiza Mobility</p>
-            <p className="mb-2"><strong>Registre de Commerce:</strong> [RC_MAROC]</p>
-            <p className="mb-2"><strong>ICE:</strong> [ICE]</p>
-            <p className="mb-2"><strong>SIRET:</strong> [SIRET]</p>
-            <p className="mb-2"><strong>Adresse:</strong> [ADRESSE]</p>
-            <p><strong>Email:</strong> support@twizamobility.ma</p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-fraunces text-[#D4AF37] mb-4">2. AGENCES</h2>
-            <p className="mb-4">Inscription gratuite. Après 1 mois: 150 DH/mois (standard) ou 250-300 DH/mois (prestige).</p>
-            <p className="mb-4">Commission: 30 MAD/jour par réservation confirmée via Twiza.</p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-fraunces text-[#D4AF37] mb-4">3. CLIENTS</h2>
-            <p>Création de compte obligatoire. Paiement en ligne, déblocage après signature du contrat.</p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-fraunces text-[#D4AF37] mb-4">7. EXONÉRATION TOTALE</h2>
-            <p className="bg-[#1A1A1A] p-4 rounded border-l-4 border-[#D4AF37] italic mb-4">
-              <strong>Twiza ne loue pas, ne pilote pas, n'arbitre pas, n'assure pas.</strong> Elle connecte, reçoit l'argent, le verse. C'est tout.
+    <footer className="bg-gray-900 text-white mt-16">
+      <div className="max-w-4xl mx-auto px-6 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+          {/* Colonne 1 */}
+          <div>
+            <h3 className="text-lg font-semibold mb-4">Twiza Mobility</h3>
+            <p className="text-gray-400 text-sm">
+              Plateforme de comparaison et réservation de voitures au Maroc.
             </p>
-            <p className="mb-4"><strong>Responsabilités:</strong></p>
-            <ul className="list-disc ml-6 space-y-2 mb-4">
-              <li>L'agence = responsable du véhicule, de l'assurance, du service</li>
-              <li>Le client = responsable des dégâts, du permis, du code de la route</li>
-              <li>Twiza = responsable de rien</li>
+          </div>
+
+          {/* Colonne 2 */}
+          <div>
+            <h3 className="text-lg font-semibold mb-4">Liens</h3>
+            <ul className="space-y-2 text-sm">
+              <li><a href="/" className="text-gray-400 hover:text-white">Accueil</a></li>
+              <li><a href="/conditions-generales" className="text-gray-400 hover:text-white">CGV</a></li>
+              <li><a href="/contact" className="text-gray-400 hover:text-white">Contact</a></li>
             </ul>
-            <p><strong>Litiges:</strong> Les conflits client ↔ agence sont réglés entre eux. Twiza n'intervient pas.</p>
-          </section>
+          </div>
+
+          {/* Colonne 3 */}
+          <div>
+            <h3 className="text-lg font-semibold mb-4">Contact</h3>
+            <p className="text-gray-400 text-sm">
+              WhatsApp: +212 6XX XXX XXX<br />
+              Email: contact@twizamobility.ma
+            </p>
+          </div>
+        </div>
+
+        <div className="border-t border-gray-700 pt-8 text-center text-gray-400 text-sm">
+          <p>&copy; {currentYear} Twiza Mobility. Tous droits réservés.</p>
         </div>
       </div>
-
-      <Footer />
-    </div>
+    </footer>
   );
 }

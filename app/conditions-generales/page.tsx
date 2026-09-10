@@ -1,49 +1,68 @@
-import Footer from '@/app/components/footer';
+'use client';
+
+import Footer from '@/components/footer';
 
 export default function ConditionsGenerales() {
   return (
-    <div className="bg-[#121212] text-[#F4F4F0] min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 py-16">
-        <h1 className="text-5xl font-fraunces text-[#D4AF37] mb-12">Conditions Générales</h1>
+    <div className="min-h-screen bg-white">
+      <div className="max-w-4xl mx-auto px-6 py-12">
+        <h1 className="text-4xl font-bold mb-8">Conditions Générales de Twiza Mobility</h1>
+        
+        <section className="mb-8">
+          <h2 className="text-2xl font-semibold mb-4">1. Définition de la plateforme</h2>
+          <p className="text-gray-700 mb-4">
+            Twiza Mobility est une plateforme de comparaison et de réservation de véhicules en ligne. 
+            Twiza n'est pas prestataire de services de location — nous sommes un intermédiaire technique uniquement.
+          </p>
+        </section>
 
-        <div className="space-y-8">
-          <section>
-            <h2 className="text-2xl font-fraunces text-[#D4AF37] mb-4">1. IDENTIFICATION</h2>
-            <p className="mb-2"><strong>Dénomination:</strong> Twiza Mobility</p>
-            <p className="mb-2"><strong>Registre de Commerce:</strong> [RC_MAROC]</p>
-            <p className="mb-2"><strong>ICE:</strong> [ICE]</p>
-            <p className="mb-2"><strong>SIRET:</strong> [SIRET]</p>
-            <p className="mb-2"><strong>Adresse:</strong> [ADRESSE]</p>
-            <p><strong>Email:</strong> support@twizamobility.ma</p>
-          </section>
+        <section className="mb-8">
+          <h2 className="text-2xl font-semibold mb-4">2. Responsabilités des agences</h2>
+          <ul className="list-disc list-inside text-gray-700 mb-4 space-y-2">
+            <li>Propriété et état du véhicule</li>
+            <li>Assurance et couverture légale</li>
+            <li>Respect des normes routières marocaines</li>
+            <li>Gestion directe du service client</li>
+          </ul>
+        </section>
 
-          <section>
-            <h2 className="text-2xl font-fraunces text-[#D4AF37] mb-4">2. AGENCES</h2>
-            <p className="mb-4">Inscription gratuite. Après 1 mois: 150 DH/mois (standard) ou 250-300 DH/mois (prestige).</p>
-            <p className="mb-4">Commission: 30 MAD/jour par réservation confirmée via Twiza.</p>
-          </section>
+        <section className="mb-8">
+          <h2 className="text-2xl font-semibold mb-4">3. Responsabilités des clients</h2>
+          <ul className="list-disc list-inside text-gray-700 mb-4 space-y-2">
+            <li>Tous les dégâts au véhicule pendant la location</li>
+            <li>Amende traffic et infractions routières</li>
+            <li>Respect des conditions de la réservation</li>
+          </ul>
+        </section>
 
-          <section>
-            <h2 className="text-2xl font-fraunces text-[#D4AF37] mb-4">3. CLIENTS</h2>
-            <p>Création de compte obligatoire. Paiement en ligne, déblocage après signature du contrat.</p>
-          </section>
+        <section className="mb-8">
+          <h2 className="text-2xl font-semibold mb-4">4. Exonération de Twiza Mobility</h2>
+          <p className="text-gray-700 font-semibold mb-4">
+            Twiza Mobility n'est responsable de rien. Twiza = plateforme uniquement.
+          </p>
+          <p className="text-gray-700 mb-4">
+            Les conflits client ↔ agence sont réglés directement entre les deux parties. 
+            Twiza facilite le contact mais n'arbitre aucun litige.
+          </p>
+        </section>
 
-          <section>
-            <h2 className="text-2xl font-fraunces text-[#D4AF37] mb-4">7. EXONÉRATION TOTALE</h2>
-            <p className="bg-[#1A1A1A] p-4 rounded border-l-4 border-[#D4AF37] italic mb-4">
-              <strong>Twiza ne loue pas, ne pilote pas, n'arbitre pas, n'assure pas.</strong> Elle connecte, reçoit l'argent, le verse. C'est tout.
-            </p>
-            <p className="mb-4"><strong>Responsabilités:</strong></p>
-            <ul className="list-disc ml-6 space-y-2 mb-4">
-              <li>L'agence = responsable du véhicule, de l'assurance, du service</li>
-              <li>Le client = responsable des dégâts, du permis, du code de la route</li>
-              <li>Twiza = responsable de rien</li>
-            </ul>
-            <p><strong>Litiges:</strong> Les conflits client ↔ agence sont réglés entre eux. Twiza n'intervient pas.</p>
-          </section>
-        </div>
+        <section className="mb-8">
+          <h2 className="text-2xl font-semibold mb-4">5. Commission Twiza</h2>
+          <p className="text-gray-700 mb-4">
+            Twiza prélève une commission sur chaque réservation validée. 
+            Cette commission est automatiquement calculée et déduite du paiement de l'agence.
+          </p>
+        </section>
+
+        <section className="mb-8">
+          <h2 className="text-2xl font-semibold mb-4">6. Litige et recours</h2>
+          <p className="text-gray-700 mb-4">
+            Les litiges client-agence ne concernent pas Twiza. 
+            Twiza fournit un espace de discussion mais n'intervient pas dans les résolutions.
+          </p>
+        </section>
       </div>
-
+      
       <Footer />
     </div>
   );
