@@ -3555,6 +3555,18 @@ function BookingsTab({
     cancelled: bookings.filter((b) => b.status === "cancelled").length,
   };
 
+  async function handleStatusChange(bookingId: string, newStatus: string) {
+    const { error } = await supabase
+      .from("bookings")
+      .update({ status: newStatus })
+      .eq("id", bookingId);
+    if (error) {
+      alert("Erreur : " + error.message);
+      return;
+    }
+    onChanged();
+  }
+
   return (
     <div>
       <div className="mb-6 grid grid-cols-3 gap-4">
@@ -3606,7 +3618,8 @@ function BookingsTab({
                 <th className="px-4 py-3 font-medium">Origine</th>
                 <th className="px-4 py-3 font-medium">Statut</th>
                 <th className="px-4 py-3 font-medium">Contrat</th>
-                <th className="px-4 py-3 font-medium">État des lieux</th>
+                <th className="px-4 py-3 font-medium">&Eacute;tat des lieux</th>
+                <th className="px-4 py-3 font-medium">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -3648,6 +3661,26 @@ function BookingsTab({
                     >
                       Ouvrir
                     </Link>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex gap-2">
+                      {b.status === "pending" && (
+                        <button
+                          onClick={() => handleStatusChange(b.id, "confirmed")}
+                          className="rounded border border-green-600 px-2 py-1 text-xs text-green-700 hover:bg-green-50"
+                        >
+                          Confirmer
+                        </button>
+                      )}
+                      {b.status !== "cancelled" && (
+                        <button
+                          onClick={() => handleStatusChange(b.id, "cancelled")}
+                          className="rounded border border-red-600 px-2 py-1 text-xs text-red-700 hover:bg-red-50"
+                        >
+                          Annuler
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
