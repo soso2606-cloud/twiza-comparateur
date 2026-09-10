@@ -14,6 +14,7 @@ type Booking = {
   end_date: string;
   total_price: number;
   status: string;
+  source?: string;
   vehicle_id?: string | null;
   customer_email?: string | null;
 };
@@ -75,6 +76,11 @@ export default function ContratPage() {
       }
 
       const b = bookingData as Booking;
+      // Meme regle que le dashboard : numero masque tant que la
+      // reservation venue du comparateur n'est pas confirmee.
+      if (b.source === "comparateur" && b.status !== "confirmed") {
+        b.customer_phone = null;
+      }
       setBooking(b);
 
       const [agencyRes, vehicleRes] = await Promise.all([

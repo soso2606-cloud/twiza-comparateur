@@ -290,7 +290,16 @@ function Dashboard({
       .select()
       .eq("agency_id", agency.id)
       .order("created_at", { ascending: false });
-    setBookings((data as Booking[]) ?? []);
+
+    // Le numero d'un client venu via le comparateur reste masque
+    // tant que l'agence n'a pas confirme -- pour eviter qu'elle
+    // contacte le client en direct et contourne la commission Twiza.
+    const masked = ((data as Booking[]) ?? []).map((b) =>
+      b.source === "comparateur" && b.status !== "confirmed"
+        ? { ...b, customer_phone: null }
+        : b
+    );
+    setBookings(masked);
   }, [agency.id]);
 
   useEffect(() => {
@@ -3569,6 +3578,17 @@ function BookingsTab({
 
   return (
     <div>
+      {countByStatus.pending >= 3 && (
+        <div className="mb-6 rounded-xl border border-red-500/40 bg-red-500/10 p-4 shadow-[0_0_15px_rgba(239,68,68,0.15)] backdrop-blur-md">
+          <p className="text-sm font-semibold text-red-300">
+            &#9888; Vous avez {countByStatus.pending} r&eacute;servations en attente non
+            confirm&eacute;es. Votre agence est actuellement en examen par
+            l'&eacute;quipe Twiza. Merci de confirmer ou refuser ces demandes
+            rapidement.
+          </p>
+        </div>
+      )}
+
       <div className="mb-6 grid grid-cols-3 gap-4">
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 shadow-[0_0_15px_rgba(245,158,11,0.15)] backdrop-blur-md">
           <div className="flex items-center gap-2 text-amber-300">
@@ -3626,7 +3646,15 @@ function BookingsTab({
               {bookings.map((b) => (
                 <tr key={b.id} className="text-gray-700">
                   <td className="px-4 py-3 font-medium">{b.customer_name}</td>
-                  <td className="px-4 py-3">{b.customer_phone ?? "—"}</td>
+                  <td className="px-4 py-3">
+                    {b.source === "comparateur" && b.status !== "confirmed" ? (
+                      <span className="text-gray-400" title="Confirmez la r&eacute;servation pour voir le num&eacute;ro">
+                        &#128274; Masqu&eacute;
+                      </span>
+                    ) : (
+                      b.customer_phone ?? "—"
+                    )}
+                  </td>
                   <td className="px-4 py-3">{b.start_date}</td>
                   <td className="px-4 py-3">{b.end_date}</td>
                   <td className="px-4 py-3 font-semibold">
