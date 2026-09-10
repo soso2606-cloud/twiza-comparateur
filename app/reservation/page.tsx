@@ -133,6 +133,7 @@ function ReservationForm() {
       pickup_city: agency?.city ?? "",
       total_price: totalPrice,
       status: "pending",
+      source: "comparateur",
     });
 
     setSubmitting(false);
