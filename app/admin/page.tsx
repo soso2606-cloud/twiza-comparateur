@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OverviewTab } from "./components/OverviewTab";
 import { BlacklistValidationTab } from "./components/BlacklistValidationTab";
 import { AgencyVerificationTab } from "./components/AgencyVerificationTab";
+import { SupportTab } from "./components/SupportTab";
 
 export default function AdminDashboardPage() {
   return (
@@ -16,6 +17,7 @@ export default function AdminDashboardPage() {
           <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
           <TabsTrigger value="verification">V&eacute;rification Agences</TabsTrigger>
           <TabsTrigger value="blacklist">Validation Blacklist</TabsTrigger>
+          <TabsTrigger value="support">Support</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="mt-6">
@@ -26,6 +28,9 @@ export default function AdminDashboardPage() {
         </TabsContent>
         <TabsContent value="blacklist" className="mt-6">
           <BlacklistValidationTab />
+        </TabsContent>
+        <TabsContent value="support" className="mt-6">
+          <SupportTab />
         </TabsContent>
       </Tabs>
     </div>

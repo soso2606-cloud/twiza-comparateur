@@ -1,0 +1,180 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
+
+interface Ticket {
+  id: string;
+  reference: string;
+  source: "client" | "agence";
+  contact_name: string;
+  contact_email: string | null;
+  contact_phone: string | null;
+  subject: string;
+  message: string;
+  status: "ouvert" | "en_cours" | "resolu";
+  created_at: string;
+}
+
+const STATUS_LABEL: Record<string, string> = {
+  ouvert: "Ouvert",
+  en_cours: "En cours",
+  resolu: "R\u00e9solu",
+};
+
+const STATUS_COLOR: Record<string, string> = {
+  ouvert: "bg-amber-100 text-amber-700",
+  en_cours: "bg-blue-100 text-blue-700",
+  resolu: "bg-green-100 text-green-700",
+};
+
+export function SupportTab() {
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<"tous" | "ouvert" | "en_cours" | "resolu">("tous");
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const loadTickets = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const { data, error } = await supabase.rpc("admin_support_tickets");
+    if (error) {
+      setError(error.message);
+    } else {
+      setTickets((data as Ticket[]) ?? []);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadTickets();
+  }, [loadTickets]);
+
+  async function handleStatusChange(ticketId: string, status: string) {
+    setBusy(ticketId);
+    const { error } = await supabase.rpc("admin_update_ticket_status", {
+      p_ticket_id: ticketId,
+      p_status: status,
+    });
+    setBusy(null);
+    if (error) {
+      alert("Erreur : " + error.message);
+      return;
+    }
+    loadTickets();
+  }
+
+  if (loading) {
+    return <div className="p-8 text-stone-500">Chargement...</div>;
+  }
+
+  if (error) {
+    return (
+      <div className="p-8 text-red-600">
+        Erreur : {error}
+        <br />
+        <span className="text-sm text-stone-500">
+          V&eacute;rifiez que votre compte est bien dans la table admin_users.
+        </span>
+      </div>
+    );
+  }
+
+  const filtered = filter === "tous" ? tickets : tickets.filter((t) => t.status === filter);
+  const counts = {
+    ouvert: tickets.filter((t) => t.status === "ouvert").length,
+    en_cours: tickets.filter((t) => t.status === "en_cours").length,
+    resolu: tickets.filter((t) => t.status === "resolu").length,
+  };
+
+  return (
+    <div>
+      <div className="mb-4 flex gap-2 text-sm">
+        <button
+          onClick={() => setFilter("tous")}
+          className={`rounded-full px-3 py-1 ${filter === "tous" ? "bg-stone-800 text-white" : "bg-stone-100 text-stone-600"}`}
+        >
+          Tous ({tickets.length})
+        </button>
+        <button
+          onClick={() => setFilter("ouvert")}
+          className={`rounded-full px-3 py-1 ${filter === "ouvert" ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-700"}`}
+        >
+          Ouverts ({counts.ouvert})
+        </button>
+        <button
+          onClick={() => setFilter("en_cours")}
+          className={`rounded-full px-3 py-1 ${filter === "en_cours" ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-700"}`}
+        >
+          En cours ({counts.en_cours})
+        </button>
+        <button
+          onClick={() => setFilter("resolu")}
+          className={`rounded-full px-3 py-1 ${filter === "resolu" ? "bg-green-600 text-white" : "bg-green-50 text-green-700"}`}
+        >
+          R&eacute;solus ({counts.resolu})
+        </button>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="rounded-lg border border-stone-200 bg-white p-6 text-center text-stone-500">
+          Aucun ticket dans cette cat&eacute;gorie.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((t) => (
+            <div key={t.id} className="rounded-lg border border-stone-200 bg-white p-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-mono text-stone-400">{t.reference}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs ${
+                        t.source === "agence" ? "bg-purple-100 text-purple-700" : "bg-stone-100 text-stone-600"
+                      }`}
+                    >
+                      {t.source === "agence" ? "Agence" : "Client"}
+                    </span>
+                    <span className={`rounded-full px-2 py-0.5 text-xs ${STATUS_COLOR[t.status]}`}>
+                      {STATUS_LABEL[t.status]}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-medium text-stone-900">{t.subject}</p>
+                  <p className="mt-1 text-sm text-stone-600">{t.message}</p>
+                  <p className="mt-2 text-xs text-stone-400">
+                    {t.contact_name}
+                    {t.contact_email ? ` \u00b7 ${t.contact_email}` : ""}
+                    {t.contact_phone ? ` \u00b7 ${t.contact_phone}` : ""}
+                    {" \u00b7 "}
+                    {new Date(t.created_at).toLocaleDateString("fr-FR")}
+                  </p>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  {t.status !== "en_cours" && (
+                    <button
+                      onClick={() => handleStatusChange(t.id, "en_cours")}
+                      disabled={busy === t.id}
+                      className="rounded border border-blue-600 px-2 py-1 text-xs text-blue-700 hover:bg-blue-50 disabled:opacity-40"
+                    >
+                      Prendre en charge
+                    </button>
+                  )}
+                  {t.status !== "resolu" && (
+                    <button
+                      onClick={() => handleStatusChange(t.id, "resolu")}
+                      disabled={busy === t.id}
+                      className="rounded border border-green-600 px-2 py-1 text-xs text-green-700 hover:bg-green-50 disabled:opacity-40"
+                    >
+                      Marquer r&eacute;solu
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

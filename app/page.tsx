@@ -77,6 +77,7 @@ export default function HomePage() {
           <nav className="flex items-center gap-6 text-sm text-[#F6F1E7]/60">
             <Link href="/" className="hover:text-[#F6F1E7]">Accueil</Link>
             <Link href="/recherche" className="hover:text-[#F6F1E7]">Offres</Link>
+            <Link href="/client/connexion" className="hover:text-[#F6F1E7]">Mon compte</Link>
             <Link href="/agence/connexion" className="hover:text-[#F6F1E7]">Agences</Link>
             <Link href="/aide" className="hover:text-[#F6F1E7]">Aide</Link>
           </nav>
