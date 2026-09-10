@@ -116,7 +116,7 @@ function ReservationForm() {
     }
 
     if (!vehicle) {
-      setError("Véhicule introuvable.");
+      setError("VÃ©hicule introuvable.");
       return;
     }
 
@@ -139,7 +139,7 @@ function ReservationForm() {
     setSubmitting(false);
 
     if (insertError) {
-      setError("Une erreur est survenue. Merci de réessayer.");
+      setError(insertError.message);
       return;
     }
 
@@ -147,15 +147,15 @@ function ReservationForm() {
   }
 
   if (loading) {
-    return <div className="p-8 text-center text-gray-500">Chargement…</div>;
+    return <div className="p-8 text-center text-gray-500">Chargementâ€¦</div>;
   }
 
   if (!vehicle) {
     return (
       <div className="p-8 text-center text-gray-500">
-        Véhicule introuvable.{" "}
+        VÃ©hicule introuvable.{" "}
         <Link href="/recherche" className="underline">
-          Retour à la recherche
+          Retour Ã  la recherche
         </Link>
       </div>
     );
@@ -176,14 +176,14 @@ function ReservationForm() {
         </header>
         <main className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6 lg:px-8">
           <h1 className="text-2xl font-bold text-gray-900">
-            Demande de réservation envoyée !
+            Demande de rÃ©servation envoyÃ©e !
           </h1>
           <p className="mt-3 text-gray-600">
-            L'agence {agency?.name} va confirmer votre réservation très
-            prochainement. Vous serez contacté au {customerPhone}.
+            L'agence {agency?.name} va confirmer votre rÃ©servation trÃ¨s
+            prochainement. Vous serez contactÃ© au {customerPhone}.
           </p>
           <Link href="/" className="mt-6 inline-block underline text-gray-700">
-            Retour à l'accueil
+            Retour Ã  l'accueil
           </Link>
         </main>
       </div>
@@ -205,10 +205,10 @@ function ReservationForm() {
 
       <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:px-8">
         <h1 className="text-2xl font-bold text-gray-900">
-          Réservation : {vehicle.brand} {vehicle.model}
+          RÃ©servation : {vehicle.brand} {vehicle.model}
         </h1>
         <p className="mt-1 text-sm text-gray-500">
-          {agency?.name} · Du {start} au {end} ({days} jour{days > 1 ? "s" : ""})
+          {agency?.name} Â· Du {start} au {end} ({days} jour{days > 1 ? "s" : ""})
         </p>
 
         <div className="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -236,7 +236,7 @@ function ReservationForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="customer-phone">Téléphone</Label>
+            <Label htmlFor="customer-phone">TÃ©lÃ©phone</Label>
             <Input
               id="customer-phone"
               value={customerPhone}
@@ -270,7 +270,7 @@ function ReservationForm() {
             className="w-full text-white"
             style={{ backgroundColor: "#B67B57" }}
           >
-            {submitting ? "Envoi en cours…" : "Confirmer la réservation"}
+            {submitting ? "Envoi en coursâ€¦" : "Confirmer la rÃ©servation"}
           </Button>
         </form>
       </main>
@@ -280,7 +280,7 @@ function ReservationForm() {
 
 export default function ReservationPage() {
   return (
-    <Suspense fallback={<div className="p-8">Chargement…</div>}>
+    <Suspense fallback={<div className="p-8">Chargementâ€¦</div>}>
       <ReservationForm />
     </Suspense>
   );
