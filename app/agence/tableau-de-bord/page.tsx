@@ -128,6 +128,7 @@ export default function TableauDeBordPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [agency, setAgency] = useState<Agency | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -144,6 +145,14 @@ export default function TableauDeBordPage() {
         .eq("owner_id", user.id)
         .maybeSingle();
       setAgency(data as Agency | null);
+
+      const { data: adminRow } = await supabase
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      setIsAdmin(!!adminRow);
+
       setLoading(false);
     })();
   }, [router]);
@@ -163,7 +172,7 @@ export default function TableauDeBordPage() {
     return <OnboardingForm onCreated={(a) => setAgency(a)} />;
   }
 
-  return <Dashboard agency={agency} onLogout={async () => {
+  return <Dashboard agency={agency} isAdmin={isAdmin} onLogout={async () => {
     await supabase.auth.signOut();
     router.push("/agence/connexion");
   }} />;
@@ -266,9 +275,11 @@ function OnboardingForm({ onCreated }: { onCreated: (a: Agency) => void }) {
 
 function Dashboard({
   agency,
+  isAdmin,
   onLogout,
 }: {
   agency: Agency;
+  isAdmin: boolean;
   onLogout: () => void;
 }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -376,6 +387,15 @@ function Dashboard({
             >
               Contacter le support
             </Link>
+
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm font-medium text-amber-300 hover:bg-amber-500/20"
+              >
+                &#9733; Administrateur
+              </Link>
+            )}
 
             <Button
               variant="outline"
