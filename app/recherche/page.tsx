@@ -52,7 +52,7 @@ function SearchResults() {
 
       // 1. Find agencies in the requested city
       const { data: agencyRows } = await supabase
-        .from("agencies")
+        .from("agencies_public")
         .select("id, name, city")
         .eq("city", city)
         .eq("status", "active");
@@ -72,24 +72,19 @@ function SearchResults() {
 
       // 2. Find available vehicles belonging to those agencies
       const { data: vehicleRows } = await supabase
-        .from("vehicles")
+        .from("vehicles_public")
         .select()
-        .in("agency_id", agencyIds)
-        .eq("status", "available");
+        .in("agency_id", agencyIds);
 
       // 3. Exclude vehicles already booked (confirmed/pending) on overlapping dates
-      const { data: overlappingBookings } = await supabase
-        .from("bookings")
-        .select("vehicle_id")
-        .in("status", ["pending", "confirmed"])
-        .lte("start_date", end)
-        .gte("end_date", start);
+      // (fonction publique : ne renvoie que des vehicle_id, jamais les
+      // coordonnees du client)
+      const { data: bookedIds } = await supabase.rpc("public_booked_vehicle_ids", {
+        p_start: start,
+        p_end: end,
+      });
 
-      const bookedVehicleIds = new Set(
-        (overlappingBookings ?? [])
-          .map((b) => b.vehicle_id)
-          .filter((id): id is string => !!id)
-      );
+      const bookedVehicleIds = new Set((bookedIds as string[]) ?? []);
 
       const available = (vehicleRows as Vehicle[] ?? []).filter(
         (v) => !bookedVehicleIds.has(v.id)
