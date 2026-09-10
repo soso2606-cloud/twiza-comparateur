@@ -25,6 +25,7 @@ export default function ClientTableauDeBordPage() {
   const [clientName, setClientName] = useState("");
   const [bookings, setBookings] = useState<BookingRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const [ticketBookingId, setTicketBookingId] = useState<string | null>(null);
   const [ticketSubject, setTicketSubject] = useState("");
@@ -51,7 +52,10 @@ export default function ClientTableauDeBordPage() {
       setClientName(clientData.name);
     }
 
-    const { data: bookingData } = await supabase.rpc("my_bookings");
+    const { data: bookingData, error: bookingError } = await supabase.rpc("my_bookings");
+    if (bookingError) {
+      setLoadError(bookingError.message);
+    }
     setBookings((bookingData as BookingRow[]) ?? []);
     setLoading(false);
   }, [router]);
@@ -124,6 +128,12 @@ export default function ClientTableauDeBordPage() {
             Twiza Mobility
           </Link>
           <div className="flex items-center gap-4">
+            <Link href="/" className="text-sm text-[#F6F1E7]/60 hover:text-[#F6F1E7]">
+              Accueil
+            </Link>
+            <Link href="/aide/suivi" className="text-sm text-[#F6F1E7]/60 hover:text-[#F6F1E7]">
+              Suivre une demande
+            </Link>
             <span className="text-sm text-[#F6F1E7]/60">{clientName}</span>
             <button
               onClick={handleLogout}
@@ -140,6 +150,12 @@ export default function ClientTableauDeBordPage() {
           Bonjour {clientName || ""}
         </h1>
         <p className="mt-2 text-[#22201B]/70">Voici vos r&eacute;servations.</p>
+
+        {loadError && (
+          <div className="mt-4 rounded-lg border border-[#A8552E]/30 bg-[#A8552E]/10 p-4 text-sm text-[#A8552E]">
+            Une erreur technique a emp&ecirc;ch&eacute; le chargement de vos r&eacute;servations : {loadError}
+          </div>
+        )}
 
         {bookings.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-[#22201B]/10 bg-white p-8 text-center">
