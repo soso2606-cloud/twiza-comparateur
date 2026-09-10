@@ -56,7 +56,7 @@ function ReservationForm() {
       setLoading(true);
 
       const { data: vehicleData } = await supabase
-        .from("vehicles")
+        .from("vehicles_public")
         .select()
         .eq("id", vehicleId)
         .single();
@@ -65,7 +65,7 @@ function ReservationForm() {
         setVehicle(vehicleData as Vehicle);
 
         const { data: agencyData } = await supabase
-          .from("agencies")
+          .from("agencies_public")
           .select("id, name, city")
           .eq("id", (vehicleData as Vehicle).agency_id)
           .single();
