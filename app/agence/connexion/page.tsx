@@ -23,7 +23,7 @@ export default function AgenceConnexionPage() {
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({
+    const { error, data } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
@@ -32,6 +32,19 @@ export default function AgenceConnexionPage() {
       setError(error.message);
       return;
     }
+
+    if (data.user) {
+      const { data: adminRow } = await supabase
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
+      if (adminRow) {
+        router.push("/admin");
+        return;
+      }
+    }
+
     router.push("/agence/tableau-de-bord");
   }
 
