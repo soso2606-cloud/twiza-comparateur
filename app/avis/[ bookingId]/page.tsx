@@ -1,200 +1,201 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import { supabase } from "@/lib/supabaseClient";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import Link from "next/link";
-
-type Booking = {
-  id: string;
-  agency_id: string;
-  customer_name: string;
-};
-
-type Agency = {
-  id: string;
-  name: string;
-};
+import { useState } from 'react';
+import { useRouter, useParams } from 'next/navigation';
+import { ArrowLeft, Star } from 'lucide-react';
 
 export default function AvisPage() {
+  const router = useRouter();
   const params = useParams();
-  const bookingId = params?.bookingId as string;
+  const bookingId = params?.bookingId ?? '1';
 
-  const [loading, setLoading] = useState(true);
-  const [booking, setBooking] = useState<Booking | null>(null);
-  const [agency, setAgency] = useState<Agency | null>(null);
-
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState("");
+  const [activeTab, setActiveTab] = useState<'voiture' | 'agence'>('voiture');
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState("");
 
-  useEffect(() => {
-    (async () => {
-      const { data: bookingData } = await supabase
-        .from("bookings")
-        .select("id, agency_id, customer_name")
-        .eq("id", bookingId)
-        .single();
+  // Avis Voiture
+  const [avisVoiture, setAvisVoiture] = useState({
+    note: 5,
+    commentaire: '',
+  });
 
-      if (bookingData) {
-        setBooking(bookingData as Booking);
-        const { data: agencyData } = await supabase
-          .from("agencies")
-          .select("id, name")
-          .eq("id", (bookingData as Booking).agency_id)
-          .single();
-        if (agencyData) setAgency(agencyData as Agency);
-      }
-      setLoading(false);
-    })();
-  }, [bookingId]);
+  // Avis Agence
+  const [avisAgence, setAvisAgence] = useState({
+    note: 5,
+    commentaire: '',
+  });
 
-  async function handleSubmit(e: React.FormEvent) {
+  const handleSubmitVoiture = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-
-    if (rating === 0) {
-      setError("Merci de choisir une note.");
-      return;
-    }
-    if (!booking) return;
-
     setSubmitting(true);
 
-    const { error: insertError } = await supabase.from("reviews").insert({
-      booking_id: booking.id,
-      agency_id: booking.agency_id,
-      customer_name: booking.customer_name,
-      rating,
-      comment: comment || null,
-    });
+    setTimeout(() => {
+      alert('✅ Avis sur la voiture sauvegardé!');
+      setAvisVoiture({ note: 5, commentaire: '' });
+      setSubmitting(false);
+    }, 1000);
+  };
 
-    setSubmitting(false);
+  const handleSubmitAgence = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
 
-    if (insertError) {
-      setError("Une erreur est survenue. Merci de réessayer.");
-      return;
-    }
-
-    setSubmitted(true);
-  }
-
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
-        <p className="text-gray-500">Chargement…</p>
-      </div>
-    );
-  }
-
-  if (!booking || !agency) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 text-center">
-        <p className="text-gray-500">
-          Réservation introuvable.{" "}
-          <Link href="/" className="underline">
-            Retour à l'accueil
-          </Link>
-        </p>
-      </div>
-    );
-  }
-
-  if (submitted) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 text-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Merci pour votre avis !
-          </h1>
-          <p className="mt-2 text-gray-600">
-            Votre retour aide {agency.name} à s'améliorer.
-          </p>
-        </div>
-      </div>
-    );
-  }
+    setTimeout(() => {
+      alert('✅ Avis sur l\'agence sauvegardé!');
+      setAvisAgence({ note: 5, commentaire: '' });
+      setSubmitting(false);
+    }, 1000);
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header
-        className="px-4 py-5 sm:px-6 lg:px-8"
-        style={{ backgroundColor: "#0C2340" }}
-      >
-        <div className="mx-auto max-w-2xl">
-          <Link href="/" className="text-xl font-bold text-white">
-            Twiza Mobility
-          </Link>
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
+      <nav className="border-b border-amber-500/10 py-6 px-6 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <button
+            onClick={() => router.back()}
+            className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
+          >
+            <ArrowLeft size={20} />
+            <span className="font-light">Retour</span>
+          </button>
+          <h1 className="text-2xl font-light text-amber-500">Laisser un avis</h1>
+          <div></div>
         </div>
-      </header>
+      </nav>
 
-      <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
-        <h1 className="text-2xl font-bold text-gray-900">
-          Comment s'est passée votre location ?
-        </h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Chez {agency.name}, bonjour {booking.customer_name}
-        </p>
-
-        <form
-          onSubmit={handleSubmit}
-          className="mt-6 space-y-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
-        >
-          <div>
-            <p className="text-sm font-medium text-gray-700">Votre note</p>
-            <div className="mt-2 flex gap-2">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setRating(n)}
-                  className="text-3xl leading-none"
-                  style={{ color: n <= rating ? "#B67B57" : "#D1D5DB" }}
-                  aria-label={`${n} étoile${n > 1 ? "s" : ""}`}
-                >
-                  ★
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="comment"
-              className="text-sm font-medium text-gray-700"
+      <div className="py-12 px-6">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex space-x-4 mb-8 border-b border-amber-500/20">
+            <button
+              onClick={() => setActiveTab('voiture')}
+              className={`pb-4 px-4 font-light transition ${
+                activeTab === 'voiture'
+                  ? 'text-amber-500 border-b-2 border-amber-500'
+                  : 'text-gray-400 hover:text-white'
+              }`}
             >
-              Un commentaire (facultatif)
-            </label>
-            <Textarea
-              id="comment"
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder="Votre expérience avec cette agence…"
-              rows={4}
-              className="mt-2"
-            />
+              Avis sur la voiture
+            </button>
+            <button
+              onClick={() => setActiveTab('agence')}
+              className={`pb-4 px-4 font-light transition ${
+                activeTab === 'agence'
+                  ? 'text-amber-500 border-b-2 border-amber-500'
+                  : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              Avis sur l'agence
+            </button>
           </div>
 
-          {error && (
-            <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
-              {error}
-            </p>
+          {activeTab === 'voiture' && (
+            <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8">
+              <h2 className="text-2xl font-light mb-8">Comment s'est déroulée votre expérience avec la voiture?</h2>
+
+              <form onSubmit={handleSubmitVoiture} className="space-y-8">
+                <div>
+                  <label className="block text-sm text-amber-500 mb-4 font-light">ÉTAT GÉNÉRAL DE LA VOITURE</label>
+                  <div className="flex space-x-4">
+                    {[1, 2, 3, 4, 5].map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => setAvisVoiture({ ...avisVoiture, note: num })}
+                        className={`transition ${
+                          avisVoiture.note >= num
+                            ? 'text-amber-400'
+                            : 'text-gray-600 hover:text-amber-500'
+                        }`}
+                      >
+                        <Star size={32} fill={avisVoiture.note >= num ? 'currentColor' : 'none'} />
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-gray-400 text-sm mt-2">Note: {avisVoiture.note}/5</p>
+                </div>
+
+                <div className="bg-gray-800/30 rounded-lg p-4 space-y-3 text-sm text-gray-300">
+                  <p>✓ État général et propreté</p>
+                  <p>✓ Confort et équipements</p>
+                  <p>✓ Kilométrage et consommation</p>
+                  <p>✓ Problèmes techniques</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm text-amber-500 mb-3 font-light">COMMENTAIRE (facultatif)</label>
+                  <textarea
+                    value={avisVoiture.commentaire}
+                    onChange={(e) => setAvisVoiture({ ...avisVoiture, commentaire: e.target.value })}
+                    placeholder="Partagez votre expérience..."
+                    className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 resize-none h-32"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition disabled:opacity-50"
+                >
+                  {submitting ? 'Envoi en cours...' : 'Valider mon avis'}
+                </button>
+              </form>
+            </div>
           )}
 
-          <Button
-            type="submit"
-            disabled={submitting}
-            className="w-full text-white"
-            style={{ backgroundColor: "#B67B57" }}
-          >
-            {submitting ? "Envoi…" : "Envoyer mon avis"}
-          </Button>
-        </form>
-      </main>
+          {activeTab === 'agence' && (
+            <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8">
+              <h2 className="text-2xl font-light mb-8">Comment s'est déroulée votre expérience avec l'agence?</h2>
+
+              <form onSubmit={handleSubmitAgence} className="space-y-8">
+                <div>
+                  <label className="block text-sm text-amber-500 mb-4 font-light">ÉVALUATION DE L'AGENCE</label>
+                  <div className="flex space-x-4">
+                    {[1, 2, 3, 4, 5].map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => setAvisAgence({ ...avisAgence, note: num })}
+                        className={`transition ${
+                          avisAgence.note >= num
+                            ? 'text-amber-400'
+                            : 'text-gray-600 hover:text-amber-500'
+                        }`}
+                      >
+                        <Star size={32} fill={avisAgence.note >= num ? 'currentColor' : 'none'} />
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-gray-400 text-sm mt-2">Note: {avisAgence.note}/5</p>
+                </div>
+
+                <div className="bg-gray-800/30 rounded-lg p-4 space-y-3 text-sm text-gray-300">
+                  <p>✓ Accueil et disponibilité</p>
+                  <p>✓ Professionnalisme du propriétaire</p>
+                  <p>✓ Respect des horaires</p>
+                  <p>✓ Attitude générale et service</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm text-amber-500 mb-3 font-light">COMMENTAIRE (facultatif)</label>
+                  <textarea
+                    value={avisAgence.commentaire}
+                    onChange={(e) => setAvisAgence({ ...avisAgence, commentaire: e.target.value })}
+                    placeholder="Partagez votre expérience..."
+                    className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 resize-none h-32"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition disabled:opacity-50"
+                >
+                  {submitting ? 'Envoi en cours...' : 'Valider mon avis'}
+                </button>
+              </form>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

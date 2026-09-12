@@ -1,287 +1,238 @@
-"use client";
+'use client';
 
-import { useEffect, useState, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabaseClient";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import Link from "next/link";
+import { useEffect, useState, Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { ArrowLeft, MapPin, Calendar, DollarSign, User, Phone, Mail } from 'lucide-react';
 
-type Vehicle = {
-  id: string;
-  agency_id: string;
-  brand: string;
-  model: string;
-  year: number;
-  price_per_day: number;
-  photos: string[];
-};
-
-type Agency = {
-  id: string;
-  name: string;
-  city: string;
-};
-
-function daysBetween(start: string, end: string): number {
-  const s = new Date(start);
-  const e = new Date(end);
-  const diff = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24));
-  return Math.max(diff, 1);
+interface Vehicle {
+  id: number;
+  ville: string;
+  voiture: string;
+  agence: string;
+  prix: string;
 }
 
-function ReservationForm() {
+// Mock data de voitures
+const MOCK_VEHICLES: { [key: string]: Vehicle } = {
+  '1': { id: 1, ville: 'Casablanca', voiture: 'BMW 320i', agence: 'Premium Cars', prix: '2500 DH' },
+  '2': { id: 2, ville: 'Casablanca', voiture: 'Mercedes C200', agence: 'Luxury Rent', prix: '3000 DH' },
+  '3': { id: 3, ville: 'Casablanca', voiture: 'Audi A4', agence: 'Elite Rental', prix: '2800 DH' },
+  '4': { id: 4, ville: 'Tangier', voiture: 'BMW X5', agence: 'Premium Cars', prix: '3500 DH' },
+  '5': { id: 5, ville: 'Rabat', voiture: 'Toyota Corolla', agence: 'Economy Cars', prix: '800 DH' },
+};
+
+function ReservationContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const vehicleId = searchParams.get("vehicle") ?? "";
-  const start = searchParams.get("start") ?? "";
-  const end = searchParams.get("end") ?? "";
-
-  const [loading, setLoading] = useState(true);
+  const carId = searchParams.get('carId') ?? '1';
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
-  const [agency, setAgency] = useState<Agency | null>(null);
-
-  const [customerName, setCustomerName] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
-  const [customerEmail, setCustomerEmail] = useState("");
-
+  const [loading, setLoading] = useState(true);
+  const [formData, setFormData] = useState({
+    nom: 'Clean',
+    email: 'clean@twiza.ma',
+    telephone: '+212 6XX XXX XXX',
+    dateDepart: '',
+    dateRetour: '',
+  });
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
 
   useEffect(() => {
-    (async () => {
-      // On exige un compte client avant de reserver, comme sur
-      // Booking.com -- si personne n'est connecte, on renvoie vers la
-      // connexion en gardant en memoire la page a laquelle revenir.
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        const currentPath = `/reservation?vehicle=${vehicleId}&start=${start}&end=${end}`;
-        router.push(`/client/connexion?redirect=${encodeURIComponent(currentPath)}`);
-        return;
-      }
-
-      setCustomerEmail(user.email ?? "");
-      const { data: clientData } = await supabase
-        .from("clients")
-        .select("name, phone")
-        .eq("id", user.id)
-        .maybeSingle();
-      if (clientData) {
-        setCustomerName(clientData.name ?? "");
-        setCustomerPhone(clientData.phone ?? "");
-      }
-
-      setLoading(true);
-
-      const { data: vehicleData } = await supabase
-        .from("vehicles_public")
-        .select()
-        .eq("id", vehicleId)
-        .single();
-
-      if (vehicleData) {
-        setVehicle(vehicleData as Vehicle);
-
-        const { data: agencyData } = await supabase
-          .from("agencies_public")
-          .select("id, name, city")
-          .eq("id", (vehicleData as Vehicle).agency_id)
-          .single();
-
-        if (agencyData) {
-          setAgency(agencyData as Agency);
-        }
-      }
-
-      setLoading(false);
-    })();
-  }, [vehicleId, start, end, router]);
-
-  const days = daysBetween(start, end);
-  const totalPrice = vehicle ? days * Number(vehicle.price_per_day) : 0;
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-
-    if (!customerName || !customerPhone || !customerEmail) {
-      setError("Merci de remplir tous les champs.");
-      return;
+    // Charger la voiture depuis les mock data
+    const car = MOCK_VEHICLES[carId];
+    if (car) {
+      setVehicle(car);
     }
+    setLoading(false);
+  }, [carId]);
 
-    if (!vehicle) {
-      setError("VÃ©hicule introuvable.");
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const handleReserve = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.dateDepart || !formData.dateRetour) {
+      alert('Veuillez remplir les dates');
       return;
     }
 
     setSubmitting(true);
-
-    const { error: insertError } = await supabase.from("bookings").insert({
-      agency_id: vehicle.agency_id,
-      vehicle_id: vehicle.id,
-      customer_name: customerName,
-      customer_phone: customerPhone,
-      customer_email: customerEmail,
-      start_date: start,
-      end_date: end,
-      pickup_city: agency?.city ?? "",
-      total_price: totalPrice,
-      status: "pending",
-      source: "comparateur",
-    });
-
-    setSubmitting(false);
-
-    if (insertError) {
-      setError(insertError.message);
-      return;
-    }
-
-    setSuccess(true);
-  }
+    
+    // Simuler l'envoi
+    setTimeout(() => {
+      alert('✅ Réservation envoyée à l\'agence!');
+      router.push('/client/tableau-de-bord');
+    }, 1000);
+  };
 
   if (loading) {
-    return <div className="p-8 text-center text-gray-500">Chargementâ€¦</div>;
-  }
-
-  if (!vehicle) {
     return (
-      <div className="p-8 text-center text-gray-500">
-        VÃ©hicule introuvable.{" "}
-        <Link href="/recherche" className="underline">
-          Retour Ã  la recherche
-        </Link>
+      <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center">
+        <div className="text-2xl">Chargement...</div>
       </div>
     );
   }
 
-  if (success) {
+  if (!vehicle) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <header
-          className="px-4 py-5 sm:px-6 lg:px-8"
-          style={{ backgroundColor: "#0C2340" }}
-        >
-          <div className="mx-auto max-w-7xl">
-            <Link href="/" className="text-xl font-bold text-white">
-              Twiza Mobility
-            </Link>
-          </div>
-        </header>
-        <main className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6 lg:px-8">
-          <h1 className="text-2xl font-bold text-gray-900">
-            Demande de rÃ©servation envoyÃ©e !
-          </h1>
-          <p className="mt-3 text-gray-600">
-            L'agence {agency?.name} va confirmer votre rÃ©servation trÃ¨s
-            prochainement. Vous serez contactÃ© au {customerPhone}.
-          </p>
-          <Link href="/" className="mt-6 inline-block underline text-gray-700">
-            Retour Ã  l'accueil
-          </Link>
-        </main>
+      <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center">
+        <div className="text-2xl">Voiture non trouvée</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header
-        className="px-4 py-5 sm:px-6 lg:px-8"
-        style={{ backgroundColor: "#0C2340" }}
-      >
-        <div className="mx-auto max-w-7xl">
-          <Link href="/" className="text-xl font-bold text-white">
-            Twiza Mobility
-          </Link>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:px-8">
-        <h1 className="text-2xl font-bold text-gray-900">
-          RÃ©servation : {vehicle.brand} {vehicle.model}
-        </h1>
-        <p className="mt-1 text-sm text-gray-500">
-          {agency?.name} Â· Du {start} au {end} ({days} jour{days > 1 ? "s" : ""})
-        </p>
-
-        <div className="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between text-sm text-gray-600">
-            <span>Prix par jour</span>
-            <span>{Number(vehicle.price_per_day).toLocaleString("fr-FR")} MAD</span>
-          </div>
-          <div className="mt-2 flex items-center justify-between text-lg font-bold text-gray-900">
-            <span>Total</span>
-            <span>{totalPrice.toLocaleString("fr-FR")} MAD</span>
-          </div>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="mt-6 space-y-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
-        >
-          <div className="space-y-2">
-            <Label htmlFor="customer-name">Nom complet</Label>
-            <Input
-              id="customer-name"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-              placeholder="Votre nom"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="customer-phone">TÃ©lÃ©phone</Label>
-            <Input
-              id="customer-phone"
-              value={customerPhone}
-              onChange={(e) => setCustomerPhone(e.target.value)}
-              placeholder="06 00 00 00 00"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="customer-email">Email</Label>
-            <Input
-              id="customer-email"
-              type="email"
-              value={customerEmail}
-              disabled
-              className="bg-gray-100"
-            />
-            <p className="text-xs text-gray-400">
-              Li&eacute; &agrave; votre compte, pour retrouver cette r&eacute;servation dans votre espace client.
-            </p>
-          </div>
-
-          {error && (
-            <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
-              {error}
-            </p>
-          )}
-
-          <Button
-            type="submit"
-            disabled={submitting}
-            className="w-full text-white"
-            style={{ backgroundColor: "#B67B57" }}
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
+      {/* Nav */}
+      <nav className="border-b border-amber-500/10 py-6 px-6 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <button
+            onClick={() => router.back()}
+            className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
           >
-            {submitting ? "Envoi en coursâ€¦" : "Confirmer la rÃ©servation"}
-          </Button>
-        </form>
-      </main>
+            <ArrowLeft size={20} />
+            <span className="font-light">Retour</span>
+          </button>
+          <h1 className="text-2xl font-light text-amber-500">Réservation</h1>
+          <div></div>
+        </div>
+      </nav>
+
+      <div className="py-12 px-6">
+        <div className="max-w-4xl mx-auto">
+          {/* Détails voiture */}
+          <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8 mb-8">
+            <div className="grid grid-cols-2 gap-8">
+              {/* Gauche - Infos voiture */}
+              <div>
+                <h2 className="text-3xl font-light text-amber-500 mb-6">{vehicle.voiture}</h2>
+                
+                <div className="space-y-4">
+                  <div className="flex items-center space-x-3">
+                    <MapPin size={20} className="text-amber-500" />
+                    <div>
+                      <p className="text-sm text-gray-400">Ville</p>
+                      <p className="text-white">{vehicle.ville}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center space-x-3">
+                    <User size={20} className="text-amber-500" />
+                    <div>
+                      <p className="text-sm text-gray-400">Agence</p>
+                      <p className="text-white">{vehicle.agence}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center space-x-3">
+                    <DollarSign size={20} className="text-amber-500" />
+                    <div>
+                      <p className="text-sm text-gray-400">Prix par jour</p>
+                      <p className="text-white text-lg font-semibold">{vehicle.prix}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Droite - Formulaire */}
+              <div className="bg-gray-800/30 rounded-xl p-6 border border-amber-500/10">
+                <h3 className="text-lg font-light text-amber-500 mb-6">Vos informations</h3>
+                
+                <form onSubmit={handleReserve} className="space-y-4">
+                  <div>
+                    <label className="block text-sm text-gray-400 mb-2">Nom</label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-3 text-amber-500/50 w-4 h-4" />
+                      <input
+                        type="text"
+                        name="nom"
+                        value={formData.nom}
+                        onChange={handleChange}
+                        className="w-full bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-4 py-2 text-white focus:outline-none focus:border-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm text-gray-400 mb-2">Email</label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-3 text-amber-500/50 w-4 h-4" />
+                      <input
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        className="w-full bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-4 py-2 text-white focus:outline-none focus:border-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm text-gray-400 mb-2">Téléphone</label>
+                    <div className="relative">
+                      <Phone className="absolute left-3 top-3 text-amber-500/50 w-4 h-4" />
+                      <input
+                        type="tel"
+                        name="telephone"
+                        value={formData.telephone}
+                        onChange={handleChange}
+                        className="w-full bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-4 py-2 text-white focus:outline-none focus:border-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm text-gray-400 mb-2">Départ</label>
+                    <div className="relative">
+                      <Calendar className="absolute left-3 top-3 text-amber-500/50 w-4 h-4" />
+                      <input
+                        type="datetime-local"
+                        name="dateDepart"
+                        value={formData.dateDepart}
+                        onChange={handleChange}
+                        className="w-full bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-4 py-2 text-white focus:outline-none focus:border-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm text-gray-400 mb-2">Retour</label>
+                    <div className="relative">
+                      <Calendar className="absolute left-3 top-3 text-amber-500/50 w-4 h-4" />
+                      <input
+                        type="datetime-local"
+                        name="dateRetour"
+                        value={formData.dateRetour}
+                        onChange={handleChange}
+                        className="w-full bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-4 py-2 text-white focus:outline-none focus:border-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition mt-6 disabled:opacity-50"
+                  >
+                    {submitting ? 'Envoi en cours...' : 'Réserver maintenant'}
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
 export default function ReservationPage() {
   return (
-    <Suspense fallback={<div className="p-8">Chargementâ€¦</div>}>
-      <ReservationForm />
+    <Suspense fallback={<div>Chargement...</div>}>
+      <ReservationContent />
     </Suspense>
   );
 }
