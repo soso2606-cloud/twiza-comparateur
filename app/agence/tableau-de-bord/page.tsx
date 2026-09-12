@@ -1,316 +1,234 @@
 'use client';
 
-import { ArrowLeft, Search, Heart, MapPin, Calendar, DollarSign, Eye, Trash2, Star, X } from 'lucide-react';
+import { BarChart3, Car, Users, Calendar, LogOut, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-interface Reservation {
-  id: number;
-  ville: string;
-  voiture: string;
-  agence: string;
-  dates: string;
-  prix: string;
-  status: string;
-}
-
-interface SearchResult {
-  id: number;
-  ville: string;
-  voiture: string;
-  agence: string;
-  prix: string;
-}
-
-export default function ClientDashboard() {
+export default function AgencyDashboard() {
   const router = useRouter();
-  const [showSearchModal, setShowSearchModal] = useState(false);
-  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
-  const [hasSearched, setHasSearched] = useState(false);
+  const [activeTab, setActiveTab] = useState('reservations');
 
-  const [searchForm, setSearchForm] = useState({
-    ville: '',
-    dateDepart: '',
-    dateRetour: '',
-  });
-
-  const reservations: Reservation[] = [
-    {
-      id: 1,
-      ville: 'Casablanca',
-      voiture: 'BMW 320i',
-      agence: 'Premium Cars',
-      dates: '15/09/2026 â†’ 20/09/2026',
-      prix: '2500 DH',
-      status: 'ConfirmÃ©e',
-    },
-    {
-      id: 2,
-      ville: 'Tangier',
-      voiture: 'Mercedes C200',
-      agence: 'Luxury Rent',
-      dates: '01/10/2026 â†’ 05/10/2026',
-      prix: '1800 DH',
-      status: 'En attente',
-    },
+  const stats = [
+    { label: 'Voitures actives', value: '12', icon: Car },
+    { label: 'Réservations (mois)', value: '48', icon: Calendar },
+    { label: 'Clients', value: '156', icon: Users },
+    { label: 'Taux occupancy', value: '87%', icon: TrendingUp },
   ];
 
-  const mockSearchData: SearchResult[] = [
-    { id: 1, ville: 'Casablanca', voiture: 'BMW 320i', agence: 'Premium Cars', prix: '2500 DH' },
-    { id: 2, ville: 'Casablanca', voiture: 'Mercedes C200', agence: 'Luxury Rent', prix: '3000 DH' },
-    { id: 3, ville: 'Casablanca', voiture: 'Audi A4', agence: 'Elite Rental', prix: '2800 DH' },
-    { id: 4, ville: 'Tangier', voiture: 'BMW X5', agence: 'Premium Cars', prix: '3500 DH' },
-    { id: 5, ville: 'Rabat', voiture: 'Toyota Corolla', agence: 'Economy Cars', prix: '800 DH' },
+  const reservations = [
+    { id: 1, client: 'Ahmed K.', voiture: 'BMW 320i', dates: '15-20/09', status: 'Confirmée', prix: '2500 DH' },
+    { id: 2, client: 'Fatima M.', voiture: 'Mercedes C200', dates: '01-05/10', status: 'En attente', prix: '3000 DH' },
+    { id: 3, client: 'Mohamed R.', voiture: 'Audi A4', dates: '18-22/09', status: 'Confirmée', prix: '2800 DH' },
   ];
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!searchForm.ville) {
-      alert('Veuillez sÃ©lectionner une ville');
-      return;
-    }
-
-    const results = mockSearchData.filter(
-      car => car.ville.toLowerCase() === searchForm.ville.toLowerCase()
-    );
-
-    setSearchResults(results);
-    setHasSearched(true);
-  };
-
-  const handleReserve = (carId: number) => {
-    router.push(`/reservation?carId=${carId}`);
-  };
+  const vehicles = [
+    { id: 1, marque: 'BMW', modele: '320i', plaque: 'RK-2626-02', statut: 'Disponible' },
+    { id: 2, marque: 'Mercedes', modele: 'C200', plaque: 'RK-5834-02', statut: 'Loué' },
+    { id: 3, marque: 'Audi', modele: 'A4', plaque: 'RK-4521-02', statut: 'Disponible' },
+  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
+      {/* NAVIGATION */}
       <nav className="border-b border-amber-500/10 py-6 px-6 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="text-2xl font-light text-amber-500">Twiza Mobility</div>
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-light text-amber-500">Tableau de Bord Agence</h1>
+            <p className="text-xs text-gray-400">Premium Cars Casablanca</p>
+          </div>
           <button
-            onClick={() => router.push('/client/connexion')}
-            className="flex items-center space-x-2 text-gray-400 hover:text-amber-500 transition"
+            onClick={() => {
+              if (confirm('Êtes-vous sûr?')) {
+                router.push('/agence/connexion');
+              }
+            }}
+            className="flex items-center space-x-2 text-gray-400 hover:text-red-400 transition"
           >
-            <span>DÃ©connexion</span>
+            <LogOut size={20} />
+            <span>Déconnexion</span>
           </button>
         </div>
       </nav>
 
       <div className="py-12 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="bg-gradient-to-r from-amber-500 to-amber-400 rounded-2xl p-8 mb-12">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-3xl font-light text-black mb-2">Bienvenue, Clean</h1>
-                <p className="text-black/70">Explorateur â€¢ Member depuis 2026</p>
-              </div>
-              <button
-                onClick={() => router.push('/client/mon-compte')}
-                className="w-16 h-16 bg-white rounded-full flex items-center justify-center text-black hover:bg-gray-100 transition"
-              >
-                ðŸ‘¤
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-5 gap-4 mb-12">
-            <button
-              onClick={() => setShowSearchModal(true)}
-              className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 hover:border-amber-500/50 transition text-center"
-            >
-              <Search className="mx-auto mb-2 text-amber-500" size={24} />
-              <div className="font-light">Nouvelle recherche</div>
-              <div className="text-xs text-gray-500">Trouvez une voiture</div>
-            </button>
-
-            <button className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 hover:border-amber-500/50 transition text-center">
-              <Heart className="mx-auto mb-2 text-amber-500" size={24} />
-              <div className="font-light">Mes favoris</div>
-              <div className="text-xs text-gray-500">2 favoris</div>
-            </button>
-
-            <button className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 hover:border-amber-500/50 transition text-center">
-              <MapPin className="mx-auto mb-2 text-amber-500" size={24} />
-              <div className="font-light">RÃ©servations</div>
-              <div className="text-xs text-gray-500">2 active(s)</div>
-            </button>
-
-            <button className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 hover:border-amber-500/50 transition text-center">
-              <Star className="mx-auto mb-2 text-amber-500" size={24} />
-              <div className="font-light">Points</div>
-              <div className="text-xs text-gray-500">2450 pts</div>
-            </button>
-
-            <button
-              onClick={() => router.push('/client/mon-compte')}
-              className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 hover:border-amber-500/50 transition text-center"
-            >
-              <div className="mx-auto mb-2 text-amber-500 text-2xl">ðŸ‘¤</div>
-              <div className="font-light">Mon compte</div>
-              <div className="text-xs text-gray-500">GÃ©rer mon profil</div>
-            </button>
-          </div>
-
-          <div>
-            <h2 className="text-2xl font-light mb-6">Mes rÃ©servations actives</h2>
-            <div className="space-y-4">
-              {reservations.map((res) => (
-                <div key={res.id} className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/10 rounded-xl p-6">
-                  <div className="grid grid-cols-5 gap-4 items-center">
-                    <div>
-                      <div className="text-xs text-gray-500 mb-1">VILLE</div>
-                      <div className="flex items-center space-x-2">
-                        <MapPin size={16} className="text-amber-500" />
-                        <span>{res.ville}</span>
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="text-xs text-gray-500 mb-1">VOITURE</div>
-                      <span>{res.voiture}</span>
-                    </div>
-
-                    <div>
-                      <div className="text-xs text-gray-500 mb-1">AGENCE</div>
-                      <span>{res.agence}</span>
-                    </div>
-
-                    <div>
-                      <div className="text-xs text-gray-500 mb-1">DATES</div>
-                      <div className="flex items-center space-x-1">
-                        <Calendar size={14} className="text-amber-500" />
-                        <span>{res.dates}</span>
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="text-xs text-gray-500 mb-1">PRIX</div>
-                      <span className="text-amber-500 font-semibold">{res.prix}</span>
-                    </div>
+        <div className="max-w-7xl mx-auto">
+          {/* STATS */}
+          <div className="grid grid-cols-4 gap-4 mb-12">
+            {stats.map((stat, idx) => {
+              const Icon = stat.icon;
+              return (
+                <div
+                  key={idx}
+                  className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <Icon className="text-amber-500" size={24} />
                   </div>
+                  <p className="text-gray-400 text-sm mb-1">{stat.label}</p>
+                  <p className="text-3xl font-light text-amber-500">{stat.value}</p>
+                </div>
+              );
+            })}
+          </div>
 
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className={`px-3 py-1 rounded-full text-xs font-light ${
-                      res.status === 'ConfirmÃ©e' 
-                        ? 'bg-green-500/20 text-green-400' 
-                        : 'bg-amber-500/20 text-amber-400'
-                    }`}>
-                      {res.status}
-                    </span>
+          {/* TABS */}
+          <div className="flex space-x-4 mb-8 border-b border-amber-500/10">
+            <button
+              onClick={() => setActiveTab('reservations')}
+              className={`px-6 py-3 font-light transition ${
+                activeTab === 'reservations'
+                  ? 'text-amber-500 border-b-2 border-amber-500'
+                  : 'text-gray-400 hover:text-amber-500'
+              }`}
+            >
+              Réservations
+            </button>
+            <button
+              onClick={() => setActiveTab('vehicles')}
+              className={`px-6 py-3 font-light transition ${
+                activeTab === 'vehicles'
+                  ? 'text-amber-500 border-b-2 border-amber-500'
+                  : 'text-gray-400 hover:text-amber-500'
+              }`}
+            >
+              Flotte
+            </button>
+            <button
+              onClick={() => setActiveTab('settings')}
+              className={`px-6 py-3 font-light transition ${
+                activeTab === 'settings'
+                  ? 'text-amber-500 border-b-2 border-amber-500'
+                  : 'text-gray-400 hover:text-amber-500'
+              }`}
+            >
+              Paramètres
+            </button>
+          </div>
 
-                    <div className="flex space-x-3">
-                      <button onClick={() => router.push(`/reservation/${res.id}`)} className="text-amber-500 hover:text-amber-400 text-sm">Voir dÃ©tails</button>
-                      <button onClick={() => { if(confirm('ÃŠtes-vous sÃ»r?')) router.push('/client/tableau-de-bord'); }} className="text-gray-400 hover:text-red-400 text-sm">Annuler</button>
-                      <button onClick={() => router.push(`/avis/${res.id}`)} className="text-amber-500 hover:text-amber-400 text-sm">Laisser un avis</button>
+          {/* RÉSERVATIONS */}
+          {activeTab === 'reservations' && (
+            <div className="space-y-4">
+              <h2 className="text-xl font-light mb-6">Réservations en cours</h2>
+              {reservations.map((res) => (
+                <div
+                  key={res.id}
+                  className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/10 rounded-xl p-6 hover:border-amber-500/30 transition"
+                >
+                  <div className="grid grid-cols-6 gap-4 items-center">
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">CLIENT</p>
+                      <p className="font-light">{res.client}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">VOITURE</p>
+                      <p className="text-amber-500">{res.voiture}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">DATES</p>
+                      <p>{res.dates}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">PRIX</p>
+                      <p className="font-semibold text-amber-500">{res.prix}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">STATUS</p>
+                      <p
+                        className={`text-xs px-3 py-1 rounded-full w-fit ${
+                          res.status === 'Confirmée'
+                            ? 'bg-green-500/20 text-green-400'
+                            : 'bg-amber-500/20 text-amber-400'
+                        }`}
+                      >
+                        {res.status}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <button className="text-amber-500 hover:text-amber-400 text-sm">Détails</button>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
+          )}
+
+          {/* FLOTTE */}
+          {activeTab === 'vehicles' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-light">Ma flotte</h2>
+                <button className="bg-amber-600 hover:bg-amber-500 text-black px-4 py-2 rounded-lg font-light transition">
+                  + Ajouter voiture
+                </button>
+              </div>
+              {vehicles.map((vehicle) => (
+                <div
+                  key={vehicle.id}
+                  className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/10 rounded-xl p-6 hover:border-amber-500/30 transition"
+                >
+                  <div className="grid grid-cols-5 gap-4 items-center">
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">MARQUE</p>
+                      <p className="font-light">{vehicle.marque}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">MODÈLE</p>
+                      <p className="font-light">{vehicle.modele}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">IMMATRICULATION</p>
+                      <p className="text-amber-500 font-mono text-sm">{vehicle.plaque}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">STATUT</p>
+                      <p
+                        className={`text-xs px-3 py-1 rounded-full w-fit ${
+                          vehicle.statut === 'Disponible'
+                            ? 'bg-green-500/20 text-green-400'
+                            : 'bg-orange-500/20 text-orange-400'
+                        }`}
+                      >
+                        {vehicle.statut}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <button className="text-amber-500 hover:text-amber-400 text-sm">Gérer</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* PARAMÈTRES */}
+          {activeTab === 'settings' && (
+            <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-8">
+              <h2 className="text-xl font-light mb-6">Paramètres Agence</h2>
+              <div className="space-y-4">
+                <div className="p-4 bg-gray-800/30 rounded-lg">
+                  <p className="text-sm text-gray-400 mb-2">Nom de l'agence</p>
+                  <input
+                    type="text"
+                    placeholder="Premium Cars"
+                    className="w-full bg-gray-800/50 border border-gray-700 rounded px-3 py-2 text-white focus:border-amber-500"
+                  />
+                </div>
+                <div className="p-4 bg-gray-800/30 rounded-lg">
+                  <p className="text-sm text-gray-400 mb-2">Email de contact</p>
+                  <input
+                    type="email"
+                    placeholder="contact@premiumcars.ma"
+                    className="w-full bg-gray-800/50 border border-gray-700 rounded px-3 py-2 text-white focus:border-amber-500"
+                  />
+                </div>
+                <button className="w-full bg-amber-600 hover:bg-amber-500 text-black font-light py-2 rounded transition mt-6">
+                  Enregistrer les modifications
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
-
-      {showSearchModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-gradient-to-b from-slate-900 to-slate-950 border border-amber-500/20 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-6 border-b border-amber-500/10">
-              <h2 className="text-2xl font-light text-amber-500">Nouvelle Recherche</h2>
-              <button
-                onClick={() => {
-                  setShowSearchModal(false);
-                  setSearchResults([]);
-                  setHasSearched(false);
-                }}
-                className="text-gray-400 hover:text-white transition"
-              >
-                <X size={24} />
-              </button>
-            </div>
-
-            <div className="p-6">
-              <form onSubmit={handleSearch} className="space-y-4 mb-6">
-                <div>
-                  <label className="block text-sm text-amber-500 mb-2 font-light">VILLE</label>
-                  <select
-                    value={searchForm.ville}
-                    onChange={(e) => setSearchForm({ ...searchForm, ville: e.target.value })}
-                    className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
-                  >
-                    <option value="">SÃ©lectionner une ville</option>
-                    <option value="Casablanca">Casablanca</option>
-                    <option value="Tangier">Tangier</option>
-                    <option value="Rabat">Rabat</option>
-                    <option value="Marrakech">Marrakech</option>
-                    <option value="Agadir">Agadir</option>
-                  </select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm text-amber-500 mb-2 font-light">DATE DÃ‰PART</label>
-                    <input
-                      type="date"
-                      value={searchForm.dateDepart}
-                      onChange={(e) => setSearchForm({ ...searchForm, dateDepart: e.target.value })}
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-amber-500 mb-2 font-light">DATE RETOUR</label>
-                    <input
-                      type="date"
-                      value={searchForm.dateRetour}
-                      onChange={(e) => setSearchForm({ ...searchForm, dateRetour: e.target.value })}
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition mt-6"
-                >
-                  Rechercher
-                </button>
-              </form>
-
-              {hasSearched && (
-                <div>
-                  <h3 className="text-lg font-light mb-4">
-                    {searchResults.length > 0 ? `${searchResults.length} voiture(s) trouvÃ©e(s)` : 'Aucun rÃ©sultat'}
-                  </h3>
-
-                  <div className="space-y-3">
-                    {searchResults.map((car) => (
-                      <div key={car.id} className="bg-gray-800/30 border border-amber-500/10 rounded-lg p-4 hover:border-amber-500/30 transition">
-                        <div className="flex items-center justify-between">
-                          <div className="flex-1">
-                            <div className="font-semibold text-amber-500 mb-1">{car.voiture}</div>
-                            <div className="text-sm text-gray-400">
-                              {car.agence} â€¢ {car.ville}
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-amber-500 font-semibold mb-2">{car.prix}</div>
-                            <button
-                              onClick={() => handleReserve(car.id)}
-                              className="bg-amber-600 hover:bg-amber-500 text-black px-4 py-2 rounded text-sm font-semibold transition"
-                            >
-                              RÃ©server
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
