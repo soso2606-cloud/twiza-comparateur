@@ -1,9 +1,8 @@
 'use client';
 
-import { ArrowLeft, Mail, Phone, MapPin, Lock, CreditCard, LogOut, User, Eye, EyeOff, Trash2, Plus, Loader } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, MapPin, LogOut, User, Trash2, Plus, Loader } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { createClient } from '@supabase/supabase-js';
 
 interface Address {
   id: number;
@@ -13,27 +12,16 @@ interface Address {
   zipCode: string;
 }
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabase = createClient(supabaseUrl, supabaseKey);
-
 export default function MonComptePage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('profil');
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [userId] = useState('1');
 
   const [profile, setProfile] = useState({
-    nom: '',
-    email: '',
-    telephone: '',
-    adresse: '',
-  });
-
-  const [cardData, setCardData] = useState({
-    cardNumber: '',
-    expiryDate: '',
+    nom: 'Clean',
+    email: 'clean@twiza.ma',
+    telephone: '+212 6XX XXX XXX',
+    adresse: 'Témara, Rabat-Salé-Témara',
   });
 
   const [addresses, setAddresses] = useState<Address[]>([
@@ -48,64 +36,14 @@ export default function MonComptePage() {
     zipCode: '',
   });
 
-  useEffect(() => {
-    const loadProfile = async () => {
-      try {
-        setLoading(true);
-        
-        const { data, error } = await supabase
-          .from('clients')
-          .select('*')
-          .eq('id', userId)
-          .single();
-
-        if (error) {
-          console.error('Erreur:', error);
-          return;
-        }
-
-        if (data) {
-          setProfile({
-            nom: data.name || '',
-            email: data.email || '',
-            telephone: data.phone || '',
-            adresse: data.address || '',
-          });
-
-          setCardData({
-            cardNumber: data.card_number ? `â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ ${data.card_number.slice(-4)}` : '',
-            expiryDate: data.card_expiry || '',
-          });
-        }
-      } catch (err) {
-        console.error('Erreur:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProfile();
-  }, [userId]);
-
   const handleSaveProfile = async () => {
     try {
       setLoading(true);
-
-      const { error } = await supabase
-        .from('clients')
-        .update({
-          name: profile.nom,
-          email: profile.email,
-          phone: profile.telephone,
-          address: profile.adresse,
-        })
-        .eq('id', userId);
-
-      if (error) {
-        alert('Erreur: ' + error.message);
-      } else {
-        alert('âœ… Profil sauvegardÃ©!');
-      }
+      
+      // Pour la démo, on simule la sauvegarde
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      alert('✅ Profil sauvegardé!');
     } catch (err) {
       console.error('Erreur:', err);
       alert('Erreur lors de la sauvegarde');
@@ -131,7 +69,7 @@ export default function MonComptePage() {
   };
 
   const handleLogout = () => {
-    if (confirm('ÃŠtes-vous sÃ»r de vouloir vous dÃ©connecter?')) {
+    if (confirm('Êtes-vous sûr de vouloir vous déconnecter?')) {
       router.push('/client/connexion');
     }
   };
@@ -193,7 +131,7 @@ export default function MonComptePage() {
                   : 'text-gray-400 hover:text-white'
               }`}
             >
-              SÃ©curitÃ©
+              Sécurité
             </button>
           </div>
 
@@ -201,74 +139,68 @@ export default function MonComptePage() {
             <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8">
               <h2 className="text-2xl font-light mb-8">Informations Personnelles</h2>
               
-              {loading ? (
-                <div className="flex items-center justify-center py-8">
-                  <Loader className="animate-spin text-amber-500" size={24} />
+              <div className="space-y-6">
+                <div>
+                  <label className="block text-sm text-amber-500 mb-3 font-light">NOM COMPLET</label>
+                  <div className="relative">
+                    <User className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
+                    <input
+                      type="text"
+                      value={profile.nom}
+                      onChange={(e) => handleProfileChange('nom', e.target.value)}
+                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+                    />
+                  </div>
                 </div>
-              ) : (
-                <div className="space-y-6">
-                  <div>
-                    <label className="block text-sm text-amber-500 mb-3 font-light">NOM COMPLET</label>
-                    <div className="relative">
-                      <User className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
-                      <input
-                        type="text"
-                        value={profile.nom}
-                        onChange={(e) => handleProfileChange('nom', e.target.value)}
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
-                      />
-                    </div>
-                  </div>
 
-                  <div>
-                    <label className="block text-sm text-amber-500 mb-3 font-light">EMAIL</label>
-                    <div className="relative">
-                      <Mail className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
-                      <input
-                        type="email"
-                        value={profile.email}
-                        onChange={(e) => handleProfileChange('email', e.target.value)}
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
-                      />
-                    </div>
+                <div>
+                  <label className="block text-sm text-amber-500 mb-3 font-light">EMAIL</label>
+                  <div className="relative">
+                    <Mail className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
+                    <input
+                      type="email"
+                      value={profile.email}
+                      onChange={(e) => handleProfileChange('email', e.target.value)}
+                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+                    />
                   </div>
-
-                  <div>
-                    <label className="block text-sm text-amber-500 mb-3 font-light">TÃ‰LÃ‰PHONE</label>
-                    <div className="relative">
-                      <Phone className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
-                      <input
-                        type="tel"
-                        value={profile.telephone}
-                        onChange={(e) => handleProfileChange('telephone', e.target.value)}
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm text-amber-500 mb-3 font-light">ADRESSE</label>
-                    <div className="relative">
-                      <MapPin className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
-                      <input
-                        type="text"
-                        value={profile.adresse}
-                        onChange={(e) => handleProfileChange('adresse', e.target.value)}
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
-                      />
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={handleSaveProfile}
-                    disabled={loading}
-                    className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition mt-8 disabled:opacity-50 flex items-center justify-center space-x-2"
-                  >
-                    {loading ? <Loader className="animate-spin" size={20} /> : null}
-                    <span>Sauvegarder les modifications</span>
-                  </button>
                 </div>
-              )}
+
+                <div>
+                  <label className="block text-sm text-amber-500 mb-3 font-light">TÉLÉPHONE</label>
+                  <div className="relative">
+                    <Phone className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
+                    <input
+                      type="tel"
+                      value={profile.telephone}
+                      onChange={(e) => handleProfileChange('telephone', e.target.value)}
+                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm text-amber-500 mb-3 font-light">ADRESSE</label>
+                  <div className="relative">
+                    <MapPin className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
+                    <input
+                      type="text"
+                      value={profile.adresse}
+                      onChange={(e) => handleProfileChange('adresse', e.target.value)}
+                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleSaveProfile}
+                  disabled={loading}
+                  className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition mt-8 disabled:opacity-50 flex items-center justify-center space-x-2"
+                >
+                  {loading ? <Loader className="animate-spin" size={20} /> : null}
+                  <span>Sauvegarder les modifications</span>
+                </button>
+              </div>
             </div>
           )}
 
@@ -318,7 +250,7 @@ export default function MonComptePage() {
                     </select>
                     <input
                       type="text"
-                      placeholder="Rue et numÃ©ro"
+                      placeholder="Rue et numéro"
                       value={newAddress.street}
                       onChange={(e) => setNewAddress({ ...newAddress, street: e.target.value })}
                       className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500"
@@ -358,28 +290,21 @@ export default function MonComptePage() {
           )}
 
           {activeTab === 'paiement' && (
-            <div className="space-y-6">
-              <div className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border border-amber-500/30 rounded-2xl p-8">
-                <div className="flex items-center space-x-3 mb-6">
-                  <CreditCard size={24} className="text-amber-500" />
-                  <h3 className="text-xl font-light">Carte bancaire</h3>
+            <div className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border border-amber-500/30 rounded-2xl p-8">
+              <h3 className="text-xl font-light mb-6">Carte bancaire</h3>
+              <div className="space-y-4 mb-6">
+                <div>
+                  <p className="text-gray-400 text-sm mb-1">Numéro de carte</p>
+                  <p className="text-white text-lg font-mono">•••• •••• •••• 4242</p>
                 </div>
-                
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-gray-400 text-sm mb-1">NumÃ©ro de carte</p>
-                    <p className="text-white text-lg font-mono">{cardData.cardNumber || 'Aucune carte enregistrÃ©e'}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-400 text-sm mb-1">Expire</p>
-                    <p className="text-white">{cardData.expiryDate || '-'}</p>
-                  </div>
+                <div>
+                  <p className="text-gray-400 text-sm mb-1">Expire</p>
+                  <p className="text-white">12/25</p>
                 </div>
-
-                <button className="w-full mt-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition">
-                  Mettre Ã  jour la carte
-                </button>
               </div>
+              <button className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition">
+                Mettre à jour la carte
+              </button>
             </div>
           )}
 
@@ -390,7 +315,7 @@ export default function MonComptePage() {
                 className="w-full bg-gradient-to-r from-red-900/50 to-red-800/50 hover:from-red-900 hover:to-red-800 border border-red-500/30 text-red-400 hover:text-red-300 font-semibold py-3 rounded-lg transition flex items-center justify-center space-x-2"
               >
                 <LogOut size={20} />
-                <span>DÃ©connexion</span>
+                <span>Déconnexion</span>
               </button>
             </div>
           )}
