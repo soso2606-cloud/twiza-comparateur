@@ -444,11 +444,11 @@ export default function RecherchePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [city, setCity] = useState(searchParams.get('city') || '');
-  const [startDate, setStartDate] = useState(searchParams.get('start') || '');
-  const [endDate, setEndDate] = useState(searchParams.get('end') || '');
+  const [startDate, setStartDate] = useState(searchParams.get('pickup') || '');
+  const [endDate, setEndDate] = useState(searchParams.get('return') || '');
   const [passengers, setPassengers] = useState(searchParams.get('passengers') || '1');
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [searched, setSearched] = useState(false);
+  const [searched, setSearched] = useState(!!searchParams.get('city'));
 
   const handleSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
