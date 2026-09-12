@@ -1,6 +1,8 @@
 'use client';
 
-import { Building2, Mail, Lock, Phone, MapPin, Eye, EyeOff, ArrowLeft, CheckCircle2 } from 'lucide-react';
+'use client';
+
+import { Building2, Mail, Lock, Phone, MapPin, Eye, EyeOff, ArrowLeft, CheckCircle } from 'lucide-react';
 import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -120,7 +122,7 @@ export default function AgencyInscriptionPage() {
                       ? 'bg-amber-500 text-black'
                       : 'bg-gray-700 text-gray-400'
                   }`}>
-                    {step > s ? <CheckCircle2 size={24} /> : s}
+                    {step > s ? <CheckCircle size={24} /> : s}
                   </div>
                   {s < 3 && (
                     <div className={`flex-1 h-1 mx-2 transition ${

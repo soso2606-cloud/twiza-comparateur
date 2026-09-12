@@ -1,5 +1,7 @@
 'use client';
 
+'use client';
+
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
