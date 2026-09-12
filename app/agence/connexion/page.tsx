@@ -110,7 +110,7 @@ export default function AgencyConnexionPage() {
               </div>
 
               <div className="text-right">
-                <a href="#" className="text-sm text-amber-500 hover:text-amber-400 transition font-light">
+                <a href="/agence/mot-de-passe-oublie" className="text-sm text-amber-500 hover:text-amber-400 transition font-light">
                   Mot de passe oublié ?
                 </a>
               </div>
@@ -171,7 +171,7 @@ export default function AgencyConnexionPage() {
             <p>&copy; 2026 Twiza Mobility. Tous droits réservés.</p>
             <div className="flex justify-center space-x-6 text-xs">
               <a href="/conditions-generales" className="hover:text-amber-500 transition">Conditions</a>
-              <a href="#" className="hover:text-amber-500 transition">Politique</a>
+              <a href="/politique-confidentialite" className="hover:text-amber-500 transition">Politique</a>
               <a href="/aide" className="hover:text-amber-500 transition">Aide</a>
             </div>
           </div>

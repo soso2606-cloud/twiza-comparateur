@@ -538,7 +538,7 @@ export default function HomePage() {
               <p>&copy; 2026 Twiza Mobility. Tous droits réservés.</p>
               <div className="flex space-x-6">
                 <a href="/conditions-generales" className="hover:text-amber-500 transition">Conditions</a>
-                <a href="#" className="hover:text-amber-500 transition">Politique</a>
+                <a href="/politique-confidentialite" className="hover:text-amber-500 transition">Politique</a>
               </div>
             </div>
           </div>
