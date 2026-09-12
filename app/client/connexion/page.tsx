@@ -1,9 +1,7 @@
 'use client';
 
-'use client';
-
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
-import { useState } from 'react';
+import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function ConnexionPage() {
@@ -14,12 +12,11 @@ export default function ConnexionPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
-    // Validation basique
     if (!email || !password) {
       setError('Veuillez remplir tous les champs');
       setLoading(false);
@@ -32,14 +29,11 @@ export default function ConnexionPage() {
       return;
     }
 
-    // TODO: Intégrer Supabase auth ici
-    console.log('Connexion avec:', { email, password });
+    console.log('Connexion client avec:', { email, password });
     
-    // Simulation connexion
     setTimeout(() => {
       setLoading(false);
-      // Une fois connecté, rediriger vers le dashboard
-      router.push('/client/dashboard');
+      router.push('/client/tableau-de-bord');
     }, 1500);
   };
 
@@ -82,7 +76,7 @@ export default function ConnexionPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Email */}
               <div>
-                <label className="block text-sm text-amber-500 mb-3 font-light">Email</label>
+                <label className="block text-sm text-amber-500 mb-3">Email</label>
                 <div className="relative">
                   <Mail className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
                   <input
@@ -97,7 +91,7 @@ export default function ConnexionPage() {
 
               {/* Password */}
               <div>
-                <label className="block text-sm text-amber-500 mb-3 font-light">Mot de passe</label>
+                <label className="block text-sm text-amber-500 mb-3">Mot de passe</label>
                 <div className="relative">
                   <Lock className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
                   <input

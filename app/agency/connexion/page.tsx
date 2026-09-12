@@ -1,12 +1,10 @@
 'use client';
 
-'use client';
-
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
-import { useState } from 'react';
+import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
-export default function ConnexionPage() {
+export default function AgencyConnexionPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
@@ -14,12 +12,11 @@ export default function ConnexionPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
-    // Validation basique
     if (!email || !password) {
       setError('Veuillez remplir tous les champs');
       setLoading(false);
@@ -32,14 +29,11 @@ export default function ConnexionPage() {
       return;
     }
 
-    // TODO: Intégrer Supabase auth ici
-    console.log('Connexion avec:', { email, password });
+    console.log('Connexion agence avec:', { email, password });
     
-    // Simulation connexion
     setTimeout(() => {
       setLoading(false);
-      // Une fois connecté, rediriger vers le dashboard
-      router.push('/client/dashboard');
+      router.push('/agency/tableau-de-bord');
     }, 1500);
   };
 
@@ -67,8 +61,15 @@ export default function ConnexionPage() {
           <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8 shadow-2xl">
             {/* Header Card */}
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-light text-white mb-2">Connexion</h2>
-              <p className="text-gray-400">Mon espace client</p>
+              <h2 className="text-3xl font-light text-white mb-2">Connexion Agence</h2>
+              <p className="text-gray-400">Espace partenaire Twiza</p>
+            </div>
+
+            {/* Info Box */}
+            <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg px-4 py-3 mb-6">
+              <p className="text-amber-200 text-sm leading-relaxed">
+                Connectez-vous pour gérer votre flotte, vos réservations et vos tarifs.
+              </p>
             </div>
 
             {/* Error Message */}
@@ -82,14 +83,14 @@ export default function ConnexionPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Email */}
               <div>
-                <label className="block text-sm text-amber-500 mb-3 font-light">Email</label>
+                <label className="block text-sm text-amber-500 mb-3 font-light">Email Agence</label>
                 <div className="relative">
                   <Mail className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="vous@example.com"
+                    placeholder="agence@example.com"
                     className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 focus:bg-gray-800 transition"
                   />
                 </div>
@@ -143,21 +144,37 @@ export default function ConnexionPage() {
 
             {/* Create Account */}
             <p className="text-center text-gray-400 text-sm">
-              Vous n'avez pas de compte ?{' '}
+              Vous n'êtes pas encore partenaire ?{' '}
               <button
-                onClick={() => router.push('/client/inscription')}
+                onClick={() => router.push('/agency/inscription')}
                 className="text-amber-500 hover:text-amber-400 transition font-semibold"
               >
-                Créer un compte
+                Rejoindre Twiza
               </button>
             </p>
           </div>
 
           {/* Info Message */}
-          <div className="mt-8 text-center">
-            <p className="text-gray-500 text-sm leading-relaxed">
-              Connectez-vous pour gérer vos réservations et accéder à votre historique.
-            </p>
+          <div className="mt-8 bg-gray-900/50 border border-gray-800 rounded-lg p-6">
+            <h3 className="text-amber-500 font-semibold mb-3">Avantages partenaires :</h3>
+            <ul className="text-gray-400 text-sm space-y-2">
+              <li className="flex items-start space-x-2">
+                <span className="text-amber-500 mt-1">✓</span>
+                <span>Accès à un réseau de clients nationaux</span>
+              </li>
+              <li className="flex items-start space-x-2">
+                <span className="text-amber-500 mt-1">✓</span>
+                <span>Gestion centralisée de votre flotte</span>
+              </li>
+              <li className="flex items-start space-x-2">
+                <span className="text-amber-500 mt-1">✓</span>
+                <span>Tarification flexible et dynamique</span>
+              </li>
+              <li className="flex items-start space-x-2">
+                <span className="text-amber-500 mt-1">✓</span>
+                <span>Support dédié 24/7</span>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
