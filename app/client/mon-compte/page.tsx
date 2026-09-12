@@ -1,8 +1,9 @@
 'use client';
 
-import { ArrowLeft, Mail, Phone, MapPin, Lock, CreditCard, LogOut, User, Eye, EyeOff, Trash2, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, Mail, Phone, MapPin, Lock, CreditCard, LogOut, User, Eye, EyeOff, Trash2, Plus, Loader } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { createClient } from '@supabase/supabase-js';
 
 interface Address {
   id: number;
@@ -12,28 +13,32 @@ interface Address {
   zipCode: string;
 }
 
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+const supabase = createClient(supabaseUrl, supabaseKey);
+
 export default function MonComptePage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('profil');
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [userId] = useState('1');
 
   const [profile, setProfile] = useState({
-    nom: 'Clean Concept26',
-    email: 'clean@twizamobility.ma',
-    telephone: '+212 6XX XXX XXX',
+    nom: '',
+    email: '',
+    telephone: '',
+    adresse: '',
+  });
+
+  const [cardData, setCardData] = useState({
+    cardNumber: '',
+    expiryDate: '',
   });
 
   const [addresses, setAddresses] = useState<Address[]>([
     { id: 1, type: 'Domicile', street: '123 Rue Principale', city: 'Casablanca', zipCode: '20000' },
-    { id: 2, type: 'Travail', street: '456 Avenue Commerce', city: 'Rabat', zipCode: '10000' },
   ]);
-
-  const [cardData, setCardData] = useState({
-    cardNumber: '•••• •••• •••• 4242',
-    holderName: 'Clean Concept26',
-    expiryDate: '12/26',
-    cardType: 'Visa',
-  });
 
   const [showAddAddress, setShowAddAddress] = useState(false);
   const [newAddress, setNewAddress] = useState({
@@ -42,6 +47,72 @@ export default function MonComptePage() {
     city: '',
     zipCode: '',
   });
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        setLoading(true);
+        
+        const { data, error } = await supabase
+          .from('clients')
+          .select('*')
+          .eq('id', userId)
+          .single();
+
+        if (error) {
+          console.error('Erreur:', error);
+          return;
+        }
+
+        if (data) {
+          setProfile({
+            nom: data.name || '',
+            email: data.email || '',
+            telephone: data.phone || '',
+            adresse: data.address || '',
+          });
+
+          setCardData({
+            cardNumber: data.card_number ? `â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ ${data.card_number.slice(-4)}` : '',
+            expiryDate: data.card_expiry || '',
+          });
+        }
+      } catch (err) {
+        console.error('Erreur:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadProfile();
+  }, [userId]);
+
+  const handleSaveProfile = async () => {
+    try {
+      setLoading(true);
+
+      const { error } = await supabase
+        .from('clients')
+        .update({
+          name: profile.nom,
+          email: profile.email,
+          phone: profile.telephone,
+          address: profile.adresse,
+        })
+        .eq('id', userId);
+
+      if (error) {
+        alert('Erreur: ' + error.message);
+      } else {
+        alert('âœ… Profil sauvegardÃ©!');
+      }
+    } catch (err) {
+      console.error('Erreur:', err);
+      alert('Erreur lors de la sauvegarde');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleProfileChange = (field: string, value: string) => {
     setProfile({ ...profile, [field]: value });
@@ -60,14 +131,13 @@ export default function MonComptePage() {
   };
 
   const handleLogout = () => {
-    if (confirm('Êtes-vous sûr de vouloir vous déconnecter?')) {
+    if (confirm('ÃŠtes-vous sÃ»r de vouloir vous dÃ©connecter?')) {
       router.push('/client/connexion');
     }
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
-      {/* Navigation */}
       <nav className="border-b border-amber-500/10 py-6 px-6 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <button 
@@ -82,10 +152,8 @@ export default function MonComptePage() {
         </div>
       </nav>
 
-      {/* Contenu */}
       <div className="py-12 px-6">
         <div className="max-w-4xl mx-auto">
-          {/* Onglets */}
           <div className="flex space-x-4 mb-8 border-b border-amber-500/20">
             <button
               onClick={() => setActiveTab('profil')}
@@ -125,67 +193,85 @@ export default function MonComptePage() {
                   : 'text-gray-400 hover:text-white'
               }`}
             >
-              Sécurité
+              SÃ©curitÃ©
             </button>
           </div>
 
-          {/* MON PROFIL */}
           {activeTab === 'profil' && (
             <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8">
               <h2 className="text-2xl font-light mb-8">Informations Personnelles</h2>
               
-              <div className="space-y-6">
-                {/* Nom */}
-                <div>
-                  <label className="block text-sm text-amber-500 mb-3 font-light">NOM COMPLET</label>
-                  <div className="relative">
-                    <User className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
-                    <input
-                      type="text"
-                      value={profile.nom}
-                      onChange={(e) => handleProfileChange('nom', e.target.value)}
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
-                    />
-                  </div>
+              {loading ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader className="animate-spin text-amber-500" size={24} />
                 </div>
-
-                {/* Email */}
-                <div>
-                  <label className="block text-sm text-amber-500 mb-3 font-light">EMAIL</label>
-                  <div className="relative">
-                    <Mail className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
-                    <input
-                      type="email"
-                      value={profile.email}
-                      onChange={(e) => handleProfileChange('email', e.target.value)}
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
-                    />
+              ) : (
+                <div className="space-y-6">
+                  <div>
+                    <label className="block text-sm text-amber-500 mb-3 font-light">NOM COMPLET</label>
+                    <div className="relative">
+                      <User className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
+                      <input
+                        type="text"
+                        value={profile.nom}
+                        onChange={(e) => handleProfileChange('nom', e.target.value)}
+                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+                      />
+                    </div>
                   </div>
-                </div>
 
-                {/* Téléphone */}
-                <div>
-                  <label className="block text-sm text-amber-500 mb-3 font-light">TÉLÉPHONE</label>
-                  <div className="relative">
-                    <Phone className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
-                    <input
-                      type="tel"
-                      value={profile.telephone}
-                      onChange={(e) => handleProfileChange('telephone', e.target.value)}
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
-                    />
+                  <div>
+                    <label className="block text-sm text-amber-500 mb-3 font-light">EMAIL</label>
+                    <div className="relative">
+                      <Mail className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
+                      <input
+                        type="email"
+                        value={profile.email}
+                        onChange={(e) => handleProfileChange('email', e.target.value)}
+                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+                      />
+                    </div>
                   </div>
-                </div>
 
-                {/* Bouton Sauvegarder */}
-                <button className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition mt-8">
-                  Sauvegarder les modifications
-                </button>
-              </div>
+                  <div>
+                    <label className="block text-sm text-amber-500 mb-3 font-light">TÃ‰LÃ‰PHONE</label>
+                    <div className="relative">
+                      <Phone className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
+                      <input
+                        type="tel"
+                        value={profile.telephone}
+                        onChange={(e) => handleProfileChange('telephone', e.target.value)}
+                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm text-amber-500 mb-3 font-light">ADRESSE</label>
+                    <div className="relative">
+                      <MapPin className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
+                      <input
+                        type="text"
+                        value={profile.adresse}
+                        onChange={(e) => handleProfileChange('adresse', e.target.value)}
+                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={handleSaveProfile}
+                    disabled={loading}
+                    className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition mt-8 disabled:opacity-50 flex items-center justify-center space-x-2"
+                  >
+                    {loading ? <Loader className="animate-spin" size={20} /> : null}
+                    <span>Sauvegarder les modifications</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
-          {/* MES ADRESSES */}
           {activeTab === 'adresses' && (
             <div className="space-y-6">
               {addresses.map((addr) => (
@@ -209,7 +295,6 @@ export default function MonComptePage() {
                 </div>
               ))}
 
-              {/* Ajouter adresse */}
               {!showAddAddress ? (
                 <button
                   onClick={() => setShowAddAddress(true)}
@@ -233,7 +318,7 @@ export default function MonComptePage() {
                     </select>
                     <input
                       type="text"
-                      placeholder="Rue et numéro"
+                      placeholder="Rue et numÃ©ro"
                       value={newAddress.street}
                       onChange={(e) => setNewAddress({ ...newAddress, street: e.target.value })}
                       className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500"
@@ -272,10 +357,8 @@ export default function MonComptePage() {
             </div>
           )}
 
-          {/* PAIEMENT */}
           {activeTab === 'paiement' && (
             <div className="space-y-6">
-              {/* Carte actuelle */}
               <div className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border border-amber-500/30 rounded-2xl p-8">
                 <div className="flex items-center space-x-3 mb-6">
                   <CreditCard size={24} className="text-amber-500" />
@@ -284,97 +367,30 @@ export default function MonComptePage() {
                 
                 <div className="space-y-4">
                   <div>
-                    <p className="text-gray-400 text-sm mb-1">Numéro de carte</p>
-                    <p className="text-white text-lg font-mono">{cardData.cardNumber}</p>
+                    <p className="text-gray-400 text-sm mb-1">NumÃ©ro de carte</p>
+                    <p className="text-white text-lg font-mono">{cardData.cardNumber || 'Aucune carte enregistrÃ©e'}</p>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-gray-400 text-sm mb-1">Titulaire</p>
-                      <p className="text-white">{cardData.holderName}</p>
-                    </div>
-                    <div>
-                      <p className="text-gray-400 text-sm mb-1">Expire</p>
-                      <p className="text-white">{cardData.expiryDate}</p>
-                    </div>
+                  <div>
+                    <p className="text-gray-400 text-sm mb-1">Expire</p>
+                    <p className="text-white">{cardData.expiryDate || '-'}</p>
                   </div>
                 </div>
 
                 <button className="w-full mt-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition">
-                  Mettre à jour la carte
+                  Mettre Ã  jour la carte
                 </button>
-              </div>
-
-              {/* Ajouter carte */}
-              <div className="border border-dashed border-amber-500/30 hover:border-amber-500/50 rounded-xl p-8 text-center transition">
-                <Plus size={24} className="text-amber-500 mx-auto mb-2" />
-                <p className="text-amber-500 hover:text-amber-400 cursor-pointer">Ajouter une nouvelle carte</p>
               </div>
             </div>
           )}
 
-          {/* SÉCURITÉ */}
           {activeTab === 'securite' && (
             <div className="space-y-6">
-              {/* Changer mot de passe */}
-              <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8">
-                <h3 className="text-xl font-light mb-6 flex items-center space-x-2">
-                  <Lock size={20} className="text-amber-500" />
-                  <span>Changer le mot de passe</span>
-                </h3>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm text-amber-500 mb-2 font-light">MOT DE PASSE ACTUEL</label>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        placeholder="••••••••"
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm text-amber-500 mb-2 font-light">NOUVEAU MOT DE PASSE</label>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        placeholder="••••••••"
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm text-amber-500 mb-2 font-light">CONFIRMER MOT DE PASSE</label>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        placeholder="••••••••"
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
-                      />
-                      <button
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-3.5 text-gray-500 hover:text-amber-500 transition"
-                      >
-                        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                      </button>
-                    </div>
-                  </div>
-
-                  <button className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition mt-6">
-                    Mettre à jour le mot de passe
-                  </button>
-                </div>
-              </div>
-
-              {/* Déconnexion */}
               <button
                 onClick={handleLogout}
                 className="w-full bg-gradient-to-r from-red-900/50 to-red-800/50 hover:from-red-900 hover:to-red-800 border border-red-500/30 text-red-400 hover:text-red-300 font-semibold py-3 rounded-lg transition flex items-center justify-center space-x-2"
               >
                 <LogOut size={20} />
-                <span>Déconnexion</span>
+                <span>DÃ©connexion</span>
               </button>
             </div>
           )}
