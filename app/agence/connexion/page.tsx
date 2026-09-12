@@ -3,7 +3,6 @@
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabaseClient';
 
 export default function AgencyConnexionPage() {
   const router = useRouter();
@@ -18,42 +17,24 @@ export default function AgencyConnexionPage() {
     setLoading(true);
     setError('');
 
-    try {
-      if (!email || !password) {
-        setError('Veuillez remplir tous les champs');
-        setLoading(false);
-        return;
-      }
-
-      if (!email.includes('@')) {
-        setError('Email invalide');
-        setLoading(false);
-        return;
-      }
-
-      // Authentification avec Supabase
-      const { data, error: authError } = await supabase.auth.signInWithPassword({
-        email: email,
-        password: password,
-      });
-
-      if (authError) {
-        setError(authError.message || 'Erreur de connexion');
-        setLoading(false);
-        return;
-      }
-
-      if (data?.user) {
-        // Connexion réussie
-        setLoading(false);
-        // Redirige vers le tableau de bord agence
-        router.push('/agence/tableau-de-bord');
-      }
-    } catch (err) {
-      console.error('Erreur:', err);
-      setError('Une erreur est survenue. Veuillez réessayer.');
+    if (!email || !password) {
+      setError('Veuillez remplir tous les champs');
       setLoading(false);
+      return;
     }
+
+    if (!email.includes('@')) {
+      setError('Email invalide');
+      setLoading(false);
+      return;
+    }
+
+    console.log('Connexion agence avec:', { email, password });
+    
+    setTimeout(() => {
+      setLoading(false);
+      router.push('/agence/tableau-de-bord');
+    }, 1500);
   };
 
   return (
