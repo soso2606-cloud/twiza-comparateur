@@ -3,6 +3,7 @@
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { supabase } from '@/lib/supabaseClient';
 
 export default function AgencyConnexionPage() {
   const router = useRouter();
@@ -17,24 +18,42 @@ export default function AgencyConnexionPage() {
     setLoading(true);
     setError('');
 
-    if (!email || !password) {
-      setError('Veuillez remplir tous les champs');
-      setLoading(false);
-      return;
-    }
+    try {
+      if (!email || !password) {
+        setError('Veuillez remplir tous les champs');
+        setLoading(false);
+        return;
+      }
 
-    if (!email.includes('@')) {
-      setError('Email invalide');
-      setLoading(false);
-      return;
-    }
+      if (!email.includes('@')) {
+        setError('Email invalide');
+        setLoading(false);
+        return;
+      }
 
-    console.log('Connexion agence avec:', { email, password });
-    
-    setTimeout(() => {
+      // Authentification avec Supabase
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: password,
+      });
+
+      if (authError) {
+        setError(authError.message || 'Erreur de connexion');
+        setLoading(false);
+        return;
+      }
+
+      if (data?.user) {
+        // Connexion réussie
+        setLoading(false);
+        // Redirige vers le tableau de bord agence
+        router.push('/agence/tableau-de-bord');
+      }
+    } catch (err) {
+      console.error('Erreur:', err);
+      setError('Une erreur est survenue. Veuillez réessayer.');
       setLoading(false);
-      router.push('/agence/tableau-de-bord');
-    }, 1500);
+    }
   };
 
   return (
@@ -82,8 +101,8 @@ export default function AgencyConnexionPage() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="agence@example.com"
-                    className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 focus:bg-gray-800 transition"
+                    placeholder="agence@exemple.com"
+                    className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
                   />
                 </div>
               </div>
@@ -97,7 +116,7 @@ export default function AgencyConnexionPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-12 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 focus:bg-gray-800 transition"
+                    className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-12 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
                   />
                   <button
                     type="button"
@@ -122,61 +141,26 @@ export default function AgencyConnexionPage() {
               >
                 {loading ? 'Connexion en cours...' : 'Se connecter'}
               </button>
+
+              <div className="text-center text-gray-400 text-sm">
+                <span>Pas encore inscrit ? </span>
+                <a href="/agence/inscription" className="text-amber-500 hover:text-amber-400 font-semibold transition">
+                  Créer un compte
+                </a>
+              </div>
             </form>
-
-            <div className="my-6 flex items-center">
-              <div className="flex-1 border-t border-gray-700"></div>
-              <div className="px-3 text-gray-500 text-sm">ou</div>
-              <div className="flex-1 border-t border-gray-700"></div>
-            </div>
-
-            <p className="text-center text-gray-400 text-sm">
-              Vous n'êtes pas encore partenaire ?{' '}
-              <button
-                onClick={() => router.push('/agence/inscription')}
-                className="text-amber-500 hover:text-amber-400 transition font-semibold"
-              >
-                Rejoindre Twiza
-              </button>
-            </p>
           </div>
 
-          <div className="mt-8 bg-gray-900/50 border border-gray-800 rounded-lg p-6">
-            <h3 className="text-amber-500 font-semibold mb-3">Avantages partenaires :</h3>
-            <ul className="text-gray-400 text-sm space-y-2">
-              <li className="flex items-start space-x-2">
-                <span className="text-amber-500 mt-1">✓</span>
-                <span>Accès à un réseau de clients nationaux</span>
-              </li>
-              <li className="flex items-start space-x-2">
-                <span className="text-amber-500 mt-1">✓</span>
-                <span>Gestion centralisée de votre flotte</span>
-              </li>
-              <li className="flex items-start space-x-2">
-                <span className="text-amber-500 mt-1">✓</span>
-                <span>Tarification flexible et dynamique</span>
-              </li>
-              <li className="flex items-start space-x-2">
-                <span className="text-amber-500 mt-1">✓</span>
-                <span>Support dédié 24/7</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <footer className="bg-gray-950 border-t border-amber-900/30 py-6 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center text-gray-400 text-sm space-y-2">
-            <p>&copy; 2026 Twiza Mobility. Tous droits réservés.</p>
-            <div className="flex justify-center space-x-6 text-xs">
+          <div className="mt-8 text-center text-gray-400 text-sm space-y-3">
+            <p>Besoin d'aide ? <a href="/aide" className="text-amber-500 hover:text-amber-400 transition">Contactez-nous</a></p>
+            <div className="flex justify-center space-x-4 pt-4 border-t border-gray-700">
               <a href="/conditions-generales" className="hover:text-amber-500 transition">Conditions</a>
               <a href="/politique-confidentialite" className="hover:text-amber-500 transition">Politique</a>
               <a href="/aide" className="hover:text-amber-500 transition">Aide</a>
             </div>
           </div>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }
