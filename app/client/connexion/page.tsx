@@ -39,7 +39,6 @@ export default function ConnexionPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col">
-      {/* Header */}
       <nav className="border-b border-amber-500/10 py-6 px-6">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <button 
@@ -54,27 +53,21 @@ export default function ConnexionPage() {
         </div>
       </nav>
 
-      {/* Main Content */}
       <div className="flex-1 flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-md">
-          {/* Card */}
           <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8 shadow-2xl">
-            {/* Header Card */}
             <div className="text-center mb-8">
               <h2 className="text-3xl font-light text-white mb-2">Connexion</h2>
               <p className="text-gray-400">Mon espace client</p>
             </div>
 
-            {/* Error Message */}
             {error && (
               <div className="bg-red-500/10 border border-red-500/30 rounded-lg px-4 py-3 mb-6 text-red-400 text-sm">
                 {error}
               </div>
             )}
 
-            {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Email */}
               <div>
                 <label className="block text-sm text-amber-500 mb-3">Email</label>
                 <div className="relative">
@@ -89,7 +82,6 @@ export default function ConnexionPage() {
                 </div>
               </div>
 
-              {/* Password */}
               <div>
                 <label className="block text-sm text-amber-500 mb-3">Mot de passe</label>
                 <div className="relative">
@@ -111,14 +103,12 @@ export default function ConnexionPage() {
                 </div>
               </div>
 
-              {/* Forgot Password Link */}
               <div className="text-right">
                 <a href="#" className="text-sm text-amber-500 hover:text-amber-400 transition font-light">
                   Mot de passe oublié ?
                 </a>
               </div>
 
-              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
@@ -128,14 +118,12 @@ export default function ConnexionPage() {
               </button>
             </form>
 
-            {/* Divider */}
             <div className="my-6 flex items-center">
               <div className="flex-1 border-t border-gray-700"></div>
               <div className="px-3 text-gray-500 text-sm">ou</div>
               <div className="flex-1 border-t border-gray-700"></div>
             </div>
 
-            {/* Create Account */}
             <p className="text-center text-gray-400 text-sm">
               Vous n'avez pas de compte ?{' '}
               <button
@@ -147,7 +135,6 @@ export default function ConnexionPage() {
             </p>
           </div>
 
-          {/* Info Message */}
           <div className="mt-8 text-center">
             <p className="text-gray-500 text-sm leading-relaxed">
               Connectez-vous pour gérer vos réservations et accéder à votre historique.
@@ -156,7 +143,6 @@ export default function ConnexionPage() {
         </div>
       </div>
 
-      {/* Footer */}
       <footer className="bg-gray-950 border-t border-amber-900/30 py-6 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="text-center text-gray-400 text-sm space-y-2">
