@@ -3,6 +3,7 @@
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { supabase } from '@/lib/supabaseClient';
 
 export default function AgencyConnexionPage() {
   const router = useRouter();
@@ -23,25 +24,38 @@ export default function AgencyConnexionPage() {
       return;
     }
 
-    if (!email.includes('@')) {
-      setError('Email invalide');
-      setLoading(false);
+    const { data, error: authError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    setLoading(false);
+
+    if (authError) {
+      setError(authError.message);
       return;
     }
 
-    console.log('Connexion agence avec:', { email, password });
-    
-    setTimeout(() => {
-      setLoading(false);
-      router.push('/agence/tableau-de-bord');
-    }, 1500);
+    if (data.user) {
+      const { data: adminRow } = await supabase
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', data.user.id)
+        .maybeSingle();
+      if (adminRow) {
+        router.push('/admin');
+        return;
+      }
+    }
+
+    router.push('/agence/tableau-de-bord');
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col">
       <nav className="border-b border-amber-500/10 py-6 px-6">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <button 
+          <button
             onClick={() => router.push('/')}
             className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
           >
@@ -63,7 +77,7 @@ export default function AgencyConnexionPage() {
 
             <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg px-4 py-3 mb-6">
               <p className="text-amber-200 text-sm leading-relaxed">
-                Connectez-vous pour gérer votre flotte, vos réservations et vos tarifs.
+                Connectez-vous pour g&eacute;rer votre flotte, vos r&eacute;servations et vos tarifs.
               </p>
             </div>
 
@@ -96,7 +110,7 @@ export default function AgencyConnexionPage() {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
                     className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-12 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
                   />
                   <button
@@ -110,8 +124,11 @@ export default function AgencyConnexionPage() {
               </div>
 
               <div className="text-right">
-                <a href="/agence/mot-de-passe-oublie" className="text-sm text-amber-500 hover:text-amber-400 transition font-light">
-                  Mot de passe oublié ?
+                <a
+                  href="/agence/mot-de-passe-oublie"
+                  className="text-sm text-amber-500 hover:text-amber-400 transition font-light"
+                >
+                  Mot de passe oubli&eacute; ?
                 </a>
               </div>
 
@@ -125,19 +142,33 @@ export default function AgencyConnexionPage() {
 
               <div className="text-center text-gray-400 text-sm">
                 <span>Pas encore inscrit ? </span>
-                <a href="/agence/inscription" className="text-amber-500 hover:text-amber-400 font-semibold transition">
-                  Créer un compte
+                <a
+                  href="/agence/inscription"
+                  className="text-amber-500 hover:text-amber-400 font-semibold transition"
+                >
+                  Cr&eacute;er un compte
                 </a>
               </div>
             </form>
           </div>
 
           <div className="mt-8 text-center text-gray-400 text-sm space-y-3">
-            <p>Besoin d'aide ? <a href="/aide" className="text-amber-500 hover:text-amber-400 transition">Contactez-nous</a></p>
+            <p>
+              Besoin d'aide ?{' '}
+              <a href="/aide" className="text-amber-500 hover:text-amber-400 transition">
+                Contactez-nous
+              </a>
+            </p>
             <div className="flex justify-center space-x-4 pt-4 border-t border-gray-700">
-              <a href="/conditions-generales" className="hover:text-amber-500 transition">Conditions</a>
-              <a href="/politique-confidentialite" className="hover:text-amber-500 transition">Politique</a>
-              <a href="/aide" className="hover:text-amber-500 transition">Aide</a>
+              <a href="/conditions-generales" className="hover:text-amber-500 transition">
+                Conditions
+              </a>
+              <a href="/politique-confidentialite" className="hover:text-amber-500 transition">
+                Politique
+              </a>
+              <a href="/aide" className="hover:text-amber-500 transition">
+                Aide
+              </a>
             </div>
           </div>
         </div>
