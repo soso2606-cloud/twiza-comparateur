@@ -1,11 +1,15 @@
 'use client';
 
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
-import { useState, FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState, FormEvent } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { supabase } from '@/lib/supabaseClient';
 
-export default function ConnexionPage() {
+function ConnexionForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get('redirect') || '/client/tableau-de-bord';
+
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,25 +27,26 @@ export default function ConnexionPage() {
       return;
     }
 
-    if (!email.includes('@')) {
-      setError('Email invalide');
-      setLoading(false);
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    setLoading(false);
+
+    if (authError) {
+      setError(authError.message);
       return;
     }
 
-    console.log('Connexion client avec:', { email, password });
-    
-    setTimeout(() => {
-      setLoading(false);
-      router.push('/client/tableau-de-bord');
-    }, 1500);
+    router.push(redirect);
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col">
       <nav className="border-b border-amber-500/10 py-6 px-6">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <button 
+          <button
             onClick={() => router.push('/')}
             className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
           >
@@ -90,7 +95,7 @@ export default function ConnexionPage() {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
                     className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-12 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 focus:bg-gray-800 transition"
                   />
                   <button
@@ -104,8 +109,11 @@ export default function ConnexionPage() {
               </div>
 
               <div className="text-right">
-                <a href="/client/mot-de-passe-oublie" className="text-sm text-amber-500 hover:text-amber-400 transition font-light">
-                  Mot de passe oublié ?
+                <a
+                  href="/client/mot-de-passe-oublie"
+                  className="text-sm text-amber-500 hover:text-amber-400 transition font-light"
+                >
+                  Mot de passe oubli&eacute; ?
                 </a>
               </div>
 
@@ -127,17 +135,21 @@ export default function ConnexionPage() {
             <p className="text-center text-gray-400 text-sm">
               Vous n'avez pas de compte ?{' '}
               <button
-                onClick={() => router.push('/client/inscription')}
+                onClick={() =>
+                  router.push(
+                    `/client/inscription?redirect=${encodeURIComponent(redirect)}`
+                  )
+                }
                 className="text-amber-500 hover:text-amber-400 transition font-semibold"
               >
-                Créer un compte
+                Cr&eacute;er un compte
               </button>
             </p>
           </div>
 
           <div className="mt-8 text-center">
             <p className="text-gray-500 text-sm leading-relaxed">
-              Connectez-vous pour gérer vos réservations et accéder à votre historique.
+              Connectez-vous pour g&eacute;rer vos r&eacute;servations et acc&eacute;der &agrave; votre historique.
             </p>
           </div>
         </div>
@@ -146,15 +158,29 @@ export default function ConnexionPage() {
       <footer className="bg-gray-950 border-t border-amber-900/30 py-6 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="text-center text-gray-400 text-sm space-y-2">
-            <p>&copy; 2026 Twiza Mobility. Tous droits réservés.</p>
+            <p>&copy; 2026 Twiza Mobility. Tous droits r&eacute;serv&eacute;s.</p>
             <div className="flex justify-center space-x-6 text-xs">
-              <a href="/conditions-generales" className="hover:text-amber-500 transition">Conditions</a>
-              <a href="/politique-confidentialite" className="hover:text-amber-500 transition">Politique</a>
-              <a href="/aide" className="hover:text-amber-500 transition">Aide</a>
+              <a href="/conditions-generales" className="hover:text-amber-500 transition">
+                Conditions
+              </a>
+              <a href="/politique-confidentialite" className="hover:text-amber-500 transition">
+                Politique
+              </a>
+              <a href="/aide" className="hover:text-amber-500 transition">
+                Aide
+              </a>
             </div>
           </div>
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function ConnexionPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+      <ConnexionForm />
+    </Suspense>
   );
 }
