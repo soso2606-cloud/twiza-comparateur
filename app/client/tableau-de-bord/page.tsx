@@ -238,12 +238,22 @@ export default function ClientDashboard() {
                       </div>
                     </div>
 
-                    <button
-                      onClick={() => setTicketBookingId(b.id)}
-                      className="text-amber-500 hover:text-amber-400 text-sm font-light"
-                    >
-                      Signaler un probl&egrave;me avec cette r&eacute;servation
-                    </button>
+                    <div className="flex items-center gap-4">
+                      <button
+                        onClick={() => setTicketBookingId(b.id)}
+                        className="text-amber-500 hover:text-amber-400 text-sm font-light"
+                      >
+                        Signaler un probl&egrave;me avec cette r&eacute;servation
+                      </button>
+                      {b.status === 'confirmed' && (
+                        <button
+                          onClick={() => router.push(`/avis/${b.id}`)}
+                          className="text-amber-500 hover:text-amber-400 text-sm font-light"
+                        >
+                          Laisser un avis
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
