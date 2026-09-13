@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, MapPin, Calendar, X } from 'lucide-react';
+import { Search, MapPin, Calendar, X, Heart, Gift, User } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
@@ -144,6 +144,40 @@ export default function ClientDashboard() {
                 <Search size={24} />
               </button>
             </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-12">
+            <button
+              onClick={() => router.push('/recherche')}
+              className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 hover:border-amber-500/50 transition text-center hover:bg-gray-900/80"
+            >
+              <Search className="mx-auto mb-2 text-amber-500" size={24} />
+              <div className="font-light">Nouvelle recherche</div>
+            </button>
+
+            <button
+              onClick={() => router.push('/client/favoris')}
+              className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 hover:border-amber-500/50 transition text-center hover:bg-gray-900/80"
+            >
+              <Heart className="mx-auto mb-2 text-amber-500" size={24} />
+              <div className="font-light">Mes favoris</div>
+            </button>
+
+            <button
+              onClick={() => router.push('/client/points')}
+              className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 hover:border-amber-500/50 transition text-center hover:bg-gray-900/80"
+            >
+              <Gift className="mx-auto mb-2 text-amber-500" size={24} />
+              <div className="font-light">Points</div>
+            </button>
+
+            <button
+              onClick={() => router.push('/client/mon-compte')}
+              className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 hover:border-amber-500/50 transition text-center hover:bg-gray-900/80"
+            >
+              <User className="mx-auto mb-2 text-amber-500" size={24} />
+              <div className="font-light">Mon compte</div>
+            </button>
           </div>
 
           <div>
