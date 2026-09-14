@@ -84,7 +84,7 @@ export default function CarteCadeauPage() {
                 disabled={submitting}
                 className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition disabled:opacity-50"
               >
-                {submitting ? 'Envoi...' : "Je veux &ecirc;tre pr&eacute;venu(e)"}
+                {submitting ? 'Envoi...' : 'Je veux \u00eatre pr\u00e9venu(e)'}
               </button>
             </form>
           )}

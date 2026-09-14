@@ -4,6 +4,7 @@ import { Heart, Star } from 'lucide-react';
 import { Suspense, useEffect, useState, FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
+import DateRangePicker from '@/components/DateRangePicker';
 
 type Vehicle = {
   id: string;
@@ -215,7 +216,7 @@ function RechercheContent() {
         >
           <h2 className="text-2xl font-light mb-8">Rechercher une voiture</h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div>
               <label className="block text-sm text-amber-500 mb-3">Ville</label>
               <select
@@ -233,22 +234,14 @@ function RechercheContent() {
             </div>
 
             <div>
-              <label className="block text-sm text-amber-500 mb-3">D&eacute;but</label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm text-amber-500 mb-3">Fin</label>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+              <label className="block text-sm text-amber-500 mb-3">Dates</label>
+              <DateRangePicker
+                startDate={startDate}
+                endDate={endDate}
+                onChange={(start, end) => {
+                  setStartDate(start);
+                  setEndDate(end);
+                }}
               />
             </div>
 
