@@ -61,6 +61,17 @@ export default function AgencyInscriptionPage() {
       return;
     }
 
+    if (!data.session) {
+      // Pas de session active : Supabase attend une confirmation par
+      // email avant de considerer le compte comme connecte. Impossible
+      // de creer l'agence tant que ce n'est pas fait.
+      setLoading(false);
+      setError(
+        "Compte cree ! Verifiez votre boite mail et cliquez sur le lien de confirmation, puis reconnectez-vous pour terminer la creation de votre agence."
+      );
+      return;
+    }
+
     if (data.user) {
       const { error: insertError } = await supabase.from('agencies').insert({
         owner_id: data.user.id,

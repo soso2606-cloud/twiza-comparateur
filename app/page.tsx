@@ -73,6 +73,24 @@ export default function HomePage() {
               Avis
             </button>
             <button 
+              onClick={() => router.push('/prestige')}
+              className="text-gray-400 hover:text-amber-500 transition"
+            >
+              Prestige
+            </button>
+            <button 
+              onClick={() => router.push('/carte-cadeau')}
+              className="text-gray-400 hover:text-amber-500 transition"
+            >
+              Carte cadeau
+            </button>
+            <button 
+              onClick={() => router.push('/carriere')}
+              className="text-gray-400 hover:text-amber-500 transition"
+            >
+              Carri&egrave;re
+            </button>
+            <button 
               onClick={() => router.push('/aide')}
               className="text-gray-400 hover:text-amber-500 transition"
             >

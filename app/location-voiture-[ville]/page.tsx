@@ -5,11 +5,11 @@ import type { Metadata } from "next";
 const VILLES: Record<string, string> = {
   tanger: "Tanger",
   rabat: "Rabat",
-  sale: "Salé",
-  temara: "Témara",
+  sale: "Sal\u00e9",
+  temara: "T\u00e9mara",
   casablanca: "Casablanca",
   marrakech: "Marrakech",
-  fes: "Fès",
+  fes: "F\u00e8s",
   agadir: "Agadir",
 };
 
@@ -24,8 +24,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const nomVille = VILLES[params.ville] ?? params.ville;
   return {
-    title: `Location de voiture à ${nomVille} | Twiza Mobility`,
-    description: `Comparez les meilleures offres de location de voiture à ${nomVille}. Agences locales de confiance, prix transparents, réservation en ligne.`,
+    title: `Location de voiture \u00e0 ${nomVille} | Twiza Mobility`,
+    description: `Comparez les meilleures offres de location de voiture \u00e0 ${nomVille}. Agences locales de confiance, prix transparents, r\u00e9servation en ligne.`,
     keywords: [
       `location voiture ${nomVille}`,
       `louer une voiture ${nomVille}`,
@@ -44,10 +44,10 @@ export default async function VillePage({
 
   if (!nomVille) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="text-gray-500">Ville non trouvée.</p>
-        <Link href="/" className="text-blue-600 underline">
-          Retour à l'accueil
+      <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col items-center justify-center px-4 py-16 text-center">
+        <p className="text-gray-400 mb-4">Ville non trouv&eacute;e.</p>
+        <Link href="/" className="text-amber-500 hover:text-amber-400 underline">
+          Retour &agrave; l'accueil
         </Link>
       </div>
     );
@@ -72,54 +72,50 @@ export default async function VillePage({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header
-        className="px-4 py-5 sm:px-6 lg:px-8"
-        style={{ backgroundColor: "#0C2340" }}
-      >
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <Link href="/" className="text-xl font-bold text-white">
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
+      <nav className="border-b border-amber-500/10 py-6 px-6 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <Link href="/" className="text-2xl font-light text-amber-500 hover:text-amber-400 transition">
             Twiza Mobility
           </Link>
-          <nav className="flex items-center gap-6 text-sm text-white/70">
-            <Link href="/" className="hover:text-white">Accueil</Link>
-            <Link href="/recherche" className="hover:text-white">Offres</Link>
-            <Link href="/agence/connexion" className="hover:text-white">Agences</Link>
-            <Link href="/aide" className="hover:text-white">Aide</Link>
+          <nav className="hidden md:flex items-center space-x-8 text-sm">
+            <Link href="/" className="text-gray-400 hover:text-amber-500 transition">Accueil</Link>
+            <Link href="/recherche" className="text-gray-400 hover:text-amber-500 transition">Offres</Link>
+            <Link href="/agence/connexion" className="text-gray-400 hover:text-amber-500 transition">Agences</Link>
+            <Link href="/aide" className="text-gray-400 hover:text-amber-500 transition">Aide</Link>
           </nav>
         </div>
-      </header>
+      </nav>
 
-      <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-bold text-gray-900">
-          Location de voiture à {nomVille}
+      <main className="max-w-3xl mx-auto px-6 py-16">
+        <h1 className="text-4xl font-light mb-3">
+          Location de voiture &agrave; {nomVille}
         </h1>
-        <p className="mt-2 text-gray-500">
+        <p className="text-gray-400 mb-8">
           {vehicleCount > 0
-            ? `${vehicleCount} véhicule${vehicleCount > 1 ? "s" : ""} disponible${vehicleCount > 1 ? "s" : ""} chez nos agences partenaires à ${nomVille}.`
-            : `Découvrez bientôt nos offres de location de voiture à ${nomVille}.`}
+            ? `${vehicleCount} v\u00e9hicule${vehicleCount > 1 ? "s" : ""} disponible${vehicleCount > 1 ? "s" : ""} chez nos agences partenaires \u00e0 ${nomVille}.`
+            : `D\u00e9couvrez bient\u00f4t nos offres de location de voiture \u00e0 ${nomVille}.`}
         </p>
 
         <Link
           href={`/recherche?city=${encodeURIComponent(nomVille)}`}
-          className="mt-6 inline-block rounded-lg px-6 py-3 text-sm font-medium text-white"
-          style={{ backgroundColor: "#B67B57" }}
+          className="inline-block bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold px-6 py-3 rounded-lg transition"
         >
-          Voir les véhicules disponibles à {nomVille}
+          Voir les v&eacute;hicules disponibles &agrave; {nomVille}
         </Link>
 
-        <div className="mt-14 border-t border-gray-200 pt-8">
-          <h2 className="text-lg font-semibold text-gray-900">
-            Pourquoi louer une voiture à {nomVille} avec Twiza Mobility ?
+        <div className="mt-16 pt-8 border-t border-amber-900/30">
+          <h2 className="text-xl font-light text-amber-500 mb-3">
+            Pourquoi louer une voiture &agrave; {nomVille} avec Twiza Mobility ?
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-gray-600">
-            Twiza Mobility met en relation les voyageurs et résidents avec les
-            meilleures agences de location de voiture à {nomVille}. Comparez
-            les prix, les catégories de véhicules (économique, citadine, SUV,
-            prestige) et réservez directement en ligne, sans intermédiaire ni
-            frais cachés. Que vous ayez besoin d'une location courte durée
-            pour un week-end ou d'une location longue durée à {nomVille},
-            notre comparateur vous aide à trouver l'offre la plus adaptée à
+          <p className="text-gray-400 leading-relaxed">
+            Twiza Mobility met en relation les voyageurs et r&eacute;sidents avec les
+            meilleures agences de location de voiture &agrave; {nomVille}. Comparez
+            les prix, les cat&eacute;gories de v&eacute;hicules (&eacute;conomique, citadine, SUV,
+            prestige) et r&eacute;servez directement en ligne, sans interm&eacute;diaire ni
+            frais cach&eacute;s. Que vous ayez besoin d'une location courte dur&eacute;e
+            pour un week-end ou d'une location longue dur&eacute;e &agrave; {nomVille},
+            notre comparateur vous aide &agrave; trouver l'offre la plus adapt&eacute;e &agrave;
             votre budget.
           </p>
         </div>

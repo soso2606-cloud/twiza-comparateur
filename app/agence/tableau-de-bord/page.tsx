@@ -161,7 +161,7 @@ export default function TableauDeBordPage() {
     return (
       <div
         className="flex min-h-screen items-center justify-center"
-        style={{ backgroundColor: "#0C2340" }}
+        style={{ backgroundColor: "#0f172a" }}
       >
         <p className="text-white/70">Chargement…</p>
       </div>
@@ -213,7 +213,7 @@ function OnboardingForm({ onCreated }: { onCreated: (a: Agency) => void }) {
   return (
     <div
       className="flex min-h-screen items-center justify-center px-4 py-12"
-      style={{ backgroundColor: "#0C2340" }}
+      style={{ backgroundColor: "#0f172a" }}
     >
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
         <div className="mb-6 text-center">
@@ -262,7 +262,7 @@ function OnboardingForm({ onCreated }: { onCreated: (a: Agency) => void }) {
           <Button
             type="submit"
             className="w-full text-white"
-            style={{ backgroundColor: "#B67B57" }}
+            style={{ backgroundColor: "#D97706" }}
             disabled={submitting}
           >
             {submitting ? "Création…" : "Créer mon agence"}
@@ -343,7 +343,7 @@ function Dashboard({
     <div className="min-h-screen bg-[#05060A]">
       <Tabs value={tab} onValueChange={setTab}>
         <div className="flex min-h-screen">
-          <aside className="w-64 shrink-0 overflow-y-auto border-r border-cyan-500/10 bg-[#0A0C16]/90 p-4 backdrop-blur-xl">
+          <aside className="w-64 shrink-0 overflow-y-auto border-r border-amber-500/10 bg-[#0A0C16]/90 p-4 backdrop-blur-xl">
             <div className="mb-6 px-2">
               <h1 className="text-lg font-bold text-white">{agency.name}</h1>
               <p className="text-sm text-gray-500">{agency.city}</p>
@@ -352,50 +352,50 @@ function Dashboard({
             <TabsList className="flex h-auto w-full flex-col items-stretch gap-1 rounded-none bg-transparent p-0">
               {!isAdmin && (
                 <>
-                  <span className="px-2 pt-2 text-xs font-semibold uppercase tracking-wide text-cyan-400/60">
+                  <span className="px-2 pt-2 text-xs font-semibold uppercase tracking-wide text-amber-400/60">
                     V&eacute;hicule
                   </span>
-                  <TabsTrigger value="flotte" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><Car className="h-4 w-4" />Ma flotte</TabsTrigger>
-                  <TabsTrigger value="maintenance" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><Wrench className="h-4 w-4" />Maintenance</TabsTrigger>
-                  <TabsTrigger value="entraide" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><Handshake className="h-4 w-4" />Entraide</TabsTrigger>
-                  <TabsTrigger value="gps" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><MapPin className="h-4 w-4" />Suivi GPS</TabsTrigger>
+                  <TabsTrigger value="flotte" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Car className="h-4 w-4" />Ma flotte</TabsTrigger>
+                  <TabsTrigger value="maintenance" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Wrench className="h-4 w-4" />Maintenance</TabsTrigger>
+                  <TabsTrigger value="entraide" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Handshake className="h-4 w-4" />Entraide</TabsTrigger>
+                  <TabsTrigger value="gps" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><MapPin className="h-4 w-4" />Suivi GPS</TabsTrigger>
 
-                  <span className="mt-3 border-t border-cyan-500/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-cyan-400/60">
+                  <span className="mt-3 border-t border-amber-500/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-amber-400/60">
                     R&eacute;servation
                   </span>
-                  <TabsTrigger value="reservations" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><ClipboardList className="h-4 w-4" />R&eacute;servations</TabsTrigger>
-                  <TabsTrigger value="calendrier" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><CalendarDays className="h-4 w-4" />Calendrier</TabsTrigger>
-                  <TabsTrigger value="succursales" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><Building2 className="h-4 w-4" />Multi-succursales</TabsTrigger>
+                  <TabsTrigger value="reservations" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><ClipboardList className="h-4 w-4" />R&eacute;servations</TabsTrigger>
+                  <TabsTrigger value="calendrier" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><CalendarDays className="h-4 w-4" />Calendrier</TabsTrigger>
+                  <TabsTrigger value="succursales" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Building2 className="h-4 w-4" />Multi-succursales</TabsTrigger>
                 </>
               )}
 
-              <span className="mt-3 border-t border-cyan-500/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-cyan-400/60">
+              <span className="mt-3 border-t border-amber-500/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-amber-400/60">
                 {isAdmin ? "Agences" : "Client"}
               </span>
-              <TabsTrigger value="avis" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><Star className="h-4 w-4" />Avis clients</TabsTrigger>
-              <TabsTrigger value="liste-noire" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><ShieldAlert className="h-4 w-4" />Liste noire clients</TabsTrigger>
-              <TabsTrigger value="identite" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><IdCard className="h-4 w-4" />V&eacute;rification identit&eacute;</TabsTrigger>
-              <TabsTrigger value="fidelite" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><Gift className="h-4 w-4" />Programme fid&eacute;lit&eacute;</TabsTrigger>
-              <TabsTrigger value="alerte-double" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><AlertTriangle className="h-4 w-4" />Alerte double r&eacute;servation</TabsTrigger>
+              <TabsTrigger value="avis" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Star className="h-4 w-4" />Avis clients</TabsTrigger>
+              <TabsTrigger value="liste-noire" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><ShieldAlert className="h-4 w-4" />Liste noire clients</TabsTrigger>
+              <TabsTrigger value="identite" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><IdCard className="h-4 w-4" />V&eacute;rification identit&eacute;</TabsTrigger>
+              <TabsTrigger value="fidelite" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Gift className="h-4 w-4" />Programme fid&eacute;lit&eacute;</TabsTrigger>
+              <TabsTrigger value="alerte-double" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><AlertTriangle className="h-4 w-4" />Alerte double r&eacute;servation</TabsTrigger>
 
-              <span className="mt-3 border-t border-cyan-500/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-cyan-400/60">
+              <span className="mt-3 border-t border-amber-500/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-amber-400/60">
                 Administratif
               </span>
-              <TabsTrigger value="facturation" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><Receipt className="h-4 w-4" />Facturation</TabsTrigger>
+              <TabsTrigger value="facturation" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Receipt className="h-4 w-4" />Facturation</TabsTrigger>
               {!isAdmin && (
-                <TabsTrigger value="narsa" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><FileWarning className="h-4 w-4" />Amendes NARSA</TabsTrigger>
+                <TabsTrigger value="narsa" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><FileWarning className="h-4 w-4" />Amendes NARSA</TabsTrigger>
               )}
-              <TabsTrigger value="documents" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><FolderOpen className="h-4 w-4" />Documents</TabsTrigger>
-              <TabsTrigger value="verification" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><BadgeCheck className="h-4 w-4" />V&eacute;rification</TabsTrigger>
-              <TabsTrigger value="planning" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><Users className="h-4 w-4" />Planning employ&eacute;s</TabsTrigger>
-              <TabsTrigger value="stats" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><BarChart3 className="h-4 w-4" />Statistiques r&eacute;seau</TabsTrigger>
-              <TabsTrigger value="rentabilite" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><TrendingUp className="h-4 w-4" />Rentabilit&eacute; v&eacute;hicules</TabsTrigger>
-              <TabsTrigger value="export-compta" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-cyan-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500/20 data-[state=active]:to-purple-500/20 data-[state=active]:text-cyan-300 data-[state=active]:shadow-[0_0_15px_rgba(34,211,238,0.35)]"><FileSpreadsheet className="h-4 w-4" />Export comptable</TabsTrigger>
+              <TabsTrigger value="documents" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><FolderOpen className="h-4 w-4" />Documents</TabsTrigger>
+              <TabsTrigger value="verification" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><BadgeCheck className="h-4 w-4" />V&eacute;rification</TabsTrigger>
+              <TabsTrigger value="planning" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Users className="h-4 w-4" />Planning employ&eacute;s</TabsTrigger>
+              <TabsTrigger value="stats" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><BarChart3 className="h-4 w-4" />Statistiques r&eacute;seau</TabsTrigger>
+              <TabsTrigger value="rentabilite" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><TrendingUp className="h-4 w-4" />Rentabilit&eacute; v&eacute;hicules</TabsTrigger>
+              <TabsTrigger value="export-compta" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><FileSpreadsheet className="h-4 w-4" />Export comptable</TabsTrigger>
             </TabsList>
 
             <Link
               href="/agence/support"
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-cyan-500/20 px-3 py-2 text-sm text-gray-400 hover:bg-white/5 hover:text-cyan-300"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-amber-500/20 px-3 py-2 text-sm text-gray-400 hover:bg-white/5 hover:text-amber-300"
             >
               Contacter le support
             </Link>
@@ -412,7 +412,7 @@ function Dashboard({
             <Button
               variant="outline"
               onClick={onLogout}
-              className="mt-2 w-full border-cyan-500/20 bg-transparent text-gray-400 hover:bg-white/5 hover:text-cyan-300"
+              className="mt-2 w-full border-amber-500/20 bg-transparent text-gray-400 hover:bg-white/5 hover:text-amber-300"
             >
               D&eacute;connexion
             </Button>
@@ -432,7 +432,7 @@ function Dashboard({
               />
             </div>
 
-            <div className="mt-6 rounded-xl border border-cyan-500/20 bg-white/5 p-5 shadow-[0_0_20px_rgba(34,211,238,0.08)] backdrop-blur-md">
+            <div className="mt-6 rounded-xl border border-amber-500/20 bg-white/5 p-5 shadow-[0_0_20px_rgba(245,158,11,0.08)] backdrop-blur-md">
               <h3 className="mb-4 text-sm font-semibold text-gray-300">
                 Revenus par r&eacute;servation confirm&eacute;e (10 derni&egrave;res)
               </h3>
@@ -443,16 +443,16 @@ function Dashboard({
                   <BarChart data={chartData}>
                     <defs>
                       <linearGradient id="barGlow" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#22D3EE" />
-                        <stop offset="100%" stopColor="#A78BFA" />
+                        <stop offset="0%" stopColor="#F59E0B" />
+                        <stop offset="100%" stopColor="#FBBF24" />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(34,211,238,0.08)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(245,158,11,0.08)" />
                     <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#6b7280" }} />
                     <YAxis tick={{ fontSize: 12, fill: "#6b7280" }} />
                     <Tooltip
                       formatter={(value: number) => [`${value.toLocaleString("fr-FR")} MAD`, "Revenu"]}
-                      contentStyle={{ backgroundColor: "#0A0C16", border: "1px solid rgba(34,211,238,0.3)", borderRadius: 8, color: "#fff" }}
+                      contentStyle={{ backgroundColor: "#0A0C16", border: "1px solid rgba(245,158,11,0.3)", borderRadius: 8, color: "#fff" }}
                     />
                     <Bar dataKey="revenu" fill="url(#barGlow)" radius={[4, 4, 0, 0]} />
                   </BarChart>
@@ -553,7 +553,7 @@ function Dashboard({
 
 function StatCard({ label, value }: { label: string; value: string }){
   return (
-    <div className="rounded-xl border border-cyan-500/20 bg-white/5 p-5 shadow-[0_0_20px_rgba(34,211,238,0.08)] backdrop-blur-md">
+    <div className="rounded-xl border border-amber-500/20 bg-white/5 p-5 shadow-[0_0_20px_rgba(245,158,11,0.08)] backdrop-blur-md">
       <p className="text-sm text-gray-400">{label}</p>
       <p className="mt-1 text-2xl font-bold text-white">{value}</p>
     </div>
@@ -639,7 +639,7 @@ function AvisTab({ agencyId }: { agencyId: string }) {
           >
             <div className="flex items-center justify-between">
               <p className="font-medium text-gray-900">{r.customer_name}</p>
-              <p style={{ color: "#B67B57" }}>
+              <p style={{ color: "#D97706" }}>
                 {"★".repeat(r.rating)}
                 {"☆".repeat(5 - r.rating)}
               </p>
@@ -768,7 +768,7 @@ function BlacklistTab({
         />
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+            <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
               + Signaler un client
             </Button>
           </DialogTrigger>
@@ -813,7 +813,7 @@ function BlacklistTab({
                 type="submit"
                 disabled={submitting}
                 className="w-full text-white"
-                style={{ backgroundColor: "#B67B57" }}
+                style={{ backgroundColor: "#D97706" }}
               >
                 {submitting ? "Envoi…" : "Signaler"}
               </Button>
@@ -953,7 +953,7 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+          <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
             + Ajouter un client fidèle
           </Button>
         </DialogTrigger>
@@ -1008,7 +1008,7 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
               type="submit"
               disabled={submitting}
               className="w-full text-white"
-              style={{ backgroundColor: "#B67B57" }}
+              style={{ backgroundColor: "#D97706" }}
             >
               {submitting ? "Ajout…" : "Ajouter"}
             </Button>
@@ -1048,7 +1048,7 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
                       <button
                         onClick={() => addPoints(c.id, c.points, 10)}
                         className="text-sm font-medium hover:underline"
-                        style={{ color: "#B67B57" }}
+                        style={{ color: "#D97706" }}
                       >
                         +10
                       </button>
@@ -1166,7 +1166,7 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+          <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
             + Ajouter un créneau
           </Button>
         </DialogTrigger>
@@ -1231,7 +1231,7 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
               type="submit"
               disabled={submitting}
               className="w-full text-white"
-              style={{ backgroundColor: "#B67B57" }}
+              style={{ backgroundColor: "#D97706" }}
             >
               {submitting ? "Ajout…" : "Ajouter"}
             </Button>
@@ -1373,7 +1373,7 @@ function BranchesTab({ agencyId }: { agencyId: string }) {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+          <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
             + Ajouter une succursale
           </Button>
         </DialogTrigger>
@@ -1433,7 +1433,7 @@ function BranchesTab({ agencyId }: { agencyId: string }) {
               type="submit"
               disabled={submitting}
               className="w-full text-white"
-              style={{ backgroundColor: "#B67B57" }}
+              style={{ backgroundColor: "#D97706" }}
             >
               {submitting ? "Ajout…" : "Ajouter"}
             </Button>
@@ -1611,7 +1611,7 @@ function GpsTab({
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+            <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
               + Enregistrer un trajet
             </Button>
           </DialogTrigger>
@@ -1713,7 +1713,7 @@ function GpsTab({
                 type="submit"
                 disabled={submitting}
                 className="w-full text-white"
-                style={{ backgroundColor: "#B67B57" }}
+                style={{ backgroundColor: "#D97706" }}
               >
                 {submitting ? "Enregistrement…" : "Enregistrer"}
               </Button>
@@ -1885,7 +1885,7 @@ function IdentityTab({
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+          <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
             + Ajouter un document
           </Button>
         </DialogTrigger>
@@ -1945,7 +1945,7 @@ function IdentityTab({
               type="submit"
               disabled={submitting}
               className="w-full text-white"
-              style={{ backgroundColor: "#B67B57" }}
+              style={{ backgroundColor: "#D97706" }}
             >
               {submitting ? "Envoi…" : "Ajouter"}
             </Button>
@@ -1984,7 +1984,7 @@ function IdentityTab({
                     <button
                       onClick={() => viewDoc(d.storage_path)}
                       className="text-sm font-medium hover:underline"
-                      style={{ color: "#B67B57" }}
+                      style={{ color: "#D97706" }}
                     >
                       Voir
                     </button>
@@ -2112,7 +2112,7 @@ function EntraideTab({
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+          <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
             + Publier une demande
           </Button>
         </DialogTrigger>
@@ -2192,7 +2192,7 @@ function EntraideTab({
               type="submit"
               disabled={submitting}
               className="w-full text-white"
-              style={{ backgroundColor: "#B67B57" }}
+              style={{ backgroundColor: "#D97706" }}
             >
               {submitting ? "Publication…" : "Publier"}
             </Button>
@@ -2232,7 +2232,7 @@ function EntraideTab({
                   <button
                     onClick={() => markResolved(r.id)}
                     className="text-sm font-medium hover:underline"
-                    style={{ color: "#B67B57" }}
+                    style={{ color: "#D97706" }}
                   >
                     Marquer résolu
                   </button>
@@ -2352,7 +2352,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+          <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
             + Ajouter un document
           </Button>
         </DialogTrigger>
@@ -2393,7 +2393,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
               type="submit"
               disabled={submitting}
               className="w-full text-white"
-              style={{ backgroundColor: "#B67B57" }}
+              style={{ backgroundColor: "#D97706" }}
             >
               {submitting ? "Envoi…" : "Ajouter"}
             </Button>
@@ -2425,7 +2425,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="hover:underline"
-                      style={{ color: "#B67B57" }}
+                      style={{ color: "#D97706" }}
                     >
                       {d.name}
                     </a>
@@ -2718,7 +2718,7 @@ function MaintenanceTab({
               type="submit"
               disabled={submitting}
               className="w-full text-white"
-              style={{ backgroundColor: "#B67B57" }}
+              style={{ backgroundColor: "#D97706" }}
             >
               {submitting ? "Enregistrement…" : "Enregistrer"}
             </Button>
@@ -2821,7 +2821,7 @@ function CalendarTab({
                         className="inline-block h-4 w-4 rounded-sm"
                         style={{
                           backgroundColor: isBooked(v.id, d)
-                            ? "#B67B57"
+                            ? "#D97706"
                             : "#86EFAC",
                         }}
                         title={isBooked(v.id, d) ? "Réservé" : "Disponible"}
@@ -2846,7 +2846,7 @@ function CalendarTab({
         <div className="flex items-center gap-2">
           <span
             className="inline-block h-4 w-4 rounded-sm"
-            style={{ backgroundColor: "#B67B57" }}
+            style={{ backgroundColor: "#D97706" }}
           />
           Réservé
         </div>
@@ -3017,7 +3017,7 @@ function NarsaTab({
       <div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+            <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
               + Enregistrer une amende trouvée
             </Button>
           </DialogTrigger>
@@ -3081,7 +3081,7 @@ function NarsaTab({
                 type="submit"
                 disabled={submitting}
                 className="w-full text-white"
-                style={{ backgroundColor: "#B67B57" }}
+                style={{ backgroundColor: "#D97706" }}
               >
                 {submitting ? "Enregistrement…" : "Enregistrer"}
               </Button>
@@ -3270,6 +3270,8 @@ function AddVehicleDialog({
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
+  const [chauffeurAvailable, setChauffeurAvailable] = useState(false);
+  const [chauffeurPrice, setChauffeurPrice] = useState("");
 
   function update<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -3310,6 +3312,8 @@ function AddVehicleDialog({
         price_per_day: parseFloat(form.price_per_day),
         deposit: parseFloat(form.deposit),
         status: "available",
+        chauffeur_available: chauffeurAvailable,
+        chauffeur_price_per_day: chauffeurAvailable && chauffeurPrice ? parseFloat(chauffeurPrice) : null,
       })
       .select()
       .single();
@@ -3377,7 +3381,7 @@ function AddVehicleDialog({
       <DialogTrigger asChild>
         <Button
           className="text-white"
-          style={{ backgroundColor: "#B67B57" }}
+          style={{ backgroundColor: "#D97706" }}
         >
           + Ajouter un véhicule
         </Button>
@@ -3516,6 +3520,29 @@ function AddVehicleDialog({
               />
             </div>
           </div>
+          <div className="space-y-2 rounded-lg border border-gray-200 p-3">
+            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={chauffeurAvailable}
+                onChange={(e) => setChauffeurAvailable(e.target.checked)}
+                className="h-4 w-4 rounded border-gray-300"
+              />
+              Ce v&eacute;hicule est disponible avec chauffeur
+            </label>
+            {chauffeurAvailable && (
+              <div className="space-y-2 pt-2">
+                <Label htmlFor="v-chauffeur-price">Suppl&eacute;ment chauffeur (MAD/jour)</Label>
+                <Input
+                  id="v-chauffeur-price"
+                  type="number"
+                  value={chauffeurPrice}
+                  onChange={(e) => setChauffeurPrice(e.target.value)}
+                  placeholder="500"
+                />
+              </div>
+            )}
+          </div>
           <div className="space-y-2">
             <Label htmlFor="v-photos">Photos de l'annonce</Label>
             <Input
@@ -3542,7 +3569,7 @@ function AddVehicleDialog({
           <Button
             type="submit"
             className="w-full text-white"
-            style={{ backgroundColor: "#B67B57" }}
+            style={{ backgroundColor: "#D97706" }}
             disabled={submitting}
           >
             {submitting ? "Ajout…" : "Ajouter le véhicule"}
@@ -3708,7 +3735,7 @@ function BookingsTab({
                       href={`/agence/contrat/${b.id}`}
                       target="_blank"
                       className="text-sm font-medium hover:underline"
-                      style={{ color: "#B67B57" }}
+                      style={{ color: "#D97706" }}
                     >
                       Contrat
                     </Link>
@@ -3717,7 +3744,7 @@ function BookingsTab({
                     <Link
                       href={`/agence/etat-des-lieux/${b.id}`}
                       className="text-sm font-medium hover:underline"
-                      style={{ color: "#B67B57" }}
+                      style={{ color: "#D97706" }}
                     >
                       Ouvrir
                     </Link>
@@ -3866,7 +3893,7 @@ function AddBookingDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="text-white" style={{ backgroundColor: "#B67B57" }}>
+        <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
           + Nouvelle réservation
         </Button>
       </DialogTrigger>
@@ -3991,7 +4018,7 @@ function AddBookingDialog({
           <Button
             type="submit"
             className="w-full text-white"
-            style={{ backgroundColor: "#B67B57" }}
+            style={{ backgroundColor: "#D97706" }}
             disabled={submitting}
           >
             {submitting ? "Création…" : "Créer la réservation"}
@@ -4110,7 +4137,7 @@ function FacturationTab({
                     <button
                       onClick={() => generateInvoice(monthKey, data.commission)}
                       className="text-sm font-medium hover:underline"
-                      style={{ color: "#B67B57" }}
+                      style={{ color: "#D97706" }}
                     >
                       Générer la facture
                     </button>

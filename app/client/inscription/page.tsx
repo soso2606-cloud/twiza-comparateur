@@ -72,6 +72,7 @@ function InscriptionForm() {
         id: data.user.id,
         name: `${formData.firstName.trim()} ${formData.lastName.trim()}`,
         phone: formData.phone.trim() || null,
+        email: formData.email.trim(),
       });
     }
 

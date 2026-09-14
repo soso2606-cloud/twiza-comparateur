@@ -1,138 +1,201 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabaseClient";
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Lock, ArrowLeft } from 'lucide-react';
+import { supabase } from '@/lib/supabaseClient';
 
-export default function AgenceSupportPage() {
+export default function NouveauMotDePassePage() {
   const router = useRouter();
-  const [agencyId, setAgencyId] = useState<string | null>(null);
-  const [agencyName, setAgencyName] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  const [reference, setReference] = useState<string | null>(null);
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [error, setError] = useState('');
+  const [linkError, setLinkError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    (async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        router.push("/agence/connexion");
+    let mounted = true;
+
+    async function handleRecoveryLink() {
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      const query = new URLSearchParams(window.location.search);
+      const errDescription =
+        hash.get('error_description') || query.get('error_description');
+      if (errDescription) {
+        setLinkError(decodeURIComponent(errDescription.replace(/\+/g, ' ')));
+        setChecking(false);
         return;
       }
-      const { data } = await supabase
-        .from("agencies")
-        .select("id, name")
-        .eq("owner_id", user.id)
-        .maybeSingle();
-      if (data) {
-        setAgencyId(data.id);
-        setAgencyName(data.name);
+
+      const code = query.get('code');
+      if (code) {
+        const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+        if (!mounted) return;
+        if (exchangeError) {
+          setLinkError(exchangeError.message);
+          setChecking(false);
+          return;
+        }
+        setReady(true);
+        setChecking(false);
+        return;
       }
-    })();
-  }, [router]);
+
+      const accessToken = hash.get('access_token');
+      const refreshToken = hash.get('refresh_token');
+      if (accessToken && refreshToken) {
+        const { error: sessionError } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+        if (!mounted) return;
+        if (sessionError) {
+          setLinkError(sessionError.message);
+          setChecking(false);
+          return;
+        }
+        setReady(true);
+        setChecking(false);
+        return;
+      }
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!mounted) return;
+      if (session) {
+        setReady(true);
+      } else {
+        setLinkError(
+          "Aucun lien de r\u00e9initialisation valide n'a \u00e9t\u00e9 d\u00e9tect\u00e9. Le lien a peut-\u00eatre expir\u00e9 (validit\u00e9 1h) ou a d\u00e9j\u00e0 \u00e9t\u00e9 utilis\u00e9."
+        );
+      }
+      setChecking(false);
+    }
+
+    handleRecoveryLink();
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (mounted && session && (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN')) {
+        setReady(true);
+        setLinkError('');
+      }
+    });
+
+    return () => {
+      mounted = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!subject.trim() || !message.trim() || !agencyId) {
-      setError("Merci de remplir tous les champs.");
+    setError('');
+    if (password.length < 6) {
+      setError('Le mot de passe doit contenir au moins 6 caract\u00e8res.');
       return;
     }
-    setSubmitting(true);
-    setError("");
-
-    const { data: refData } = await supabase.rpc("generate_ticket_reference");
-    const ref = (refData as string) ?? `TWZ-${Date.now()}`;
-
-    const { error: insertError } = await supabase.from("support_tickets").insert({
-      reference: ref,
-      source: "agence",
-      agency_id: agencyId,
-      contact_name: agencyName,
-      subject: subject.trim(),
-      message: message.trim(),
-    });
-
-    setSubmitting(false);
-
-    if (insertError) {
-      setError("\u00c9chec de l'envoi. Merci de r\u00e9essayer.");
+    if (password !== confirm) {
+      setError('Les deux mots de passe ne correspondent pas.');
       return;
     }
-
-    setReference(ref);
-    setSubject("");
-    setMessage("");
+    setLoading(true);
+    const { error: updateError } = await supabase.auth.updateUser({ password });
+    setLoading(false);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    router.push('/agence/tableau-de-bord');
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="border-b border-gray-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-3xl items-center justify-between">
-          <Link href="/agence/tableau-de-bord" className="text-lg font-bold text-[#0C2340]">
-            &larr; Retour au dashboard
-          </Link>
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col">
+      <nav className="border-b border-amber-500/10 py-6 px-6">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <button
+            onClick={() => router.push('/')}
+            className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
+          >
+            <ArrowLeft size={20} />
+            <span className="font-light">Retour</span>
+          </button>
+          <h1 className="text-2xl font-light text-amber-500">Twiza Mobility</h1>
+          <div className="w-20"></div>
         </div>
-      </header>
+      </nav>
 
-      <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-        <h1 className="text-2xl font-bold text-gray-900">Contacter le support Twiza</h1>
-        <p className="mt-2 text-gray-500">
-          Une question, un souci technique, un litige avec un client ? &Eacute;crivez-nous.
-        </p>
+      <div className="flex-1 flex items-center justify-center px-6 py-12">
+        <div className="w-full max-w-md">
+          <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8 shadow-2xl">
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-light text-white mb-2">Nouveau mot de passe</h2>
+              <p className="text-gray-400">Espace agences</p>
+            </div>
 
-        {reference ? (
-          <div className="mt-8 rounded-xl border border-green-200 bg-green-50 p-6">
-            <p className="font-medium text-green-800">
-              Votre demande a bien &eacute;t&eacute; envoy&eacute;e, l'&eacute;quipe Support Twiza s'en occupe.
-            </p>
-            <p className="mt-2 text-sm text-green-700">
-              R&eacute;f&eacute;rence : <strong>{reference}</strong>
-            </p>
-            <button
-              onClick={() => setReference(null)}
-              className="mt-4 text-sm font-medium text-green-800 underline"
-            >
-              Envoyer une autre demande
-            </button>
+            {checking ? (
+              <p className="text-center text-gray-400 text-sm">V&eacute;rification du lien...</p>
+            ) : ready ? (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div>
+                  <label className="block text-sm text-amber-500 mb-3 font-light">
+                    Nouveau mot de passe
+                  </label>
+                  <div className="relative">
+                    <Lock className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm text-amber-500 mb-3 font-light">
+                    Confirmer le mot de passe
+                  </label>
+                  <div className="relative">
+                    <Lock className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
+                    <input
+                      type="password"
+                      value={confirm}
+                      onChange={(e) => setConfirm(e.target.value)}
+                      placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
+                    />
+                  </div>
+                </div>
+
+                {error && <p className="text-red-400 text-sm">{error}</p>}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 disabled:from-gray-600 disabled:to-gray-500 text-black font-semibold py-3 rounded-lg transition shadow-lg"
+                >
+                  {loading ? 'Mise \u00e0 jour...' : 'D\u00e9finir le nouveau mot de passe'}
+                </button>
+              </form>
+            ) : (
+              <div className="space-y-4 text-center">
+                <p className="text-red-400 text-sm">
+                  {linkError || 'Ouvrez cette page depuis le lien re\u00e7u par email.'}
+                </p>
+                <button
+                  onClick={() => router.push('/agence/mot-de-passe-oublie')}
+                  className="text-amber-500 hover:text-amber-400 text-sm font-semibold transition"
+                >
+                  Redemander un lien
+                </button>
+              </div>
+            )}
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="mt-8 space-y-4 rounded-xl border border-gray-200 bg-white p-6">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Sujet</label>
-              <input
-                type="text"
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                placeholder="Ex : facture incorrecte"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Message</label>
-              <textarea
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                rows={5}
-                placeholder="D&eacute;crivez votre demande"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-              />
-            </div>
-            {error && <p className="text-sm text-red-600">{error}</p>}
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-lg bg-[#0C2340] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0a1c33] disabled:opacity-50"
-            >
-              {submitting ? "Envoi..." : "Envoyer au support"}
-            </button>
-          </form>
-        )}
-      </main>
+        </div>
+      </div>
     </div>
   );
 }

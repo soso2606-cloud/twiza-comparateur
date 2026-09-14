@@ -1,31 +1,55 @@
 'use client';
 
-import { ArrowLeft, MapPin, DollarSign, Trash2, Heart } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, MapPin, Trash2, Heart } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { supabase } from '@/lib/supabaseClient';
 
-interface Voiture {
-  id: number;
-  ville: string;
-  voiture: string;
-  agence: string;
-  prix: string;
+interface Favorite {
+  favorite_id: string;
+  vehicle_id: string;
+  brand: string;
+  model: string;
+  price_per_day: number;
+  photos: string[];
+  agency_name: string;
+  agency_city: string;
 }
 
 export default function FavorisPage() {
   const router = useRouter();
-  const [favoris, setFavoris] = useState<Voiture[]>([
-    { id: 1, ville: 'Casablanca', voiture: 'BMW 320i', agence: 'Premium Cars', prix: '2500 DH' },
-    { id: 2, ville: 'Tangier', voiture: 'Mercedes C200', agence: 'Luxury Rent', prix: '3000 DH' },
-  ]);
+  const [favorites, setFavorites] = useState<Favorite[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleRemoveFavori = (id: number) => {
-    setFavoris(favoris.filter(car => car.id !== id));
-  };
+  const loadFavorites = useCallback(async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      router.push('/client/connexion');
+      return;
+    }
+    const { data } = await supabase.rpc('my_favorites');
+    setFavorites((data as Favorite[]) ?? []);
+    setLoading(false);
+  }, [router]);
 
-  const handleReserve = (carId: number) => {
-    router.push(`/reservation?carId=${carId}`);
-  };
+  useEffect(() => {
+    loadFavorites();
+  }, [loadFavorites]);
+
+  async function removeFavorite(favoriteId: string) {
+    await supabase.from('favorites').delete().eq('id', favoriteId);
+    loadFavorites();
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center">
+        <p className="text-gray-400">Chargement...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
@@ -36,64 +60,69 @@ export default function FavorisPage() {
             className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
           >
             <ArrowLeft size={20} />
-            <span className="font-light">Retour Dashboard</span>
+            <span className="font-light">Retour</span>
           </button>
-          <h1 className="text-2xl font-light text-amber-500">Mes Favoris</h1>
-          <div></div>
+          <h1 className="text-2xl font-light text-amber-500">Mes favoris</h1>
+          <div className="w-20"></div>
         </div>
       </nav>
 
       <div className="py-12 px-6">
-        <div className="max-w-6xl mx-auto">
-          {favoris.length === 0 ? (
-            <div className="text-center py-20">
-              <Heart size={48} className="mx-auto text-amber-500 mb-4 opacity-50" />
-              <p className="text-gray-400 text-lg">Aucun favori pour le moment</p>
+        <div className="max-w-5xl mx-auto">
+          {favorites.length === 0 ? (
+            <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/10 rounded-xl p-12 text-center">
+              <Heart size={40} className="mx-auto mb-4 text-gray-600" />
+              <p className="text-gray-400 mb-4">Vous n'avez pas encore de favoris</p>
               <button
-                onClick={() => router.push('/client/tableau-de-bord')}
-                className="mt-6 text-amber-500 hover:text-amber-400"
+                onClick={() => router.push('/recherche')}
+                className="bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold px-6 py-3 rounded-lg transition"
               >
-                Retour au dashboard
+                Comparer les offres
               </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {favoris.map((car) => (
+              {favorites.map((f) => (
                 <div
-                  key={car.id}
-                  className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl overflow-hidden hover:border-amber-500/50 transition group"
+                  key={f.favorite_id}
+                  className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/10 rounded-xl overflow-hidden"
                 >
-                  <div className="bg-gradient-to-r from-amber-600/10 to-amber-500/10 p-4 border-b border-amber-500/10">
-                    <h3 className="text-xl font-semibold text-amber-500">{car.voiture}</h3>
+                  <div className="relative h-40 bg-gray-800">
+                    {f.photos?.[0] ? (
+                      <img
+                        src={f.photos[0]}
+                        alt={`${f.brand} ${f.model}`}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-gray-600">
+                        Pas de photo
+                      </div>
+                    )}
+                    <button
+                      onClick={() => removeFavorite(f.favorite_id)}
+                      className="absolute top-3 right-3 bg-black/50 hover:bg-black text-white p-2 rounded-full transition"
+                    >
+                      <Trash2 size={16} />
+                    </button>
                   </div>
-
-                  <div className="p-6 space-y-4">
-                    <div className="flex items-center space-x-2">
-                      <MapPin size={16} className="text-amber-500" />
-                      <span>{car.ville}</span>
+                  <div className="p-5">
+                    <h3 className="text-lg font-semibold text-white">
+                      {f.brand} {f.model}
+                    </h3>
+                    <div className="flex items-center gap-1 text-sm text-gray-400 mt-1">
+                      <MapPin size={14} className="text-amber-500" />
+                      {f.agency_name} &middot; {f.agency_city}
                     </div>
-
-                    <div className="flex items-center space-x-2">
-                      <span className="text-sm text-gray-400">{car.agence}</span>
-                    </div>
-
-                    <div className="flex items-center space-x-2">
-                      <DollarSign size={16} className="text-amber-500" />
-                      <span className="text-lg font-semibold text-amber-500">{car.prix}</span>
-                    </div>
-
-                    <div className="flex space-x-2 pt-4 border-t border-gray-700">
+                    <div className="flex items-center justify-between mt-4">
+                      <span className="text-amber-500 font-semibold">
+                        {f.price_per_day} DH/jour
+                      </span>
                       <button
-                        onClick={() => handleReserve(car.id)}
-                        className="flex-1 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-2 rounded-lg transition"
+                        onClick={() => router.push(`/reservation?vehicle=${f.vehicle_id}`)}
+                        className="bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold px-4 py-2 rounded-lg text-sm transition"
                       >
-                        Réserver
-                      </button>
-                      <button
-                        onClick={() => handleRemoveFavori(car.id)}
-                        className="px-4 bg-gray-800 hover:bg-red-900/30 border border-gray-700 hover:border-red-500/50 rounded-lg transition text-gray-400 hover:text-red-400"
-                      >
-                        <Trash2 size={16} />
+                        R&eacute;server
                       </button>
                     </div>
                   </div>

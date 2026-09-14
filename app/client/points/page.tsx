@@ -1,27 +1,49 @@
 'use client';
 
-import { ArrowLeft, Star, Gift, TrendingUp, Zap } from 'lucide-react';
+import { ArrowLeft, Gift } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { supabase } from '@/lib/supabaseClient';
+
+interface PointsRow {
+  total_points: number;
+  booking_id: string;
+  agency_name: string;
+  points: number;
+  earned_at: string;
+}
 
 export default function PointsPage() {
   const router = useRouter();
+  const [rows, setRows] = useState<PointsRow[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const pointsTotal = 2450;
-  const pointsNiveau = 'Or';
-  
-  const transactions = [
-    { id: 1, date: '15/09/2026', description: 'Réservation BMW 320i', points: '+150', type: 'gain' },
-    { id: 2, date: '10/09/2026', description: 'Réservation Mercedes C200', points: '+120', type: 'gain' },
-    { id: 3, date: '01/09/2026', description: 'Bonus bienvenue', points: '+300', type: 'bonus' },
-    { id: 4, date: '20/08/2026', description: 'Réduction appliquée', points: '-50', type: 'utilisé' },
-  ];
+  const loadPoints = useCallback(async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      router.push('/client/connexion');
+      return;
+    }
+    const { data } = await supabase.rpc('my_points_summary');
+    setRows((data as PointsRow[]) ?? []);
+    setLoading(false);
+  }, [router]);
 
-  const avantages = [
-    { titre: 'Réductions', description: 'Jusqu\'à 15% de réduction', icon: '🎁' },
-    { titre: 'Accès VIP', description: 'Priorité sur les voitures premium', icon: '⭐' },
-    { titre: 'Upgrades gratuits', description: 'Améliorations de véhicules', icon: '🚗' },
-    { titre: 'Support prioritaire', description: 'Support client 24/7', icon: '📞' },
-  ];
+  useEffect(() => {
+    loadPoints();
+  }, [loadPoints]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center">
+        <p className="text-gray-400">Chargement...</p>
+      </div>
+    );
+  }
+
+  const totalPoints = rows[0]?.total_points ?? 0;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
@@ -32,78 +54,50 @@ export default function PointsPage() {
             className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
           >
             <ArrowLeft size={20} />
-            <span className="font-light">Retour Dashboard</span>
+            <span className="font-light">Retour</span>
           </button>
-          <h1 className="text-2xl font-light text-amber-500">Programme Twiza Points</h1>
-          <div></div>
+          <h1 className="text-2xl font-light text-amber-500">Mes points</h1>
+          <div className="w-20"></div>
         </div>
       </nav>
 
       <div className="py-12 px-6">
-        <div className="max-w-6xl mx-auto space-y-8">
-          {/* Solde Points */}
-          <div className="bg-gradient-to-br from-amber-900/30 to-amber-800/10 border border-amber-500/30 rounded-2xl p-8">
-            <div className="grid grid-cols-3 gap-6">
-              <div className="text-center">
-                <Star className="mx-auto text-amber-500 mb-2" size={32} />
-                <p className="text-gray-400 text-sm mb-2">Points Actuels</p>
-                <p className="text-4xl font-light text-amber-500">{pointsTotal}</p>
-              </div>
-              <div className="text-center border-l border-r border-amber-500/20">
-                <Zap className="mx-auto text-amber-500 mb-2" size={32} />
-                <p className="text-gray-400 text-sm mb-2">Niveau</p>
-                <p className="text-3xl font-light text-amber-400">{pointsNiveau}</p>
-              </div>
-              <div className="text-center">
-                <TrendingUp className="mx-auto text-amber-500 mb-2" size={32} />
-                <p className="text-gray-400 text-sm mb-2">Points jusqu'au Platinum</p>
-                <p className="text-2xl font-light text-amber-500">+550</p>
-              </div>
-            </div>
-
-            {/* Barre de progression */}
-            <div className="mt-8">
-              <div className="flex justify-between text-sm text-gray-400 mb-2">
-                <span>Niveau Or</span>
-                <span>Niveau Platinum</span>
-              </div>
-              <div className="w-full bg-gray-800 rounded-full h-2">
-                <div className="bg-gradient-to-r from-amber-600 to-amber-500 h-2 rounded-full" style={{ width: '80%' }}></div>
-              </div>
-            </div>
+        <div className="max-w-3xl mx-auto">
+          <div className="bg-gradient-to-r from-amber-500 to-amber-400 rounded-2xl p-8 mb-10 text-center">
+            <Gift size={32} className="mx-auto mb-2 text-black" />
+            <p className="text-4xl font-bold text-black">{totalPoints}</p>
+            <p className="text-black/70 mt-1">points cumul&eacute;s</p>
+            <p className="text-black/60 text-sm mt-3">
+              1 point gagn&eacute; tous les 10 MAD d&eacute;pens&eacute;s, sur vos
+              r&eacute;servations confirm&eacute;es.
+            </p>
           </div>
 
-          {/* Avantages */}
-          <div>
-            <h2 className="text-2xl font-light mb-6">Vos avantages Or</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {avantages.map((avantage, idx) => (
-                <div key={idx} className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 text-center hover:border-amber-500/50 transition">
-                  <div className="text-4xl mb-3">{avantage.icon}</div>
-                  <h3 className="font-semibold text-amber-500 mb-2">{avantage.titre}</h3>
-                  <p className="text-sm text-gray-400">{avantage.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+          <h2 className="text-xl font-light mb-4">Historique</h2>
 
-          {/* Historique */}
-          <div>
-            <h2 className="text-2xl font-light mb-6">Historique des points</h2>
-            <div className="space-y-2">
-              {transactions.map((tx) => (
-                <div key={tx.id} className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/10 rounded-lg p-4 flex items-center justify-between hover:border-amber-500/30 transition">
+          {rows.length === 0 ? (
+            <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/10 rounded-xl p-8 text-center">
+              <p className="text-gray-400">
+                Aucun point pour le moment. Vos points arrivent d&egrave;s
+                qu'une agence confirme votre r&eacute;servation.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {rows.map((r) => (
+                <div
+                  key={r.booking_id}
+                  className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/10 rounded-xl p-5 flex items-center justify-between"
+                >
                   <div>
-                    <p className="text-white">{tx.description}</p>
-                    <p className="text-sm text-gray-400">{tx.date}</p>
+                    <p className="text-white font-medium">{r.agency_name}</p>
+                    <p className="text-gray-500 text-sm">{r.earned_at}</p>
                   </div>
-                  <div className={`font-semibold ${tx.type === 'gain' || tx.type === 'bonus' ? 'text-green-400' : 'text-orange-400'}`}>
-                    {tx.points}
-                  </div>
+                  <span className="text-amber-500 font-semibold">+{r.points} pts</span>
                 </div>
               ))}
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

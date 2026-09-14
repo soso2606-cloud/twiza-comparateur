@@ -1,76 +1,62 @@
-"use client";
+'use client';
 
-import Link from "next/link";
+import { ArrowLeft } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+
+const FAQS = [
+  {
+    q: 'Comment r\u00e9server un v\u00e9hicule ?',
+    a: "Choisissez une ville et vos dates sur la page d'accueil, puis s\u00e9lectionnez le v\u00e9hicule qui vous convient parmi les offres disponibles. Un compte est n\u00e9cessaire pour finaliser la r\u00e9servation.",
+  },
+  {
+    q: 'Comment annuler une r\u00e9servation ?',
+    a: "Contactez directement l'agence aupr\u00e8s de laquelle vous avez r\u00e9serv\u00e9 le v\u00e9hicule, ou passez par le bouton \"Signaler un probl\u00e8me\" dans votre espace client.",
+  },
+  {
+    q: "Je suis une agence, comment m'inscrire ?",
+    a: "Rendez-vous sur l'espace agences pour cr\u00e9er votre compte partenaire.",
+  },
+  {
+    q: 'Un probl\u00e8me ou une question ?',
+    a: 'Contactez-nous \u00e0 contact@twizamobility.ma',
+  },
+];
 
 export default function AidePage() {
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <header
-        className="px-4 py-5 sm:px-6 lg:px-8"
-        style={{ backgroundColor: "#0C2340" }}
-      >
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <Link href="/" className="text-xl font-bold text-white">
-            Twiza Mobility
-          </Link>
-          <nav className="flex items-center gap-6 text-sm text-white/70">
-            <Link href="/" className="hover:text-white">Accueil</Link>
-            <Link href="/recherche" className="hover:text-white">Offres</Link>
-            <Link href="/agence/connexion" className="hover:text-white">Agences</Link>
-            <Link href="/aide" className="hover:text-white">Aide</Link>
-          </nav>
-        </div>
-      </header>
+  const router = useRouter();
 
-      <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-bold text-gray-900">Aide & FAQ</h1>
-        <p className="mt-2 text-gray-500">
-          Retrouvez ici les réponses aux questions les plus fréquentes.
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
+      <nav className="border-b border-amber-500/10 py-6 px-6 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          <button
+            onClick={() => router.push('/')}
+            className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
+          >
+            <ArrowLeft size={20} />
+            <span className="font-light">Retour</span>
+          </button>
+          <h1 className="text-2xl font-light text-amber-500">Twiza Mobility</h1>
+          <div className="w-20"></div>
+        </div>
+      </nav>
+
+      <main className="max-w-3xl mx-auto px-6 py-16">
+        <h1 className="text-4xl font-light mb-3">Aide &amp; FAQ</h1>
+        <p className="text-gray-400 mb-12">
+          Retrouvez ici les r&eacute;ponses aux questions les plus fr&eacute;quentes.
         </p>
 
-        <div className="mt-10 space-y-6">
-          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-900">
-              Comment réserver un véhicule ?
-            </h2>
-            <p className="mt-2 text-sm text-gray-600">
-              Choisissez une ville et vos dates sur la page d'accueil, puis
-              sélectionnez le véhicule qui vous convient parmi les offres
-              disponibles.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-900">
-              Comment annuler une réservation ?
-            </h2>
-            <p className="mt-2 text-sm text-gray-600">
-              Contactez directement l'agence auprès de laquelle vous avez
-              réservé le véhicule.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-900">
-              Je suis une agence, comment m'inscrire ?
-            </h2>
-            <p className="mt-2 text-sm text-gray-600">
-              Rendez-vous sur{" "}
-              <Link href="/agence/connexion" className="text-blue-600 underline">
-                l'espace agences
-              </Link>{" "}
-              pour créer votre compte partenaire.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-900">
-              Un problème ou une question ?
-            </h2>
-            <p className="mt-2 text-sm text-gray-600">
-              Contactez-nous à l'adresse : contact@twiza-mobility.com
-            </p>
-          </div>
+        <div className="space-y-4">
+          {FAQS.map((item) => (
+            <div
+              key={item.q}
+              className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/10 rounded-xl p-6"
+            >
+              <h2 className="text-lg font-semibold text-white">{item.q}</h2>
+              <p className="mt-2 text-sm text-gray-400 leading-relaxed">{item.a}</p>
+            </div>
+          ))}
         </div>
       </main>
     </div>

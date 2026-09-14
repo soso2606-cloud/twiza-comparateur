@@ -58,12 +58,55 @@ function RechercheContent() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [agencies, setAgencies] = useState<Record<string, Agency>>({});
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       setIsLoggedIn(!!data.user);
+      if (data.user) {
+        supabase
+          .from('favorites')
+          .select('vehicle_id')
+          .then(({ data: favData }) => {
+            setFavoriteIds(new Set((favData ?? []).map((f) => f.vehicle_id)));
+          });
+      }
     });
   }, []);
+
+  async function toggleFavorite(vehicleId: string) {
+    if (!isLoggedIn) {
+      router.push(
+        `/client/connexion?redirect=${encodeURIComponent(
+          `/recherche?city=${city}&pickup=${startDate}&return=${endDate}`
+        )}`
+      );
+      return;
+    }
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return;
+
+    if (favoriteIds.has(vehicleId)) {
+      await supabase
+        .from('favorites')
+        .delete()
+        .eq('client_id', user.id)
+        .eq('vehicle_id', vehicleId);
+      setFavoriteIds((prev) => {
+        const next = new Set(prev);
+        next.delete(vehicleId);
+        return next;
+      });
+    } else {
+      await supabase.from('favorites').insert({
+        client_id: user.id,
+        vehicle_id: vehicleId,
+      });
+      setFavoriteIds((prev) => new Set(prev).add(vehicleId));
+    }
+  }
 
   async function runSearch(cityValue: string, start: string, end: string) {
     setLoading(true);
@@ -256,8 +299,15 @@ function RechercheContent() {
                             Pas de photo
                           </div>
                         )}
-                        <button className="absolute top-3 right-3 bg-black/50 hover:bg-black text-white p-2 rounded-full transition">
-                          <Heart size={20} />
+                        <button
+                          onClick={() => toggleFavorite(vehicle.id)}
+                          className="absolute top-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-black"
+                        >
+                          <Heart
+                            size={22}
+                            fill={favoriteIds.has(vehicle.id) ? '#f59e0b' : 'none'}
+                            className={favoriteIds.has(vehicle.id) ? 'text-amber-500' : 'text-white'}
+                          />
                         </button>
                       </div>
 

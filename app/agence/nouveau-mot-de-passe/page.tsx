@@ -1,18 +1,16 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabaseClient";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Lock, ArrowLeft } from 'lucide-react';
+import { supabase } from '@/lib/supabaseClient';
 
 export default function NouveauMotDePassePage() {
   const router = useRouter();
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [error, setError] = useState("");
-  const [linkError, setLinkError] = useState("");
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [error, setError] = useState('');
+  const [linkError, setLinkError] = useState('');
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
   const [checking, setChecking] = useState(true);
@@ -21,27 +19,22 @@ export default function NouveauMotDePassePage() {
     let mounted = true;
 
     async function handleRecoveryLink() {
-      // 1) Supabase can report an error directly in the URL (expired link,
-      // already used, redirect URL not whitelisted, etc). Surface it instead
-      // of silently failing.
-      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
       const query = new URLSearchParams(window.location.search);
       const errDescription =
-        hash.get("error_description") || query.get("error_description");
+        hash.get('error_description') || query.get('error_description');
       if (errDescription) {
-        setLinkError(decodeURIComponent(errDescription.replace(/\+/g, " ")));
+        setLinkError(decodeURIComponent(errDescription.replace(/\+/g, ' ')));
         setChecking(false);
         return;
       }
 
-      // 2) PKCE flow: URL looks like ?code=xxxx and must be exchanged
-      // explicitly for a session.
-      const code = query.get("code");
+      const code = query.get('code');
       if (code) {
-        const { error } = await supabase.auth.exchangeCodeForSession(code);
+        const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
         if (!mounted) return;
-        if (error) {
-          setLinkError(error.message);
+        if (exchangeError) {
+          setLinkError(exchangeError.message);
           setChecking(false);
           return;
         }
@@ -50,19 +43,16 @@ export default function NouveauMotDePassePage() {
         return;
       }
 
-      // 3) Implicit flow: tokens arrive in the URL hash and should already
-      // have been picked up automatically by the client (detectSessionInUrl).
-      // We still check explicitly rather than trusting a silent race.
-      const accessToken = hash.get("access_token");
-      const refreshToken = hash.get("refresh_token");
+      const accessToken = hash.get('access_token');
+      const refreshToken = hash.get('refresh_token');
       if (accessToken && refreshToken) {
-        const { error } = await supabase.auth.setSession({
+        const { error: sessionError } = await supabase.auth.setSession({
           access_token: accessToken,
           refresh_token: refreshToken,
         });
         if (!mounted) return;
-        if (error) {
-          setLinkError(error.message);
+        if (sessionError) {
+          setLinkError(sessionError.message);
           setChecking(false);
           return;
         }
@@ -71,8 +61,6 @@ export default function NouveauMotDePassePage() {
         return;
       }
 
-      // 4) Fallback: maybe a session already exists (e.g. page reloaded
-      // after the token was already consumed once).
       const {
         data: { session },
       } = await supabase.auth.getSession();
@@ -81,7 +69,7 @@ export default function NouveauMotDePassePage() {
         setReady(true);
       } else {
         setLinkError(
-          "Aucun lien de réinitialisation valide n'a été détecté. Le lien a peut-être expiré (validité 1h) ou a déjà été utilisé."
+          "Aucun lien de r\u00e9initialisation valide n'a \u00e9t\u00e9 d\u00e9tect\u00e9. Le lien a peut-\u00eatre expir\u00e9 (validit\u00e9 1h) ou a d\u00e9j\u00e0 \u00e9t\u00e9 utilis\u00e9."
         );
       }
       setChecking(false);
@@ -90,9 +78,9 @@ export default function NouveauMotDePassePage() {
     handleRecoveryLink();
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (mounted && session && (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN")) {
+      if (mounted && session && (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN')) {
         setReady(true);
-        setLinkError("");
+        setLinkError('');
       }
     });
 
@@ -104,90 +92,110 @@ export default function NouveauMotDePassePage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError("");
+    setError('');
     if (password.length < 6) {
-      setError("Le mot de passe doit contenir au moins 6 caractères.");
+      setError('Le mot de passe doit contenir au moins 6 caract\u00e8res.');
       return;
     }
     if (password !== confirm) {
-      setError("Les deux mots de passe ne correspondent pas.");
+      setError('Les deux mots de passe ne correspondent pas.');
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error: updateError } = await supabase.auth.updateUser({ password });
     setLoading(false);
-    if (error) {
-      setError(error.message);
+    if (updateError) {
+      setError(updateError.message);
       return;
     }
-    router.push("/agence/tableau-de-bord");
+    router.push('/agence/tableau-de-bord');
   }
 
   return (
-    <div
-      className="flex min-h-screen items-center justify-center px-4 py-12"
-      style={{ backgroundColor: "#0C2340" }}
-    >
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-900">Nouveau mot de passe</h1>
-          <p className="mt-1 text-sm text-gray-500">Twiza Mobility — Espace agences</p>
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col">
+      <nav className="border-b border-amber-500/10 py-6 px-6">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <button
+            onClick={() => router.push('/')}
+            className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
+          >
+            <ArrowLeft size={20} />
+            <span className="font-light">Retour</span>
+          </button>
+          <h1 className="text-2xl font-light text-amber-500">Twiza Mobility</h1>
+          <div className="w-20"></div>
         </div>
+      </nav>
 
-        {checking ? (
-          <p className="text-center text-sm text-gray-500">Vérification du lien…</p>
-        ) : ready ? (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="new-password">Nouveau mot de passe</Label>
-              <Input
-                id="new-password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+      <div className="flex-1 flex items-center justify-center px-6 py-12">
+        <div className="w-full max-w-md">
+          <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8 shadow-2xl">
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-light text-white mb-2">Nouveau mot de passe</h2>
+              <p className="text-gray-400">Espace agences</p>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirm-password">Confirmer le mot de passe</Label>
-              <Input
-                id="confirm-password"
-                type="password"
-                placeholder="••••••••"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-              />
-            </div>
-            {error && (
-              <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
-                {error}
-              </p>
+
+            {checking ? (
+              <p className="text-center text-gray-400 text-sm">V&eacute;rification du lien...</p>
+            ) : ready ? (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div>
+                  <label className="block text-sm text-amber-500 mb-3 font-light">
+                    Nouveau mot de passe
+                  </label>
+                  <div className="relative">
+                    <Lock className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm text-amber-500 mb-3 font-light">
+                    Confirmer le mot de passe
+                  </label>
+                  <div className="relative">
+                    <Lock className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
+                    <input
+                      type="password"
+                      value={confirm}
+                      onChange={(e) => setConfirm(e.target.value)}
+                      placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
+                    />
+                  </div>
+                </div>
+
+                {error && <p className="text-red-400 text-sm">{error}</p>}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 disabled:from-gray-600 disabled:to-gray-500 text-black font-semibold py-3 rounded-lg transition shadow-lg"
+                >
+                  {loading ? 'Mise \u00e0 jour...' : 'D\u00e9finir le nouveau mot de passe'}
+                </button>
+              </form>
+            ) : (
+              <div className="space-y-4 text-center">
+                <p className="text-red-400 text-sm">
+                  {linkError || 'Ouvrez cette page depuis le lien re\u00e7u par email.'}
+                </p>
+                <button
+                  onClick={() => router.push('/agence/mot-de-passe-oublie')}
+                  className="text-amber-500 hover:text-amber-400 text-sm font-semibold transition"
+                >
+                  Redemander un lien
+                </button>
+              </div>
             )}
-            <Button
-              type="submit"
-              className="w-full text-white"
-              style={{ backgroundColor: "#B67B57" }}
-              disabled={loading}
-            >
-              {loading ? "Mise à jour…" : "Définir le nouveau mot de passe"}
-            </Button>
-          </form>
-        ) : (
-          <div className="space-y-4 text-center">
-            <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
-              {linkError || "Ouvrez cette page depuis le lien reçu par email."}
-            </p>
-            <a
-              href="/agence/mot-de-passe-oublie"
-              className="block text-sm font-medium hover:underline"
-              style={{ color: "#B67B57" }}
-            >
-              Redemander un lien
-            </a>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
 }
-

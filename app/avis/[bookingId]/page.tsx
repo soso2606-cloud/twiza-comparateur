@@ -1,50 +1,117 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Star } from 'lucide-react';
+import { ArrowLeft, Star, CheckCircle2 } from 'lucide-react';
+import { supabase } from '@/lib/supabaseClient';
+
+interface Booking {
+  id: string;
+  agency_id: string;
+  agency_name: string;
+}
 
 export default function AvisPage() {
   const router = useRouter();
   const params = useParams();
-  const bookingId = params?.bookingId ?? '1';
+  const bookingId = params?.bookingId as string;
 
-  const [activeTab, setActiveTab] = useState<'voiture' | 'agence'>('voiture');
+  const [booking, setBooking] = useState<Booking | null>(null);
+  const [clientName, setClientName] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [note, setNote] = useState(5);
+  const [commentaire, setCommentaire] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState('');
 
-  // Avis Voiture
-  const [avisVoiture, setAvisVoiture] = useState({
-    note: 5,
-    commentaire: '',
-  });
+  useEffect(() => {
+    (async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        router.push('/client/connexion');
+        return;
+      }
 
-  // Avis Agence
-  const [avisAgence, setAvisAgence] = useState({
-    note: 5,
-    commentaire: '',
-  });
+      const { data: clientData } = await supabase
+        .from('clients')
+        .select('name')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (clientData) setClientName(clientData.name);
 
-  const handleSubmitVoiture = async (e: React.FormEvent) => {
+      // my_bookings() ne renvoie que les reservations du client
+      // connecte -- impossible de laisser un avis sur la reservation
+      // de quelqu'un d'autre.
+      const { data: bookings } = await supabase.rpc('my_bookings');
+      const match = (bookings ?? []).find((b: { id: string }) => b.id === bookingId);
+
+      if (match) {
+        setBooking({
+          id: match.id,
+          agency_id: match.agency_id,
+          agency_name: match.agency_name,
+        });
+      }
+      setLoading(false);
+    })();
+  }, [bookingId, router]);
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!booking) return;
     setSubmitting(true);
+    setError('');
 
-    setTimeout(() => {
-      alert('✅ Avis sur la voiture sauvegardé!');
-      setAvisVoiture({ note: 5, commentaire: '' });
-      setSubmitting(false);
-    }, 1000);
-  };
+    const { error: insertError } = await supabase.from('reviews').insert({
+      agency_id: booking.agency_id,
+      customer_name: clientName || 'Client',
+      rating: note,
+      comment: commentaire.trim() || null,
+    });
 
-  const handleSubmitAgence = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
+    setSubmitting(false);
+    if (insertError) {
+      setError(insertError.message);
+    } else {
+      setSuccess(true);
+    }
+  }
 
-    setTimeout(() => {
-      alert('✅ Avis sur l\'agence sauvegardé!');
-      setAvisAgence({ note: 5, commentaire: '' });
-      setSubmitting(false);
-    }, 1000);
-  };
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center">
+        <p className="text-gray-400">Chargement...</p>
+      </div>
+    );
+  }
+
+  if (!booking) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center">
+        <p className="text-gray-400">R&eacute;servation introuvable.</p>
+      </div>
+    );
+  }
+
+  if (success) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center px-6">
+        <div className="text-center max-w-md">
+          <CheckCircle2 size={56} className="text-green-500 mx-auto mb-6" />
+          <h2 className="text-2xl font-light mb-3">Merci pour votre avis !</h2>
+          <button
+            onClick={() => router.push('/client/tableau-de-bord')}
+            className="mt-4 bg-gradient-to-r from-amber-600 to-amber-500 text-black font-semibold px-6 py-3 rounded-lg transition"
+          >
+            Retour &agrave; mes r&eacute;servations
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
@@ -64,136 +131,54 @@ export default function AvisPage() {
 
       <div className="py-12 px-6">
         <div className="max-w-2xl mx-auto">
-          <div className="flex space-x-4 mb-8 border-b border-amber-500/20">
-            <button
-              onClick={() => setActiveTab('voiture')}
-              className={`pb-4 px-4 font-light transition ${
-                activeTab === 'voiture'
-                  ? 'text-amber-500 border-b-2 border-amber-500'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              Avis sur la voiture
-            </button>
-            <button
-              onClick={() => setActiveTab('agence')}
-              className={`pb-4 px-4 font-light transition ${
-                activeTab === 'agence'
-                  ? 'text-amber-500 border-b-2 border-amber-500'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              Avis sur l'agence
-            </button>
+          <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8">
+            <h2 className="text-2xl font-light mb-8">
+              Votre exp&eacute;rience avec {booking.agency_name} ?
+            </h2>
+
+            <form onSubmit={handleSubmit} className="space-y-8">
+              <div>
+                <label className="block text-sm text-amber-500 mb-4 font-light">NOTE</label>
+                <div className="flex space-x-4">
+                  {[1, 2, 3, 4, 5].map((num) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => setNote(num)}
+                      className={`transition ${
+                        note >= num ? 'text-amber-400' : 'text-gray-600 hover:text-amber-500'
+                      }`}
+                    >
+                      <Star size={32} fill={note >= num ? 'currentColor' : 'none'} />
+                    </button>
+                  ))}
+                </div>
+                <p className="text-gray-400 text-sm mt-2">Note : {note}/5</p>
+              </div>
+
+              <div>
+                <label className="block text-sm text-amber-500 mb-3 font-light">
+                  COMMENTAIRE (facultatif)
+                </label>
+                <textarea
+                  value={commentaire}
+                  onChange={(e) => setCommentaire(e.target.value)}
+                  placeholder="Partagez votre exp&eacute;rience..."
+                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 resize-none h-32"
+                />
+              </div>
+
+              {error && <p className="text-red-400 text-sm">{error}</p>}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition disabled:opacity-50"
+              >
+                {submitting ? 'Envoi en cours...' : 'Valider mon avis'}
+              </button>
+            </form>
           </div>
-
-          {activeTab === 'voiture' && (
-            <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8">
-              <h2 className="text-2xl font-light mb-8">Comment s'est déroulée votre expérience avec la voiture?</h2>
-
-              <form onSubmit={handleSubmitVoiture} className="space-y-8">
-                <div>
-                  <label className="block text-sm text-amber-500 mb-4 font-light">ÉTAT GÉNÉRAL DE LA VOITURE</label>
-                  <div className="flex space-x-4">
-                    {[1, 2, 3, 4, 5].map((num) => (
-                      <button
-                        key={num}
-                        type="button"
-                        onClick={() => setAvisVoiture({ ...avisVoiture, note: num })}
-                        className={`transition ${
-                          avisVoiture.note >= num
-                            ? 'text-amber-400'
-                            : 'text-gray-600 hover:text-amber-500'
-                        }`}
-                      >
-                        <Star size={32} fill={avisVoiture.note >= num ? 'currentColor' : 'none'} />
-                      </button>
-                    ))}
-                  </div>
-                  <p className="text-gray-400 text-sm mt-2">Note: {avisVoiture.note}/5</p>
-                </div>
-
-                <div className="bg-gray-800/30 rounded-lg p-4 space-y-3 text-sm text-gray-300">
-                  <p>✓ État général et propreté</p>
-                  <p>✓ Confort et équipements</p>
-                  <p>✓ Kilométrage et consommation</p>
-                  <p>✓ Problèmes techniques</p>
-                </div>
-
-                <div>
-                  <label className="block text-sm text-amber-500 mb-3 font-light">COMMENTAIRE (facultatif)</label>
-                  <textarea
-                    value={avisVoiture.commentaire}
-                    onChange={(e) => setAvisVoiture({ ...avisVoiture, commentaire: e.target.value })}
-                    placeholder="Partagez votre expérience..."
-                    className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 resize-none h-32"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition disabled:opacity-50"
-                >
-                  {submitting ? 'Envoi en cours...' : 'Valider mon avis'}
-                </button>
-              </form>
-            </div>
-          )}
-
-          {activeTab === 'agence' && (
-            <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8">
-              <h2 className="text-2xl font-light mb-8">Comment s'est déroulée votre expérience avec l'agence?</h2>
-
-              <form onSubmit={handleSubmitAgence} className="space-y-8">
-                <div>
-                  <label className="block text-sm text-amber-500 mb-4 font-light">ÉVALUATION DE L'AGENCE</label>
-                  <div className="flex space-x-4">
-                    {[1, 2, 3, 4, 5].map((num) => (
-                      <button
-                        key={num}
-                        type="button"
-                        onClick={() => setAvisAgence({ ...avisAgence, note: num })}
-                        className={`transition ${
-                          avisAgence.note >= num
-                            ? 'text-amber-400'
-                            : 'text-gray-600 hover:text-amber-500'
-                        }`}
-                      >
-                        <Star size={32} fill={avisAgence.note >= num ? 'currentColor' : 'none'} />
-                      </button>
-                    ))}
-                  </div>
-                  <p className="text-gray-400 text-sm mt-2">Note: {avisAgence.note}/5</p>
-                </div>
-
-                <div className="bg-gray-800/30 rounded-lg p-4 space-y-3 text-sm text-gray-300">
-                  <p>✓ Accueil et disponibilité</p>
-                  <p>✓ Professionnalisme du propriétaire</p>
-                  <p>✓ Respect des horaires</p>
-                  <p>✓ Attitude générale et service</p>
-                </div>
-
-                <div>
-                  <label className="block text-sm text-amber-500 mb-3 font-light">COMMENTAIRE (facultatif)</label>
-                  <textarea
-                    value={avisAgence.commentaire}
-                    onChange={(e) => setAvisAgence({ ...avisAgence, commentaire: e.target.value })}
-                    placeholder="Partagez votre expérience..."
-                    className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 resize-none h-32"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition disabled:opacity-50"
-                >
-                  {submitting ? 'Envoi en cours...' : 'Valider mon avis'}
-                </button>
-              </form>
-            </div>
-          )}
         </div>
       </div>
     </div>

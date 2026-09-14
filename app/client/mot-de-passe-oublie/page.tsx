@@ -1,97 +1,112 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import Link from "next/link";
+import { Mail, ArrowLeft } from 'lucide-react';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { supabase } from '@/lib/supabaseClient';
 
 export default function ClientMotDePasseOubliePage() {
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState("");
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError("");
+    setError('');
     if (!email) {
-      setError("Veuillez saisir votre adresse email.");
+      setError('Veuillez saisir votre adresse email.');
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + "/client/nouveau-mot-de-passe",
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + '/client/nouveau-mot-de-passe',
     });
     setLoading(false);
-    if (error) {
-      setError(error.message);
+    if (resetError) {
+      setError(resetError.message);
       return;
     }
     setSent(true);
   }
 
   return (
-    <div
-      className="flex min-h-screen items-center justify-center px-4 py-12"
-      style={{ backgroundColor: "#10312B" }}
-    >
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-900">Mot de passe oubli&eacute;</h1>
-          <p className="mt-1 text-sm text-gray-500">Twiza Mobility &mdash; Mon espace client</p>
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col">
+      <nav className="border-b border-amber-500/10 py-6 px-6">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <button
+            onClick={() => router.push('/')}
+            className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
+          >
+            <ArrowLeft size={20} />
+            <span className="font-light">Retour</span>
+          </button>
+          <h1 className="text-2xl font-light text-amber-500">Twiza Mobility</h1>
+          <div className="w-20"></div>
         </div>
+      </nav>
 
-        {sent ? (
-          <div className="space-y-6 text-center">
-            <p className="text-sm text-gray-600">
-              Si un compte existe avec cette adresse email, un lien de
-              r&eacute;initialisation vient de vous &ecirc;tre envoy&eacute;.
-            </p>
-            <Link
-              href="/client/connexion"
-              className="block text-sm font-medium hover:underline"
-              style={{ color: "#A8552E" }}
-            >
-              Retour &agrave; la connexion
-            </Link>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="reset-email">Email</Label>
-              <Input
-                id="reset-email"
-                type="email"
-                placeholder="vous@exemple.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+      <div className="flex-1 flex items-center justify-center px-6 py-12">
+        <div className="w-full max-w-md">
+          <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8 shadow-2xl">
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-light text-white mb-2">Mot de passe oubli&eacute;</h2>
+              <p className="text-gray-400">Mon espace client</p>
             </div>
-            {error && (
-              <p className="text-sm font-medium" style={{ color: "#A8552E" }}>
-                {error}
-              </p>
+
+            {sent ? (
+              <div className="space-y-6 text-center">
+                <p className="text-gray-400 text-sm">
+                  Si un compte existe avec cette adresse email, un lien de
+                  r&eacute;initialisation vient de vous &ecirc;tre envoy&eacute;.
+                </p>
+                <button
+                  onClick={() => router.push('/client/connexion')}
+                  className="text-amber-500 hover:text-amber-400 text-sm font-semibold transition"
+                >
+                  Retour &agrave; la connexion
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div>
+                  <label className="block text-sm text-amber-500 mb-3 font-light">Email</label>
+                  <div className="relative">
+                    <Mail className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="vous@exemple.com"
+                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
+                    />
+                  </div>
+                </div>
+
+                {error && <p className="text-red-400 text-sm">{error}</p>}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 disabled:from-gray-600 disabled:to-gray-500 text-black font-semibold py-3 rounded-lg transition shadow-lg"
+                >
+                  {loading ? 'Envoi...' : 'Envoyer le lien'}
+                </button>
+
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={() => router.push('/client/connexion')}
+                    className="text-gray-400 hover:text-white text-sm transition"
+                  >
+                    Retour &agrave; la connexion
+                  </button>
+                </div>
+              </form>
             )}
-            <Button
-              type="submit"
-              className="w-full text-white"
-              style={{ backgroundColor: "#C89B3C" }}
-              disabled={loading}
-            >
-              {loading ? "Envoi..." : "Envoyer le lien"}
-            </Button>
-            <div className="text-right">
-              <Link
-                href="/client/connexion"
-                className="text-sm text-gray-500 hover:text-gray-700"
-              >
-                Retour &agrave; la connexion
-              </Link>
-            </div>
-          </form>
-        )}
+          </div>
+        </div>
       </div>
     </div>
   );
