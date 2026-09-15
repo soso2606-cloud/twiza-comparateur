@@ -3,9 +3,26 @@
 import { MapPin, Clock, Shield, Zap, ArrowRight, Star, MessageCircle, ChevronDown, Menu, X } from 'lucide-react';
 import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import DateRangePicker from '@/components/DateRangePicker';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
+
+const CITIES = [
+  'Casablanca',
+  'Rabat',
+  'Sal\u00e9',
+  'T\u00e9mara',
+  'Marrakech',
+  'F\u00e8s',
+  'Agadir',
+  'Tanger',
+  'Mekn\u00e8s',
+  'Oujda',
+];
 
 export default function HomePage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
@@ -54,60 +71,61 @@ export default function HomePage() {
           >
             Twiza Mobility
           </button>
-          <div className="hidden md:flex items-center space-x-8 text-sm">
+          <div className="hidden md:flex items-center space-x-6 text-sm">
             <button 
               onClick={() => scrollToSection(heroRef)}
               className="text-gray-400 hover:text-amber-500 transition"
             >
-              Accueil
+              {t('nav_home')}
             </button>
             <button 
               onClick={() => scrollToSection(howItWorksRef)}
               className="text-gray-400 hover:text-amber-500 transition"
             >
-              Comment ça marche
+              {t('nav_how')}
             </button>
             <button 
               onClick={() => scrollToSection(testimonialsRef)}
               className="text-gray-400 hover:text-amber-500 transition"
             >
-              Avis
+              {t('nav_reviews')}
             </button>
             <button 
               onClick={() => router.push('/prestige')}
               className="text-gray-400 hover:text-amber-500 transition"
             >
-              Prestige
+              {t('nav_prestige')}
             </button>
             <button 
               onClick={() => router.push('/carte-cadeau')}
               className="text-gray-400 hover:text-amber-500 transition"
             >
-              Carte cadeau
+              {t('nav_gift_card')}
             </button>
             <button 
               onClick={() => router.push('/carriere')}
               className="text-gray-400 hover:text-amber-500 transition"
             >
-              Carri&egrave;re
+              {t('nav_career')}
             </button>
             <button 
               onClick={() => router.push('/aide')}
               className="text-gray-400 hover:text-amber-500 transition"
             >
-              Aide
+              {t('nav_help')}
             </button>
+            <LanguageSwitcher />
             <button 
               onClick={() => router.push('/agence/connexion')}
               className="border border-amber-500/40 text-amber-500 hover:bg-amber-500/10 font-semibold px-5 py-2 rounded-lg transition"
             >
-              Devenir partenaire
+              {t('nav_become_partner')}
             </button>
             <button 
               onClick={() => router.push('/client/connexion')}
               className="bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold px-6 py-2 rounded-lg transition"
             >
-              Connexion
+              {t('nav_client_login')}
             </button>
           </div>
 
@@ -125,56 +143,59 @@ export default function HomePage() {
               onClick={() => { scrollToSection(heroRef); setMobileMenuOpen(false); }}
               className="text-left text-gray-400 hover:text-amber-500 transition"
             >
-              Accueil
+              {t('nav_home')}
             </button>
             <button
               onClick={() => { scrollToSection(howItWorksRef); setMobileMenuOpen(false); }}
               className="text-left text-gray-400 hover:text-amber-500 transition"
             >
-              Comment &ccedil;a marche
+              {t('nav_how')}
             </button>
             <button
               onClick={() => { scrollToSection(testimonialsRef); setMobileMenuOpen(false); }}
               className="text-left text-gray-400 hover:text-amber-500 transition"
             >
-              Avis
+              {t('nav_reviews')}
             </button>
             <button
               onClick={() => router.push('/prestige')}
               className="text-left text-gray-400 hover:text-amber-500 transition"
             >
-              Prestige
+              {t('nav_prestige')}
             </button>
             <button
               onClick={() => router.push('/carte-cadeau')}
               className="text-left text-gray-400 hover:text-amber-500 transition"
             >
-              Carte cadeau
+              {t('nav_gift_card')}
             </button>
             <button
               onClick={() => router.push('/carriere')}
               className="text-left text-gray-400 hover:text-amber-500 transition"
             >
-              Carri&egrave;re
+              {t('nav_career')}
             </button>
             <button
               onClick={() => router.push('/aide')}
               className="text-left text-gray-400 hover:text-amber-500 transition"
             >
-              Aide
+              {t('nav_help')}
             </button>
+            <div className="pt-2 border-t border-amber-500/10">
+              <LanguageSwitcher mobile />
+            </div>
             <div className="pt-2 border-t border-amber-500/10 flex flex-col space-y-3">
               <button
                 onClick={() => router.push('/agence/connexion')}
                 className="border border-amber-500/40 text-amber-500 hover:bg-amber-500/10 font-semibold px-5 py-2.5 rounded-lg transition text-center"
               >
-                Devenir partenaire
+                {t('nav_become_partner')}
               </button>
               <button
                 onClick={() => router.push('/client/connexion')}
                 className="bg-gradient-to-r from-amber-600 to-amber-500 text-black font-semibold px-6 py-2.5 rounded-lg transition text-center"
               >
-                Connexion
+                {t('nav_client_login')}
               </button>
             </div>
           </div>
@@ -189,54 +210,44 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto relative z-10">
           <div className="text-center mb-12">
             <span className="inline-block text-sm font-light text-amber-500 bg-amber-500/10 px-4 py-2 rounded-full border border-amber-500/20 mb-6">
-              Réseau Twiza — agences indépendantes vérifiées
+              {t('hero_badge')}
             </span>
             <h2 className="text-6xl md:text-7xl font-light text-white mb-6 leading-tight">
-              Trouvez votre voiture,<br />
-              <span className="text-amber-500">partout au Maroc.</span>
+              {t('hero_title_1')}<br />
+              <span className="text-amber-500">{t('hero_title_2')}</span>
             </h2>
             <p className="text-xl text-gray-400 max-w-2xl mx-auto mb-12">
-              Comparez les meilleurs tarifs auprès de nos agences partenaires. Réservez en quelques minutes et roulez l'esprit tranquille.
+              {t('hero_subtitle')}
             </p>
           </div>
 
           {/* Search Form */}
           <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8 max-w-4xl mx-auto mb-16 shadow-2xl">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
               <div>
-                <label className="block text-sm text-amber-500 mb-3">VILLE</label>
+                <label className="block text-sm text-amber-500 mb-3">{t('hero_city_label')}</label>
                 <select 
                   value={searchCity}
                   onChange={(e) => setSearchCity(e.target.value)}
                   className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
                 >
-                  <option value="">Choisir une ville</option>
-                  <option value="rabat">Rabat</option>
-                  <option value="casablanca">Casablanca</option>
-                  <option value="marrakech">Marrakech</option>
-                  <option value="fes">Fes</option>
-                  <option value="agadir">Agadir</option>
-                  <option value="tangier">Tangier</option>
-                  <option value="meknes">Meknes</option>
-                  <option value="kenitra">Kenitra</option>
+                  <option value="">{t('hero_city_placeholder')}</option>
+                  {CITIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
-                <label className="block text-sm text-amber-500 mb-3">RÉCUPÉRATION</label>
-                <input 
-                  type="datetime-local" 
-                  value={searchPickup}
-                  onChange={(e) => setSearchPickup(e.target.value)}
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-amber-500 mb-3">RETOUR</label>
-                <input 
-                  type="datetime-local" 
-                  value={searchReturn}
-                  onChange={(e) => setSearchReturn(e.target.value)}
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+                <label className="block text-sm text-amber-500 mb-3">{t('hero_dates_label')}</label>
+                <DateRangePicker
+                  startDate={searchPickup}
+                  endDate={searchReturn}
+                  onChange={(start, end) => {
+                    setSearchPickup(start);
+                    setSearchReturn(end);
+                  }}
                 />
               </div>
             </div>
@@ -244,7 +255,7 @@ export default function HomePage() {
               onClick={handleSearch}
               className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-4 rounded-lg transition shadow-lg"
             >
-              Comparer les offres
+              {t('hero_search_button')}
             </button>
           </div>
 
@@ -252,15 +263,15 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-3xl mx-auto">
             <div className="text-center">
               <div className="text-3xl font-light text-amber-500 mb-2">24+</div>
-              <div className="text-sm text-gray-400">Agences partenaires</div>
+              <div className="text-sm text-gray-400">{t('hero_stat_agencies')}</div>
             </div>
             <div className="text-center border-l border-r border-gray-700">
               <div className="text-3xl font-light text-amber-500 mb-2">1000+</div>
-              <div className="text-sm text-gray-400">Réservations réussies</div>
+              <div className="text-sm text-gray-400">{t('hero_stat_bookings')}</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-light text-amber-500 mb-2">4.6★</div>
-              <div className="text-sm text-gray-400">Satisfaction clients</div>
+              <div className="text-3xl font-light text-amber-500 mb-2">4.6&#9733;</div>
+              <div className="text-sm text-gray-400">{t('hero_stat_rating')}</div>
             </div>
           </div>
         </div>
@@ -270,7 +281,7 @@ export default function HomePage() {
       <section className="py-20 px-6 bg-gray-900/50">
         <div className="max-w-6xl mx-auto">
           <h3 className="text-4xl font-light text-center mb-16">
-            Trouvez le type de voiture <span className="text-amber-500">qui vous convient</span>
+            {t('categories_title')}
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -306,18 +317,18 @@ export default function HomePage() {
               },
               {
                 icon: Clock,
-                title: 'Réservation en 2 min',
-                desc: 'Processus simple et rapide directement depuis votre téléphone'
+                title: t('trust_fast_title'),
+                desc: t('trust_fast_desc')
               },
               {
                 icon: Shield,
-                title: 'Agences vérifiées',
-                desc: 'Tous nos partenaires sont certifiés et assurés'
+                title: t('trust_verified_title'),
+                desc: t('trust_verified_desc')
               },
               {
                 icon: Zap,
-                title: 'Meilleurs prix',
-                desc: 'Comparez et trouvez les meilleures offres en temps réel'
+                title: t('trust_price_title'),
+                desc: t('trust_price_desc')
               }
             ].map((feature, idx) => {
               const Icon = feature.icon;
@@ -359,7 +370,7 @@ export default function HomePage() {
       <section ref={howItWorksRef} className="py-20 px-6">
         <div className="max-w-6xl mx-auto">
           <h3 className="text-4xl font-light text-center mb-16">
-            Comment ça <span className="text-amber-500">marche</span>
+            {t('how_title_1')} <span className="text-amber-500">{t('how_title_2')}</span>
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -628,10 +639,10 @@ export default function HomePage() {
 
           <div className="border-t border-gray-800 pt-8">
             <div className="flex flex-col md:flex-row justify-between items-center text-gray-400 text-sm space-y-4 md:space-y-0">
-              <p>&copy; 2026 Twiza Mobility. Tous droits réservés.</p>
+              <p>&copy; 2026 Twiza Mobility. {t('footer_rights')}</p>
               <div className="flex space-x-6">
-                <a href="/conditions-generales" className="hover:text-amber-500 transition">Conditions</a>
-                <a href="/politique-confidentialite" className="hover:text-amber-500 transition">Politique</a>
+                <a href="/conditions-generales" className="hover:text-amber-500 transition">{t('footer_terms')}</a>
+                <a href="/politique-confidentialite" className="hover:text-amber-500 transition">{t('footer_privacy')}</a>
               </div>
             </div>
           </div>
