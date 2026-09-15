@@ -1,12 +1,13 @@
 'use client';
 
-import { MapPin, Clock, Shield, Zap, ArrowRight, Star, MessageCircle, ChevronDown } from 'lucide-react';
+import { MapPin, Clock, Shield, Zap, ArrowRight, Star, MessageCircle, ChevronDown, Menu, X } from 'lucide-react';
 import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function HomePage() {
   const router = useRouter();
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
   // États du formulaire de recherche
   const [searchCity, setSearchCity] = useState<string>('');
@@ -97,13 +98,87 @@ export default function HomePage() {
               Aide
             </button>
             <button 
+              onClick={() => router.push('/agence/connexion')}
+              className="border border-amber-500/40 text-amber-500 hover:bg-amber-500/10 font-semibold px-5 py-2 rounded-lg transition"
+            >
+              Devenir partenaire
+            </button>
+            <button 
               onClick={() => router.push('/client/connexion')}
               className="bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold px-6 py-2 rounded-lg transition"
             >
               Connexion
             </button>
           </div>
+
+          <button
+            onClick={() => setMobileMenuOpen((o) => !o)}
+            className="md:hidden text-amber-500"
+          >
+            {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+          </button>
         </div>
+
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-slate-950 border-t border-amber-500/10 px-6 py-4 flex flex-col space-y-4 text-sm">
+            <button
+              onClick={() => { scrollToSection(heroRef); setMobileMenuOpen(false); }}
+              className="text-left text-gray-400 hover:text-amber-500 transition"
+            >
+              Accueil
+            </button>
+            <button
+              onClick={() => { scrollToSection(howItWorksRef); setMobileMenuOpen(false); }}
+              className="text-left text-gray-400 hover:text-amber-500 transition"
+            >
+              Comment &ccedil;a marche
+            </button>
+            <button
+              onClick={() => { scrollToSection(testimonialsRef); setMobileMenuOpen(false); }}
+              className="text-left text-gray-400 hover:text-amber-500 transition"
+            >
+              Avis
+            </button>
+            <button
+              onClick={() => router.push('/prestige')}
+              className="text-left text-gray-400 hover:text-amber-500 transition"
+            >
+              Prestige
+            </button>
+            <button
+              onClick={() => router.push('/carte-cadeau')}
+              className="text-left text-gray-400 hover:text-amber-500 transition"
+            >
+              Carte cadeau
+            </button>
+            <button
+              onClick={() => router.push('/carriere')}
+              className="text-left text-gray-400 hover:text-amber-500 transition"
+            >
+              Carri&egrave;re
+            </button>
+            <button
+              onClick={() => router.push('/aide')}
+              className="text-left text-gray-400 hover:text-amber-500 transition"
+            >
+              Aide
+            </button>
+            <div className="pt-2 border-t border-amber-500/10 flex flex-col space-y-3">
+              <button
+                onClick={() => router.push('/agence/connexion')}
+                className="border border-amber-500/40 text-amber-500 hover:bg-amber-500/10 font-semibold px-5 py-2.5 rounded-lg transition text-center"
+              >
+                Devenir partenaire
+              </button>
+              <button
+                onClick={() => router.push('/client/connexion')}
+                className="bg-gradient-to-r from-amber-600 to-amber-500 text-black font-semibold px-6 py-2.5 rounded-lg transition text-center"
+              >
+                Connexion
+              </button>
+            </div>
+          </div>
+        )}
       </nav>
 
       {/* Hero Section */}
