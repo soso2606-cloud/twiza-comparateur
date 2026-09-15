@@ -7,6 +7,7 @@ import { AdminBookingsTab } from './components/AdminBookingsTab';
 import { AgencyVerificationTab } from './components/AgencyVerificationTab';
 import { BlacklistValidationTab } from './components/BlacklistValidationTab';
 import { SupportTab } from './components/SupportTab';
+import { AssistantTab } from './components/AssistantTab';
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
@@ -18,6 +19,7 @@ export default function AdminDashboard() {
     { id: 'verification', label: 'V\u00e9rification Agences' },
     { id: 'blacklist', label: 'Validation Blacklist' },
     { id: 'support', label: 'Support' },
+    { id: 'assistant', label: 'Assistant IA' },
   ];
 
   return (
@@ -80,6 +82,7 @@ export default function AdminDashboard() {
             {activeTab === 'verification' && <AgencyVerificationTab />}
             {activeTab === 'blacklist' && <BlacklistValidationTab />}
             {activeTab === 'support' && <SupportTab />}
+            {activeTab === 'assistant' && <AssistantTab />}
           </div>
         </div>
       </div>

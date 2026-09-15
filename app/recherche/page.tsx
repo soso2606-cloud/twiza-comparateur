@@ -60,6 +60,7 @@ function RechercheContent() {
   const [agencies, setAgencies] = useState<Record<string, Agency>>({});
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
+  const [sortBy, setSortBy] = useState<'pertinence' | 'prix_asc' | 'prix_desc'>('pertinence');
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -261,13 +262,35 @@ function RechercheContent() {
 
         {!loading && searched && (
           <div>
-            <h2 className="text-3xl font-light mb-8">
-              Voitures disponibles &agrave; {city}
-            </h2>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+              <h2 className="text-3xl font-light">
+                Voitures disponibles &agrave; {city}
+              </h2>
+              {vehicles.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <label className="text-sm text-gray-400">Trier par</label>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                    className="bg-gray-800/50 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500 transition"
+                  >
+                    <option value="pertinence">Pertinence</option>
+                    <option value="prix_asc">Prix croissant</option>
+                    <option value="prix_desc">Prix d&eacute;croissant</option>
+                  </select>
+                </div>
+              )}
+            </div>
 
             {vehicles.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {vehicles.map((vehicle) => {
+                {[...vehicles]
+                  .sort((a, b) => {
+                    if (sortBy === 'prix_asc') return a.price_per_day - b.price_per_day;
+                    if (sortBy === 'prix_desc') return b.price_per_day - a.price_per_day;
+                    return 0;
+                  })
+                  .map((vehicle) => {
                   const agency = agencies[vehicle.agency_id];
                   const total = vehicle.price_per_day * days;
                   const reserveHref = `/reservation?vehicle=${vehicle.id}&start=${startDate}&end=${endDate}`;

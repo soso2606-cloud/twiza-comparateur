@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface DateRangePickerProps {
   startDate: string;
@@ -9,17 +10,38 @@ interface DateRangePickerProps {
   onChange: (start: string, end: string) => void;
 }
 
-const MOIS = [
-  'Janvier', 'F\u00e9vrier', 'Mars', 'Avril', 'Mai', 'Juin',
-  'Juillet', 'Ao\u00fbt', 'Septembre', 'Octobre', 'Novembre', 'D\u00e9cembre',
-];
-const JOURS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const MOIS_BY_LANG: Record<string, string[]> = {
+  fr: ['Janvier', 'F\u00e9vrier', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Ao\u00fbt', 'Septembre', 'Octobre', 'Novembre', 'D\u00e9cembre'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  ar: ['\u064a\u0646\u0627\u064a\u0631', '\u0641\u0628\u0631\u0627\u064a\u0631', '\u0645\u0627\u0631\u0633', '\u0623\u0628\u0631\u064a\u0644', '\u0645\u0627\u064a', '\u064a\u0648\u0646\u064a\u0648', '\u064a\u0648\u0644\u064a\u0648\u0632', '\u0623\u063a\u0633\u0637\u0633', '\u0633\u0628\u062a\u0645\u0628\u0631', '\u0623\u0643\u062a\u0648\u0628\u0631', '\u0646\u0648\u0641\u0645\u0628\u0631', '\u062f\u064a\u0633\u0645\u0628\u0631'],
+};
+
+const JOURS_BY_LANG: Record<string, string[]> = {
+  fr: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
+  en: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+  ar: ['\u0646', '\u062b', '\u0631', '\u062e', '\u062c', '\u0633', '\u062d'],
+};
+
+const PLACEHOLDER_BY_LANG: Record<string, string> = {
+  fr: 'S\u00e9lectionner les dates',
+  en: 'Select dates',
+  ar: '\u0627\u062e\u062a\u0631 \u0627\u0644\u062a\u0648\u0627\u0631\u064a\u062e',
+};
+
+const CLOSE_BY_LANG: Record<string, string> = {
+  fr: 'Fermer',
+  en: 'Close',
+  ar: '\u0625\u063a\u0644\u0627\u0642',
+};
 
 function toISO(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
 export default function DateRangePicker({ startDate, endDate, onChange }: DateRangePickerProps) {
+  const { lang } = useLanguage();
+  const MOIS = MOIS_BY_LANG[lang];
+  const JOURS = JOURS_BY_LANG[lang];
   const [open, setOpen] = useState(false);
   const [viewMonth, setViewMonth] = useState(() => {
     const base = startDate ? new Date(startDate) : new Date();
@@ -70,7 +92,7 @@ export default function DateRangePicker({ startDate, endDate, onChange }: DateRa
       ? `${startDate} \u2192 ${endDate}`
       : startDate
       ? `${startDate} \u2192 ...`
-      : 'S\u00e9lectionner les dates';
+      : PLACEHOLDER_BY_LANG[lang];
 
   return (
     <div className="relative">
@@ -146,7 +168,7 @@ export default function DateRangePicker({ startDate, endDate, onChange }: DateRa
             onClick={() => setOpen(false)}
             className="w-full mt-4 text-sm text-amber-500 hover:text-amber-400 transition"
           >
-            Fermer
+            {CLOSE_BY_LANG[lang]}
           </button>
         </div>
       )}
