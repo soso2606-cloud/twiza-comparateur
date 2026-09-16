@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState, FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import DateRangePicker from '@/components/DateRangePicker';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 type Vehicle = {
   id: string;
@@ -49,6 +50,7 @@ const CITIES = [
 
 function RechercheContent() {
   const router = useRouter();
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
 
   const [city, setCity] = useState(searchParams.get('city') || '');
@@ -216,17 +218,17 @@ function RechercheContent() {
           onSubmit={handleSearch}
           className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8 mb-12"
         >
-          <h2 className="text-2xl font-light mb-8">Rechercher une voiture</h2>
+          <h2 className="text-2xl font-light mb-8">{t('recherche_title')}</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div>
-              <label className="block text-sm text-amber-500 mb-3">Ville</label>
+              <label className="block text-sm text-amber-500 mb-3">{t('recherche_city_label')}</label>
               <select
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
               >
-                <option value="">S&eacute;lectionner une ville</option>
+                <option value="">{t('recherche_city_placeholder')}</option>
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
                     {c}
@@ -236,7 +238,7 @@ function RechercheContent() {
             </div>
 
             <div>
-              <label className="block text-sm text-amber-500 mb-3">Dates</label>
+              <label className="block text-sm text-amber-500 mb-3">{t('recherche_dates_label')}</label>
               <DateRangePicker
                 startDate={startDate}
                 endDate={endDate}
@@ -252,32 +254,32 @@ function RechercheContent() {
                 type="submit"
                 className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition"
               >
-                Rechercher
+                {t('recherche_search_button')}
               </button>
             </div>
           </div>
         </form>
 
         {/* Results */}
-        {loading && <p className="text-gray-400">Recherche en cours...</p>}
+        {loading && <p className="text-gray-400">{t('recherche_loading')}</p>}
 
         {!loading && searched && (
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
               <h2 className="text-3xl font-light">
-                Voitures disponibles &agrave; {city}
+                {t('recherche_results_title')} {city}
               </h2>
               {vehicles.length > 0 && (
                 <div className="flex items-center gap-2">
-                  <label className="text-sm text-gray-400">Trier par</label>
+                  <label className="text-sm text-gray-400">{t('recherche_sort_label')}</label>
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                     className="bg-gray-800/50 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500 transition"
                   >
-                    <option value="pertinence">Pertinence</option>
-                    <option value="prix_asc">Prix croissant</option>
-                    <option value="prix_desc">Prix d&eacute;croissant</option>
+                    <option value="pertinence">{t('recherche_sort_relevance')}</option>
+                    <option value="prix_asc">{t('recherche_sort_price_asc')}</option>
+                    <option value="prix_desc">{t('recherche_sort_price_desc')}</option>
                   </select>
                 </div>
               )}
@@ -360,19 +362,19 @@ function RechercheContent() {
 
                         <div className="flex items-end justify-between pt-4 border-t border-gray-800">
                           <div>
-                            <div className="text-gray-400 text-sm">&Agrave; partir de</div>
+                            <div className="text-gray-400 text-sm">{t('recherche_from')}</div>
                             <div className="text-2xl font-bold text-amber-500">
                               {vehicle.price_per_day} DH
                             </div>
                             <div className="text-gray-500 text-xs">
-                              par jour &middot; {total.toLocaleString('fr-FR')} DH au total
+                              {t('recherche_per_day')} &middot; {total.toLocaleString('fr-FR')} DH {t('recherche_total')}
                             </div>
                           </div>
                           <button
                             onClick={() => router.push(finalHref)}
                             className="bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold px-4 py-2 rounded-lg transition"
                           >
-                            R&eacute;server
+                            {t('recherche_reserve_button')}
                           </button>
                         </div>
                       </div>
@@ -383,7 +385,7 @@ function RechercheContent() {
             ) : (
               <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/10 rounded-xl p-12 text-center">
                 <p className="text-gray-400 mb-4">
-                  Aucune voiture disponible pour ces crit&egrave;res
+                  {t('recherche_no_results')}
                 </p>
                 <p className="text-gray-500 text-sm">
                   Essayez une autre ville ou une autre date

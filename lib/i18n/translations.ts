@@ -71,6 +71,51 @@ export const translations: Record<Lang, Dict> = {
     footer_terms: 'Conditions',
     footer_privacy: 'Politique',
     footer_help: 'Aide',
+
+    // Recherche
+    recherche_title: 'Rechercher une voiture',
+    recherche_city_label: 'Ville',
+    recherche_dates_label: 'Dates',
+    recherche_city_placeholder: 'S\u00e9lectionner une ville',
+    recherche_search_button: 'Rechercher',
+    recherche_loading: 'Recherche en cours...',
+    recherche_sort_label: 'Trier par',
+    recherche_sort_relevance: 'Pertinence',
+    recherche_sort_price_asc: 'Prix croissant',
+    recherche_sort_price_desc: 'Prix d\u00e9croissant',
+    recherche_results_title: 'Voitures disponibles \u00e0',
+    recherche_from: '\u00c0 partir de',
+    recherche_per_day: 'par jour',
+    recherche_total: 'au total',
+    recherche_reserve_button: 'R\u00e9server',
+    recherche_no_results: 'Aucune voiture disponible pour ces crit\u00e8res',
+
+    // Reservation
+    reservation_title: 'Finaliser votre r\u00e9servation',
+    reservation_your_info: 'Vos informations',
+    reservation_name: 'Nom complet',
+    reservation_phone: 'T\u00e9l\u00e9phone',
+    reservation_email: 'Email',
+    reservation_summary: 'R\u00e9capitulatif',
+    reservation_dates: 'Dates',
+    reservation_total_price: 'Prix total',
+    reservation_confirm_button: 'Confirmer la r\u00e9servation',
+    reservation_sending: 'Envoi...',
+    reservation_success_title: 'Demande envoy\u00e9e !',
+    reservation_success_text: "L'agence va confirmer votre r\u00e9servation rapidement.",
+
+    // Dashboard client
+    dash_my_bookings: 'Mes r\u00e9servations',
+    dash_search: 'Recherche',
+    dash_favorites: 'Favoris',
+    dash_points: 'Points',
+    dash_my_account: 'Mon compte',
+    dash_no_bookings: "Vous n'avez pas encore de r\u00e9servation.",
+    dash_leave_review: 'Laisser un avis',
+
+    // Aide
+    aide_title: 'Aide & FAQ',
+    aide_subtitle: 'Retrouvez ici les r\u00e9ponses aux questions les plus fr\u00e9quentes.',
   },
 
   en: {
@@ -127,6 +172,51 @@ export const translations: Record<Lang, Dict> = {
     footer_terms: 'Terms',
     footer_privacy: 'Privacy',
     footer_help: 'Help',
+
+    // Recherche
+    recherche_title: 'Search for a car',
+    recherche_city_label: 'City',
+    recherche_dates_label: 'Dates',
+    recherche_city_placeholder: 'Select a city',
+    recherche_search_button: 'Search',
+    recherche_loading: 'Searching...',
+    recherche_sort_label: 'Sort by',
+    recherche_sort_relevance: 'Relevance',
+    recherche_sort_price_asc: 'Price: low to high',
+    recherche_sort_price_desc: 'Price: high to low',
+    recherche_results_title: 'Cars available in',
+    recherche_from: 'From',
+    recherche_per_day: 'per day',
+    recherche_total: 'total',
+    recherche_reserve_button: 'Book',
+    recherche_no_results: 'No cars available for these criteria',
+
+    // Reservation
+    reservation_title: 'Complete your booking',
+    reservation_your_info: 'Your information',
+    reservation_name: 'Full name',
+    reservation_phone: 'Phone',
+    reservation_email: 'Email',
+    reservation_summary: 'Summary',
+    reservation_dates: 'Dates',
+    reservation_total_price: 'Total price',
+    reservation_confirm_button: 'Confirm booking',
+    reservation_sending: 'Sending...',
+    reservation_success_title: 'Request sent!',
+    reservation_success_text: 'The agency will confirm your booking shortly.',
+
+    // Dashboard client
+    dash_my_bookings: 'My bookings',
+    dash_search: 'Search',
+    dash_favorites: 'Favorites',
+    dash_points: 'Points',
+    dash_my_account: 'My account',
+    dash_no_bookings: "You don't have any bookings yet.",
+    dash_leave_review: 'Leave a review',
+
+    // Aide
+    aide_title: 'Help & FAQ',
+    aide_subtitle: 'Find answers to the most frequently asked questions here.',
   },
 
   ar: {
@@ -183,5 +273,50 @@ export const translations: Record<Lang, Dict> = {
     footer_terms: '\u0627\u0644\u0634\u0631\u0648\u0637',
     footer_privacy: '\u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629',
     footer_help: '\u0645\u0633\u0627\u0639\u062f\u0629',
+
+    // Recherche
+    recherche_title: '\u0627\u0628\u062d\u062b \u0639\u0646 \u0633\u064a\u0627\u0631\u0629',
+    recherche_city_label: '\u0627\u0644\u0645\u062f\u064a\u0646\u0629',
+    recherche_dates_label: '\u0627\u0644\u062a\u0648\u0627\u0631\u064a\u062e',
+    recherche_city_placeholder: '\u0627\u062e\u062a\u0631 \u0645\u062f\u064a\u0646\u0629',
+    recherche_search_button: '\u0628\u062d\u062b',
+    recherche_loading: '\u062c\u0627\u0631\u064d \u0627\u0644\u0628\u062d\u062b...',
+    recherche_sort_label: '\u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u062d\u0633\u0628',
+    recherche_sort_relevance: '\u0627\u0644\u0623\u0643\u062b\u0631 \u0645\u0644\u0627\u0621\u0645\u0629',
+    recherche_sort_price_asc: '\u0627\u0644\u0633\u0639\u0631: \u0645\u0646 \u0627\u0644\u0623\u0642\u0644 \u0625\u0644\u0649 \u0627\u0644\u0623\u0639\u0644\u0649',
+    recherche_sort_price_desc: '\u0627\u0644\u0633\u0639\u0631: \u0645\u0646 \u0627\u0644\u0623\u0639\u0644\u0649 \u0625\u0644\u0649 \u0627\u0644\u0623\u0642\u0644',
+    recherche_results_title: '\u0633\u064a\u0627\u0631\u0627\u062a \u0645\u062a\u0648\u0641\u0631\u0629 \u0641\u064a',
+    recherche_from: '\u0627\u0628\u062a\u062f\u0627\u0621\u064b \u0645\u0646',
+    recherche_per_day: '\u0641\u064a \u0627\u0644\u064a\u0648\u0645',
+    recherche_total: '\u0627\u0644\u0645\u062c\u0645\u0648\u0639',
+    recherche_reserve_button: '\u0627\u062d\u062c\u0632',
+    recherche_no_results: '\u0644\u0627 \u062a\u0648\u062c\u062f \u0633\u064a\u0627\u0631\u0627\u062a \u0645\u062a\u0627\u062d\u0629 \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0639\u0627\u064a\u064a\u0631',
+
+    // Reservation
+    reservation_title: '\u0623\u0643\u0645\u0644 \u062d\u062c\u0632\u0643',
+    reservation_your_info: '\u0645\u0639\u0644\u0648\u0645\u0627\u062a\u0643',
+    reservation_name: '\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644',
+    reservation_phone: '\u0627\u0644\u0647\u0627\u062a\u0641',
+    reservation_email: '\u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a',
+    reservation_summary: '\u0627\u0644\u0645\u0644\u062e\u0635',
+    reservation_dates: '\u0627\u0644\u062a\u0648\u0627\u0631\u064a\u062e',
+    reservation_total_price: '\u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a',
+    reservation_confirm_button: '\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062d\u062c\u0632',
+    reservation_sending: '\u062c\u0627\u0631\u064d \u0627\u0644\u0625\u0631\u0633\u0627\u0644...',
+    reservation_success_title: '\u062a\u0645 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628!',
+    reservation_success_text: '\u0633\u062a\u0624\u0643\u062f \u0627\u0644\u0648\u0643\u0627\u0644\u0629 \u062d\u062c\u0632\u0643 \u0642\u0631\u064a\u0628\u064b\u0627.',
+
+    // Dashboard client
+    dash_my_bookings: '\u062d\u062c\u0648\u0632\u0627\u062a\u064a',
+    dash_search: '\u0628\u062d\u062b',
+    dash_favorites: '\u0627\u0644\u0645\u0641\u0636\u0644\u0629',
+    dash_points: '\u0627\u0644\u0646\u0642\u0627\u0637',
+    dash_my_account: '\u062d\u0633\u0627\u0628\u064a',
+    dash_no_bookings: '\u0644\u064a\u0633 \u0644\u062f\u064a\u0643 \u0623\u064a \u062d\u062c\u0632 \u0628\u0639\u062f.',
+    dash_leave_review: '\u0627\u062a\u0631\u0643 \u062a\u0642\u064a\u064a\u0645\u064b\u0627',
+
+    // Aide
+    aide_title: '\u0627\u0644\u0645\u0633\u0627\u0639\u062f\u0629 \u0648\u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u0634\u0627\u0626\u0639\u0629',
+    aide_subtitle: '\u0627\u0639\u062b\u0631 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0625\u062c\u0627\u0628\u0627\u062a \u0644\u0623\u0643\u062b\u0631 \u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0634\u064a\u0648\u0639\u064b\u0627.',
   },
 };
