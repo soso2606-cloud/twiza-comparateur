@@ -48,6 +48,7 @@ import {
   Clock,
   CheckCircle2,
   XCircle,
+  UserCircle,
 } from "lucide-react";
 import {
   BarChart,
@@ -284,7 +285,7 @@ function Dashboard({
 }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [tab, setTab] = useState("flotte");
+  const [tab, setTab] = useState("mon-compte");
 
   useEffect(() => {
     if (isAdmin) {
@@ -350,21 +351,23 @@ function Dashboard({
             </div>
 
             <TabsList className="flex h-auto w-full flex-col items-stretch gap-1 rounded-none bg-transparent p-0">
+              <TabsTrigger value="mon-compte" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2.5 text-sm font-medium text-gray-300 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><UserCircle className="h-4 w-4" />Mon compte</TabsTrigger>
+
               {!isAdmin && (
                 <>
-                  <span className="px-2 pt-2 text-xs font-semibold uppercase tracking-wide text-amber-400/60">
-                    V&eacute;hicule
+                  <span className="mt-2 px-2 pt-2 text-xs font-semibold uppercase tracking-wide text-amber-400/60">
+                    Au quotidien
                   </span>
                   <TabsTrigger value="flotte" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Car className="h-4 w-4" />Ma flotte</TabsTrigger>
-                  <TabsTrigger value="maintenance" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Wrench className="h-4 w-4" />Maintenance</TabsTrigger>
-                  <TabsTrigger value="entraide" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Handshake className="h-4 w-4" />Entraide</TabsTrigger>
-                  <TabsTrigger value="gps" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><MapPin className="h-4 w-4" />Suivi GPS</TabsTrigger>
-
-                  <span className="mt-3 border-t border-amber-500/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-amber-400/60">
-                    R&eacute;servation
-                  </span>
                   <TabsTrigger value="reservations" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><ClipboardList className="h-4 w-4" />R&eacute;servations</TabsTrigger>
                   <TabsTrigger value="calendrier" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><CalendarDays className="h-4 w-4" />Calendrier</TabsTrigger>
+                  <TabsTrigger value="entraide" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Handshake className="h-4 w-4" />Entraide</TabsTrigger>
+
+                  <span className="mt-3 border-t border-amber-500/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-amber-400/60">
+                    V&eacute;hicule
+                  </span>
+                  <TabsTrigger value="maintenance" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Wrench className="h-4 w-4" />Maintenance</TabsTrigger>
+                  <TabsTrigger value="gps" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><MapPin className="h-4 w-4" />Suivi GPS</TabsTrigger>
                   <TabsTrigger value="succursales" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Building2 className="h-4 w-4" />Multi-succursales</TabsTrigger>
                 </>
               )}
@@ -390,6 +393,7 @@ function Dashboard({
               <TabsTrigger value="planning" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Users className="h-4 w-4" />Planning employ&eacute;s</TabsTrigger>
               <TabsTrigger value="stats" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><BarChart3 className="h-4 w-4" />Statistiques r&eacute;seau</TabsTrigger>
               <TabsTrigger value="rentabilite" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><TrendingUp className="h-4 w-4" />Rentabilit&eacute; v&eacute;hicules</TabsTrigger>
+              <TabsTrigger value="marketplace" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><TrendingUp className="h-4 w-4" />Opportunit&eacute; achat</TabsTrigger>
               <TabsTrigger value="export-compta" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><FileSpreadsheet className="h-4 w-4" />Export comptable</TabsTrigger>
             </TabsList>
 
@@ -462,6 +466,10 @@ function Dashboard({
 
             <div className="mt-8">
 
+          <TabsContent value="mon-compte" className="mt-6">
+            <AccountTab agency={agency} bookings={bookings} />
+          </TabsContent>
+
           <TabsContent value="flotte" className="mt-6">
             <FleetTab
               agencyId={agency.id}
@@ -532,10 +540,10 @@ function Dashboard({
             />
           </TabsContent>
           <TabsContent value="rentabilite" className="mt-6">
-            <ComingSoonTab
-              title="Simulateur de rentabilité"
-              description="Estimez le coût et les revenus générés par véhicule pour décider quels véhicules acheter ensuite."
-            />
+            <RentabiliteTab agencyId={agency.id} vehicles={vehicles} />
+          </TabsContent>
+          <TabsContent value="marketplace" className="mt-6">
+            <MarketplaceTab agencyId={agency.id} vehicles={vehicles} />
           </TabsContent>
           <TabsContent value="export-compta" className="mt-6">
             <ComingSoonTab
@@ -2033,6 +2041,23 @@ function EntraideTab({
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const [radiusKm, setRadiusKm] = useState("2");
+  const [nearbyVehicles, setNearbyVehicles] = useState<
+    {
+      vehicle_id: string;
+      brand: string;
+      model: string;
+      category: string;
+      agency_id: string;
+      agency_name: string;
+      agency_phone: string | null;
+      distance_km: number;
+    }[]
+  >([]);
+  const [nearbyLoading, setNearbyLoading] = useState(false);
+  const [nearbyError, setNearbyError] = useState("");
+  const [nearbySearched, setNearbySearched] = useState(false);
+
   const loadRequests = useCallback(async () => {
     const { data } = await supabase
       .from("mutual_aid_requests")
@@ -2094,6 +2119,26 @@ function EntraideTab({
     loadRequests();
   }
 
+  async function searchNearby() {
+    setNearbyLoading(true);
+    setNearbyError("");
+    setNearbySearched(true);
+
+    const { data, error } = await supabase.rpc("nearby_available_vehicles", {
+      p_agency_id: agencyId,
+      p_radius_km: parseFloat(radiusKm) || 2,
+    });
+
+    setNearbyLoading(false);
+
+    if (error) {
+      setNearbyError(error.message);
+      return;
+    }
+
+    setNearbyVehicles(data ?? []);
+  }
+
   const openRequests = requests.filter((r) => r.status === "open");
 
   return (
@@ -2106,8 +2151,81 @@ function EntraideTab({
           En cas de rupture de stock, publiez une demande de dépannage
           visible par toutes les agences du réseau Twiza. Contactez
           directement l'agence qui publie une demande pour proposer un
-          véhicule.
+          v&eacute;hicule.
         </p>
+      </div>
+
+      <div className="rounded-xl border border-amber-500/30 bg-amber-50 p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">
+          Recherche automatique par proximit&eacute;
+        </h3>
+        <p className="mt-2 text-sm text-gray-600">
+          V&eacute;hicule en panne ou en maintenance ? Cherchez imm&eacute;diatement les
+          v&eacute;hicules disponibles chez les autres agences du r&eacute;seau, class&eacute;s
+          par distance.
+        </p>
+        <div className="mt-4 flex flex-wrap items-end gap-3">
+          <div>
+            <Label htmlFor="radius">Rayon de recherche (km)</Label>
+            <Input
+              id="radius"
+              type="number"
+              value={radiusKm}
+              onChange={(e) => setRadiusKm(e.target.value)}
+              className="w-32"
+            />
+          </div>
+          <Button
+            onClick={searchNearby}
+            disabled={nearbyLoading}
+            className="text-white"
+            style={{ backgroundColor: "#D97706" }}
+          >
+            {nearbyLoading ? "Recherche&hellip;" : "Chercher un v&eacute;hicule proche"}
+          </Button>
+        </div>
+
+        {nearbyError && (
+          <div className="mt-3">
+            <p className="text-sm font-medium text-red-600">
+              {nearbyError.includes("position GPS")
+                ? "Votre agence n'a pas encore de position GPS enregistr&eacute;e."
+                : nearbyError}
+            </p>
+            {nearbyError.includes("position GPS") && (
+              <GpsSetupInline agencyId={agencyId} onSaved={searchNearby} />
+            )}
+          </div>
+        )}
+
+        {nearbySearched && !nearbyError && !nearbyLoading && (
+          <div className="mt-4">
+            {nearbyVehicles.length === 0 ? (
+              <p className="text-sm text-gray-500">
+                Aucun v&eacute;hicule disponible dans ce rayon pour le moment.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {nearbyVehicles.map((v) => (
+                  <div
+                    key={v.vehicle_id}
+                    className="flex items-center justify-between rounded-lg border border-gray-200 bg-white p-3"
+                  >
+                    <div>
+                      <p className="font-medium text-gray-900">
+                        {v.brand} {v.model} &middot; {v.category}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        {v.agency_name} &mdash; {v.distance_km.toFixed(1)} km
+                        {v.agency_phone ? ` \u00b7 ${v.agency_phone}` : ""}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -2242,6 +2360,639 @@ function EntraideTab({
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function GpsSetupInline({
+  agencyId,
+  onSaved,
+}: {
+  agencyId: string;
+  onSaved: () => void;
+}) {
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  function useMyLocation() {
+    if (!navigator.geolocation) {
+      setError("La g&eacute;olocalisation n'est pas disponible sur cet appareil.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLatitude(pos.coords.latitude.toString());
+        setLongitude(pos.coords.longitude.toString());
+      },
+      () => setError("Impossible de r&eacute;cup&eacute;rer votre position.")
+    );
+  }
+
+  async function handleSave() {
+    if (!latitude || !longitude) {
+      setError("Merci de renseigner la latitude et la longitude.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    const { error: updateError } = await supabase
+      .from("agencies")
+      .update({ latitude: parseFloat(latitude), longitude: parseFloat(longitude) })
+      .eq("id", agencyId);
+    setSaving(false);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    onSaved();
+  }
+
+  return (
+    <div className="mt-3 rounded-lg border border-gray-200 bg-white p-4">
+      <Button
+        type="button"
+        variant="outline"
+        onClick={useMyLocation}
+        className="mb-3"
+      >
+        Utiliser ma position actuelle
+      </Button>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <Label htmlFor="gps-lat">Latitude</Label>
+          <Input
+            id="gps-lat"
+            value={latitude}
+            onChange={(e) => setLatitude(e.target.value)}
+            placeholder="35.7595"
+          />
+        </div>
+        <div>
+          <Label htmlFor="gps-lon">Longitude</Label>
+          <Input
+            id="gps-lon"
+            value={longitude}
+            onChange={(e) => setLongitude(e.target.value)}
+            placeholder="-5.8340"
+          />
+        </div>
+      </div>
+      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      <Button
+        type="button"
+        onClick={handleSave}
+        disabled={saving}
+        className="mt-3 text-white"
+        style={{ backgroundColor: "#D97706" }}
+      >
+        {saving ? "Enregistrement&hellip;" : "Enregistrer ma position"}
+      </Button>
+    </div>
+  );
+}
+
+function RentabiliteTab({
+  agencyId,
+  vehicles,
+}: {
+  agencyId: string;
+  vehicles: Vehicle[];
+}) {
+  type ProfitRow = {
+    vehicle_id: string;
+    brand: string;
+    model: string;
+    mileage: number;
+    total_revenue: number;
+    total_expenses: number;
+    net_profit: number;
+    profit_per_1000km: number | null;
+  };
+
+  const [rows, setRows] = useState<ProfitRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const [expenseVehicleId, setExpenseVehicleId] = useState("");
+  const [expenseCategory, setExpenseCategory] = useState("");
+  const [expenseAmount, setExpenseAmount] = useState("");
+  const [expenseDate, setExpenseDate] = useState("");
+  const [expenseNotes, setExpenseNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const EXPENSE_CATEGORIES = ["carburant", "reparation", "assurance", "entretien", "autre"];
+
+  const loadProfitability = useCallback(async () => {
+    setLoading(true);
+    const { data, error } = await supabase.rpc("vehicle_profitability", {
+      p_agency_id: agencyId,
+    });
+    if (error) {
+      setError(error.message);
+    } else {
+      setRows((data as ProfitRow[]) ?? []);
+    }
+    setLoading(false);
+  }, [agencyId]);
+
+  useEffect(() => {
+    loadProfitability();
+  }, [loadProfitability]);
+
+  async function handleAddExpense(e: React.FormEvent) {
+    e.preventDefault();
+    if (!expenseVehicleId || !expenseCategory || !expenseAmount || !expenseDate) {
+      setError("Merci de remplir tous les champs.");
+      return;
+    }
+    setSubmitting(true);
+    setError("");
+
+    const { error: insertError } = await supabase.from("vehicle_expenses").insert({
+      vehicle_id: expenseVehicleId,
+      agency_id: agencyId,
+      category: expenseCategory,
+      amount: parseFloat(expenseAmount),
+      expense_date: expenseDate,
+      notes: expenseNotes || null,
+    });
+
+    setSubmitting(false);
+
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+
+    setExpenseVehicleId("");
+    setExpenseCategory("");
+    setExpenseAmount("");
+    setExpenseDate("");
+    setExpenseNotes("");
+    setOpen(false);
+    loadProfitability();
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">Comment &ccedil;a marche</h3>
+        <p className="mt-2 text-sm text-gray-600">
+          Rentabilit&eacute; = revenus des r&eacute;servations confirm&eacute;es moins vos
+          d&eacute;penses enregistr&eacute;es (carburant, r&eacute;parations, assurance...),
+          rapport&eacute;e au kilom&eacute;trage du v&eacute;hicule. Utile pour d&eacute;cider
+          quels v&eacute;hicules garder, revendre, ou remplacer.
+        </p>
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
+            + Enregistrer une d&eacute;pense
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Enregistrer une d&eacute;pense</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleAddExpense} className="space-y-4">
+            <div className="space-y-2">
+              <Label>V&eacute;hicule</Label>
+              <Select value={expenseVehicleId} onValueChange={setExpenseVehicleId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choisir un v&eacute;hicule" />
+                </SelectTrigger>
+                <SelectContent>
+                  {vehicles.map((v) => (
+                    <SelectItem key={v.id} value={v.id}>
+                      {v.brand} {v.model} &mdash; {v.plate}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Cat&eacute;gorie</Label>
+              <Select value={expenseCategory} onValueChange={setExpenseCategory}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choisir" />
+                </SelectTrigger>
+                <SelectContent>
+                  {EXPENSE_CATEGORIES.map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="exp-amount">Montant (MAD)</Label>
+              <Input
+                id="exp-amount"
+                type="number"
+                value={expenseAmount}
+                onChange={(e) => setExpenseAmount(e.target.value)}
+                placeholder="500"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="exp-date">Date</Label>
+              <Input
+                id="exp-date"
+                type="date"
+                value={expenseDate}
+                onChange={(e) => setExpenseDate(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="exp-notes">Notes (facultatif)</Label>
+              <Input
+                id="exp-notes"
+                value={expenseNotes}
+                onChange={(e) => setExpenseNotes(e.target.value)}
+                placeholder="Ex : vidange + plaquettes"
+              />
+            </div>
+            {error && <p className="text-sm text-red-600">{error}</p>}
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="w-full text-white"
+              style={{ backgroundColor: "#D97706" }}
+            >
+              {submitting ? "Enregistrement&hellip;" : "Enregistrer"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {loading ? (
+        <p className="text-gray-500">Chargement&hellip;</p>
+      ) : rows.length === 0 ? (
+        <p className="text-gray-500">Aucun v&eacute;hicule pour le moment.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+          <table className="w-full text-sm">
+            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
+              <tr>
+                <th className="px-4 py-3 font-medium">V&eacute;hicule</th>
+                <th className="px-4 py-3 font-medium">Kilom&eacute;trage</th>
+                <th className="px-4 py-3 font-medium">Revenus</th>
+                <th className="px-4 py-3 font-medium">D&eacute;penses</th>
+                <th className="px-4 py-3 font-medium">B&eacute;n&eacute;fice net</th>
+                <th className="px-4 py-3 font-medium">Par 1000 km</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {rows.map((r) => (
+                <tr key={r.vehicle_id} className="text-gray-700">
+                  <td className="px-4 py-3 font-medium">
+                    {r.brand} {r.model}
+                  </td>
+                  <td className="px-4 py-3">
+                    {r.mileage ? `${r.mileage.toLocaleString("fr-FR")} km` : "&mdash;"}
+                  </td>
+                  <td className="px-4 py-3">{r.total_revenue.toLocaleString("fr-FR")} MAD</td>
+                  <td className="px-4 py-3">{r.total_expenses.toLocaleString("fr-FR")} MAD</td>
+                  <td
+                    className={`px-4 py-3 font-semibold ${
+                      r.net_profit >= 0 ? "text-green-700" : "text-red-700"
+                    }`}
+                  >
+                    {r.net_profit.toLocaleString("fr-FR")} MAD
+                  </td>
+                  <td className="px-4 py-3">
+                    {r.profit_per_1000km !== null
+                      ? `${r.profit_per_1000km.toLocaleString("fr-FR")} MAD`
+                      : "&mdash;"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MarketplaceTab({
+  agencyId,
+  vehicles,
+}: {
+  agencyId: string;
+  vehicles: Vehicle[];
+}) {
+  type Listing = {
+    id: string;
+    vehicle_id: string;
+    agency_id: string;
+    asking_price: number;
+    reason: string | null;
+    status: string;
+    created_at: string;
+  };
+
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+
+  const [listVehicleId, setListVehicleId] = useState("");
+  const [askingPrice, setAskingPrice] = useState("");
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadListings = useCallback(async () => {
+    const { data } = await supabase
+      .from("vehicle_marketplace_listings")
+      .select()
+      .eq("status", "available")
+      .order("created_at", { ascending: false });
+    setListings((data as Listing[]) ?? []);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadListings();
+  }, [loadListings]);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!listVehicleId || !askingPrice) {
+      setError("Merci de choisir un v&eacute;hicule et un prix.");
+      return;
+    }
+    setSubmitting(true);
+    setError("");
+
+    const { error: insertError } = await supabase.from("vehicle_marketplace_listings").insert({
+      vehicle_id: listVehicleId,
+      agency_id: agencyId,
+      asking_price: parseFloat(askingPrice),
+      reason: reason || null,
+    });
+
+    setSubmitting(false);
+
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+
+    setListVehicleId("");
+    setAskingPrice("");
+    setReason("");
+    setOpen(false);
+    loadListings();
+  }
+
+  async function withdrawListing(id: string) {
+    await supabase
+      .from("vehicle_marketplace_listings")
+      .update({ status: "withdrawn" })
+      .eq("id", id);
+    loadListings();
+  }
+
+  const myListings = listings.filter((l) => l.agency_id === agencyId);
+  const otherListings = listings.filter((l) => l.agency_id !== agencyId);
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">Comment &ccedil;a marche</h3>
+        <p className="mt-2 text-sm text-gray-600">
+          Un v&eacute;hicule arrive en fin de vie ou vous voulez renouveler votre flotte ?
+          Mettez-le en vente ici, visible par toutes les agences du r&eacute;seau Twiza.
+          Une commission de 15% revient &agrave; Twiza sur le prix de vente (indicative
+          pour l'instant, le paiement en ligne n'&eacute;tant pas encore actif).
+        </p>
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
+            + Mettre un v&eacute;hicule en vente
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Mettre un v&eacute;hicule en vente</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label>V&eacute;hicule</Label>
+              <Select value={listVehicleId} onValueChange={setListVehicleId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choisir un v&eacute;hicule" />
+                </SelectTrigger>
+                <SelectContent>
+                  {vehicles.map((v) => (
+                    <SelectItem key={v.id} value={v.id}>
+                      {v.brand} {v.model} &mdash; {v.plate}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="mk-price">Prix demand&eacute; (MAD)</Label>
+              <Input
+                id="mk-price"
+                type="number"
+                value={askingPrice}
+                onChange={(e) => setAskingPrice(e.target.value)}
+                placeholder="80000"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="mk-reason">Motif (facultatif)</Label>
+              <Input
+                id="mk-reason"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Ex : renouvellement de flotte"
+              />
+            </div>
+            {error && <p className="text-sm text-red-600">{error}</p>}
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="w-full text-white"
+              style={{ backgroundColor: "#D97706" }}
+            >
+              {submitting ? "Publication&hellip;" : "Publier l'annonce"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {loading ? (
+        <p className="text-gray-500">Chargement&hellip;</p>
+      ) : (
+        <>
+          {myListings.length > 0 && (
+            <div>
+              <h3 className="mb-3 text-sm font-semibold text-gray-900">Mes annonces</h3>
+              <div className="space-y-3">
+                {myListings.map((l) => {
+                  const v = vehicles.find((veh) => veh.id === l.vehicle_id);
+                  return (
+                    <div
+                      key={l.id}
+                      className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+                    >
+                      <div>
+                        <p className="font-medium text-gray-900">
+                          {v ? `${v.brand} ${v.model}` : "V&eacute;hicule"}
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          {l.asking_price.toLocaleString("fr-FR")} MAD &middot; commission Twiza
+                          estim&eacute;e : {(l.asking_price * 0.15).toLocaleString("fr-FR")} MAD
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => withdrawListing(l.id)}
+                        className="text-sm font-medium text-red-600 hover:text-red-700"
+                      >
+                        Retirer
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <h3 className="mb-3 text-sm font-semibold text-gray-900">
+              V&eacute;hicules propos&eacute;s par le r&eacute;seau
+            </h3>
+            {otherListings.length === 0 ? (
+              <p className="text-gray-500">Aucune annonce d'une autre agence pour le moment.</p>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {otherListings.map((l) => (
+                  <div
+                    key={l.id}
+                    className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+                  >
+                    <p className="font-semibold text-gray-900">
+                      V&eacute;hicule ID {l.vehicle_id.slice(0, 8)}
+                    </p>
+                    <p className="mt-2 text-xl font-bold text-amber-700">
+                      {l.asking_price.toLocaleString("fr-FR")} MAD
+                    </p>
+                    {l.reason && <p className="mt-1 text-sm text-gray-500">{l.reason}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function AccountTab({
+  agency,
+  bookings,
+}: {
+  agency: Agency;
+  bookings: Booking[];
+}) {
+  const [name, setName] = useState(agency.name);
+  const [city, setCity] = useState(agency.city);
+  const [phone, setPhone] = useState(agency.phone ?? "");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+
+  async function handleSaveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    setSuccess(false);
+
+    const { error: updateError } = await supabase
+      .from("agencies")
+      .update({ name, city, phone })
+      .eq("id", agency.id);
+
+    setSaving(false);
+
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+
+    setSuccess(true);
+  }
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h2 className="text-xl font-semibold text-gray-900">Mon compte</h2>
+        <p className="mt-1 text-sm text-gray-500">
+          Les informations de votre soci&eacute;t&eacute;, vos documents, votre position et
+          votre facturation, regroup&eacute;s ici.
+        </p>
+      </div>
+
+      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">Profil de l'agence</h3>
+        <form onSubmit={handleSaveProfile} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="acc-name">Nom de l'agence</Label>
+            <Input id="acc-name" value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="acc-city">Ville</Label>
+            <Input id="acc-city" value={city} onChange={(e) => setCity(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="acc-phone">T&eacute;l&eacute;phone</Label>
+            <Input id="acc-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          </div>
+          <div className="flex items-end">
+            <Button type="submit" disabled={saving} className="text-white" style={{ backgroundColor: "#D97706" }}>
+              {saving ? "Enregistrement&hellip;" : "Enregistrer"}
+            </Button>
+          </div>
+        </form>
+        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+        {success && (
+          <p className="mt-3 text-sm text-green-700">
+            Profil mis &agrave; jour (visible dans le menu apr&egrave;s actualisation de la page).
+          </p>
+        )}
+      </div>
+
+      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h3 className="mb-4 text-sm font-semibold text-gray-900">Position GPS (pour l'entraide)</h3>
+        <GpsSetupInline agencyId={agency.id} onSaved={() => setSuccess(true)} />
+      </div>
+
+      <div>
+        <h3 className="mb-3 text-sm font-semibold text-gray-900">V&eacute;rification d'identit&eacute;</h3>
+        <IdentityTab agencyId={agency.id} bookings={bookings} />
+      </div>
+
+      <div>
+        <h3 className="mb-3 text-sm font-semibold text-gray-900">Documents de la soci&eacute;t&eacute;</h3>
+        <DocumentsTab agencyId={agency.id} />
+      </div>
+
+      <div>
+        <h3 className="mb-3 text-sm font-semibold text-gray-900">Facturation &amp; paiements</h3>
+        <FacturationTab agencyId={agency.id} bookings={bookings} />
+      </div>
     </div>
   );
 }
