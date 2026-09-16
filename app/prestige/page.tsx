@@ -22,6 +22,7 @@ interface Agency {
   id: string;
   name: string;
   city: string;
+  logo_url?: string | null;
 }
 
 const CITIES = [
@@ -58,6 +59,7 @@ function PrestigeContent() {
   const [agencies, setAgencies] = useState<Record<string, Agency>>({});
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [chauffeurOnly, setChauffeurOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<'pertinence' | 'prix_asc' | 'prix_desc'>('pertinence');
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -81,11 +83,11 @@ function PrestigeContent() {
     if (cityValue) {
       const { data } = await supabase
         .from('agencies_public')
-        .select('id, name, city')
+        .select('id, name, city, logo_url')
         .ilike('city', cityValue);
       agencyRows = (data as Agency[]) ?? [];
     } else {
-      const { data } = await supabase.from('agencies_public').select('id, name, city');
+      const { data } = await supabase.from('agencies_public').select('id, name, city, logo_url');
       agencyRows = (data as Agency[]) ?? [];
     }
 
@@ -248,8 +250,29 @@ function PrestigeContent() {
 
 
           {!loading && searched && vehicles.length > 0 && (
-            <div className="grid md:grid-cols-3 gap-6 mb-16">
-              {vehicles.map((v) => {
+            <div>
+              <div className="flex justify-end mb-4">
+                <div className="flex items-center gap-2">
+                  <label className="text-sm text-gray-400">Trier par</label>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                    className="bg-gray-800/50 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500 transition"
+                  >
+                    <option value="pertinence">Pertinence</option>
+                    <option value="prix_asc">Prix croissant</option>
+                    <option value="prix_desc">Prix d&eacute;croissant</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid md:grid-cols-3 gap-6 mb-16">
+                {[...vehicles]
+                  .sort((a, b) => {
+                    if (sortBy === 'prix_asc') return a.price_per_day - b.price_per_day;
+                    if (sortBy === 'prix_desc') return b.price_per_day - a.price_per_day;
+                    return 0;
+                  })
+                  .map((v) => {
                 const total = v.price_per_day * days;
                 const reserveHref = `/reservation?vehicle=${v.id}&start=${startDate}&end=${endDate}`;
                 const finalHref = isLoggedIn
@@ -275,13 +298,24 @@ function PrestigeContent() {
                       )}
                     </div>
                     <div className="p-6">
-                      <h3 className="text-xl font-semibold">
-                        {v.brand} {v.model}
-                      </h3>
-                      <p className="text-gray-400 text-sm flex items-center gap-1 mt-1">
-                        <MapPin size={14} className="text-amber-500" />
-                        {agencies[v.agency_id]?.name} &middot; {agencies[v.agency_id]?.city}
-                      </p>
+                      <div className="flex items-start gap-3">
+                        {agencies[v.agency_id]?.logo_url && (
+                          <img
+                            src={agencies[v.agency_id]!.logo_url!}
+                            alt={agencies[v.agency_id]?.name}
+                            className="h-10 w-10 rounded-lg object-cover border border-gray-700 shrink-0"
+                          />
+                        )}
+                        <div>
+                          <h3 className="text-xl font-semibold">
+                            {v.brand} {v.model}
+                          </h3>
+                          <p className="text-gray-400 text-sm flex items-center gap-1 mt-1">
+                            <MapPin size={14} className="text-amber-500" />
+                            {agencies[v.agency_id]?.name} &middot; {agencies[v.agency_id]?.city}
+                          </p>
+                        </div>
+                      </div>
                       {v.chauffeur_available && (
                         <span className="inline-block mt-2 text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/20 text-amber-400">
                           &#128100; Avec chauffeur disponible
@@ -312,6 +346,7 @@ function PrestigeContent() {
                   </div>
                 );
               })}
+              </div>
             </div>
           )}
 

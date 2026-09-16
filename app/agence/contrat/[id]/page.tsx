@@ -35,6 +35,7 @@ type Agency = {
   name: string;
   city: string;
   phone: string | null;
+  logo_url?: string | null;
 };
 
 function daysBetween(start: string, end: string): number {
@@ -136,14 +137,23 @@ export default function ContratPage() {
 
         <div className="rounded-lg border border-gray-200 p-8 print:border-0 print:p-0">
           {/* En-tête agence */}
-          <div className="mb-8 border-b border-gray-200 pb-6">
-            <h1 className="text-xl font-bold text-gray-900">
-              {agency?.name ?? "Agence"}
-            </h1>
-            <p className="text-sm text-gray-600">{agency?.city ?? ""}</p>
-            {agency?.phone && (
-              <p className="text-sm text-gray-600">Tél : {agency.phone}</p>
+          <div className="mb-8 flex items-start gap-4 border-b border-gray-200 pb-6">
+            {agency?.logo_url && (
+              <img
+                src={agency.logo_url}
+                alt={agency.name}
+                className="h-14 w-14 rounded-lg object-cover border border-gray-200"
+              />
             )}
+            <div>
+              <h1 className="text-xl font-bold text-gray-900">
+                {agency?.name ?? "Agence"}
+              </h1>
+              <p className="text-sm text-gray-600">{agency?.city ?? ""}</p>
+              {agency?.phone && (
+                <p className="text-sm text-gray-600">Tél : {agency.phone}</p>
+              )}
+            </div>
           </div>
 
           {/* Titre */}
