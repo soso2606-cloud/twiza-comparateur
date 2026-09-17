@@ -51,6 +51,7 @@ import {
   UserCircle,
   ChevronDown,
   Menu as MenuIcon,
+  ArrowLeft,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -294,6 +295,7 @@ function Dashboard({
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [tab, setTab] = useState("mon-compte");
+  const [activeGroup, setActiveGroup] = useState<string | null>(null);
 
   useEffect(() => {
     if (isAdmin) {
@@ -349,17 +351,91 @@ function Dashboard({
     }));
 
   const navTriggerClass = (active: boolean) =>
-    `flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition outline-none ${
+    `flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition outline-none whitespace-nowrap ${
       active
         ? "bg-gradient-to-r from-amber-500/20 to-amber-600/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.35)]"
         : "text-gray-300 hover:bg-white/5 hover:text-amber-300"
     }`;
 
-  const isMaFlotteActive = ["flotte", "reservations", "calendrier", "narsa"].includes(tab);
-  const isVehiculeActive = ["maintenance", "gps", "documents", "rentabilite"].includes(tab);
-  const isClientActive = ["avis", "facturation", "identite", "fidelite", "alerte-double", "liste-noire"].includes(tab);
-  const isAdminMenuActive = ["mon-compte", "verification", "planning", "export-compta", "revenus-prive", "succursales"].includes(tab);
-  const isReseauActive = ["stats", "marketplace", "entraide"].includes(tab);
+  type NavItem = { value: string; label: string; icon: typeof Car; hiddenForAdmin?: boolean };
+  type NavGroup = { key: string; label: string; icon: typeof Car; hiddenForAdmin?: boolean; items: NavItem[] };
+
+  const GROUPS: NavGroup[] = [
+    {
+      key: "flotte",
+      label: "Ma flotte",
+      icon: Car,
+      hiddenForAdmin: true,
+      items: [
+        { value: "flotte", label: "Ma flotte", icon: Car },
+        { value: "reservations", label: "R\u00e9servations", icon: ClipboardList },
+        { value: "calendrier", label: "Calendrier", icon: CalendarDays },
+        { value: "narsa", label: "Amendes NARSA", icon: FileWarning },
+      ],
+    },
+    {
+      key: "vehicule",
+      label: "V\u00e9hicule",
+      icon: Wrench,
+      items: [
+        { value: "maintenance", label: "Maintenance", icon: Wrench, hiddenForAdmin: true },
+        { value: "gps", label: "Suivi GPS", icon: MapPin, hiddenForAdmin: true },
+        { value: "documents", label: "Documents v\u00e9hicule", icon: FolderOpen },
+        { value: "rentabilite", label: "Rentabilit\u00e9 v\u00e9hicule", icon: TrendingUp },
+      ],
+    },
+    {
+      key: "client",
+      label: "Client",
+      icon: Users,
+      items: [
+        { value: "avis", label: "Avis clients", icon: Star },
+        { value: "reservations", label: "R\u00e9servation client", icon: ClipboardList, hiddenForAdmin: true },
+        { value: "facturation", label: "Facture client", icon: Receipt },
+        { value: "identite", label: "V\u00e9rification client", icon: IdCard },
+        { value: "fidelite", label: "Programme de fid\u00e9lit\u00e9", icon: Gift },
+        { value: "alerte-double", label: "Alerte double r\u00e9servation", icon: AlertTriangle },
+        { value: "liste-noire", label: "Liste noire client", icon: ShieldAlert },
+      ],
+    },
+    {
+      key: "admin",
+      label: "Administratif / Mon compte",
+      icon: UserCircle,
+      items: [
+        { value: "mon-compte", label: "Mon compte", icon: UserCircle },
+        { value: "verification", label: "V\u00e9rification soci\u00e9t\u00e9", icon: BadgeCheck },
+        { value: "planning", label: "Planning employ\u00e9s", icon: Users },
+        { value: "export-compta", label: "Export comptable", icon: FileSpreadsheet },
+        { value: "revenus-prive", label: "Revenus confirm\u00e9s", icon: Receipt },
+        { value: "succursales", label: "Multi-succursales", icon: Building2, hiddenForAdmin: true },
+      ],
+    },
+    {
+      key: "reseau",
+      label: "Le r\u00e9seau",
+      icon: Handshake,
+      items: [
+        { value: "stats", label: "Statistiques r\u00e9seau", icon: BarChart3 },
+        { value: "marketplace", label: "Opportunit\u00e9 achat", icon: TrendingUp },
+        { value: "entraide", label: "Entraide", icon: Handshake, hiddenForAdmin: true },
+      ],
+    },
+  ];
+
+  const visibleGroups = GROUPS.filter((g) => !(g.hiddenForAdmin && isAdmin));
+  const activeGroupData = GROUPS.find((g) => g.key === activeGroup) ?? null;
+  const visibleItems = activeGroupData
+    ? activeGroupData.items.filter((i) => !(i.hiddenForAdmin && isAdmin))
+    : [];
+
+  function enterGroup(key: string) {
+    const group = GROUPS.find((g) => g.key === key);
+    if (!group) return;
+    const items = group.items.filter((i) => !(i.hiddenForAdmin && isAdmin));
+    if (items.length > 0) setTab(items[0].value);
+    setActiveGroup(key);
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#05060A]">
@@ -367,90 +443,12 @@ function Dashboard({
         <header className="sticky top-0 z-40 border-b border-amber-500/10 bg-[#0A0C16]/95 backdrop-blur-xl">
           <div className="flex items-center justify-between gap-4 px-6 py-3">
             <button
-              onClick={() => setTab("mon-compte")}
+              onClick={() => setActiveGroup(null)}
               className="flex shrink-0 flex-col items-start text-left"
             >
               <span className="text-base font-bold text-amber-400">Twiza Mobility</span>
               <span className="text-xs text-gray-500">{agency.name}</span>
             </button>
-
-            <nav className="hidden flex-wrap items-center gap-1 lg:flex">
-              {!isAdmin && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger className={navTriggerClass(isMaFlotteActive)}>
-                    <Car className="h-4 w-4" /> Ma flotte <ChevronDown className="h-3 w-3" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="border-amber-500/20 bg-[#0A0C16] text-gray-300">
-                    <DropdownMenuItem onClick={() => setTab("flotte")} className="gap-2"><Car className="h-4 w-4" />Ma flotte</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setTab("reservations")} className="gap-2"><ClipboardList className="h-4 w-4" />R&eacute;servations</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setTab("calendrier")} className="gap-2"><CalendarDays className="h-4 w-4" />Calendrier</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setTab("narsa")} className="gap-2"><FileWarning className="h-4 w-4" />Amendes NARSA</DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-
-              <DropdownMenu>
-                <DropdownMenuTrigger className={navTriggerClass(isVehiculeActive)}>
-                  <Wrench className="h-4 w-4" /> V&eacute;hicule <ChevronDown className="h-3 w-3" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="border-amber-500/20 bg-[#0A0C16] text-gray-300">
-                  {!isAdmin && (
-                    <>
-                      <DropdownMenuItem onClick={() => setTab("maintenance")} className="gap-2"><Wrench className="h-4 w-4" />Maintenance</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setTab("gps")} className="gap-2"><MapPin className="h-4 w-4" />Suivi GPS</DropdownMenuItem>
-                    </>
-                  )}
-                  <DropdownMenuItem onClick={() => setTab("documents")} className="gap-2"><FolderOpen className="h-4 w-4" />Documents v&eacute;hicule</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTab("rentabilite")} className="gap-2"><TrendingUp className="h-4 w-4" />Rentabilit&eacute; v&eacute;hicule</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <DropdownMenu>
-                <DropdownMenuTrigger className={navTriggerClass(isClientActive)}>
-                  <Users className="h-4 w-4" /> Client <ChevronDown className="h-3 w-3" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="border-amber-500/20 bg-[#0A0C16] text-gray-300">
-                  <DropdownMenuItem onClick={() => setTab("avis")} className="gap-2"><Star className="h-4 w-4" />Avis clients</DropdownMenuItem>
-                  {!isAdmin && (
-                    <DropdownMenuItem onClick={() => setTab("reservations")} className="gap-2"><ClipboardList className="h-4 w-4" />R&eacute;servation client</DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem onClick={() => setTab("facturation")} className="gap-2"><Receipt className="h-4 w-4" />Facture client</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTab("identite")} className="gap-2"><IdCard className="h-4 w-4" />V&eacute;rification client</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTab("fidelite")} className="gap-2"><Gift className="h-4 w-4" />Programme de fid&eacute;lit&eacute;</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTab("alerte-double")} className="gap-2"><AlertTriangle className="h-4 w-4" />Alerte double r&eacute;servation</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTab("liste-noire")} className="gap-2"><ShieldAlert className="h-4 w-4" />Liste noire client</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <DropdownMenu>
-                <DropdownMenuTrigger className={navTriggerClass(isAdminMenuActive)}>
-                  <UserCircle className="h-4 w-4" /> Administratif / Mon compte <ChevronDown className="h-3 w-3" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="border-amber-500/20 bg-[#0A0C16] text-gray-300">
-                  <DropdownMenuItem onClick={() => setTab("mon-compte")} className="gap-2"><UserCircle className="h-4 w-4" />Mon compte</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTab("verification")} className="gap-2"><BadgeCheck className="h-4 w-4" />V&eacute;rification soci&eacute;t&eacute;</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTab("planning")} className="gap-2"><Users className="h-4 w-4" />Planning employ&eacute;s</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTab("export-compta")} className="gap-2"><FileSpreadsheet className="h-4 w-4" />Export comptable</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTab("revenus-prive")} className="gap-2"><Receipt className="h-4 w-4" />Revenus confirm&eacute;s</DropdownMenuItem>
-                  {!isAdmin && (
-                    <DropdownMenuItem onClick={() => setTab("succursales")} className="gap-2"><Building2 className="h-4 w-4" />Multi-succursales</DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <DropdownMenu>
-                <DropdownMenuTrigger className={navTriggerClass(isReseauActive)}>
-                  <Handshake className="h-4 w-4" /> Le r&eacute;seau <ChevronDown className="h-3 w-3" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="border-amber-500/20 bg-[#0A0C16] text-gray-300">
-                  <DropdownMenuItem onClick={() => setTab("stats")} className="gap-2"><BarChart3 className="h-4 w-4" />Statistiques r&eacute;seau</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTab("marketplace")} className="gap-2"><TrendingUp className="h-4 w-4" />Opportunit&eacute; achat</DropdownMenuItem>
-                  {!isAdmin && (
-                    <DropdownMenuItem onClick={() => setTab("entraide")} className="gap-2"><Handshake className="h-4 w-4" />Entraide</DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </nav>
 
             <div className="flex shrink-0 items-center gap-2">
               {isAdmin && (
@@ -468,66 +466,59 @@ function Dashboard({
               >
                 D&eacute;connexion
               </Button>
-              <button className="text-gray-400 lg:hidden" aria-label="Menu">
-                <MenuIcon className="h-6 w-6" />
-              </button>
             </div>
-          </div>
-
-          <div className="flex gap-2 overflow-x-auto border-t border-amber-500/10 px-4 py-2 lg:hidden">
-            {!isAdmin && (
-              <button onClick={() => setTab("flotte")} className={navTriggerClass(isMaFlotteActive) + " shrink-0"}><Car className="h-4 w-4" />Flotte</button>
-            )}
-            <button onClick={() => setTab("maintenance")} className={navTriggerClass(isVehiculeActive) + " shrink-0"}><Wrench className="h-4 w-4" />V&eacute;hicule</button>
-            <button onClick={() => setTab("avis")} className={navTriggerClass(isClientActive) + " shrink-0"}><Users className="h-4 w-4" />Client</button>
-            <button onClick={() => setTab("mon-compte")} className={navTriggerClass(isAdminMenuActive) + " shrink-0"}><UserCircle className="h-4 w-4" />Mon compte</button>
-            <button onClick={() => setTab("stats")} className={navTriggerClass(isReseauActive) + " shrink-0"}><Handshake className="h-4 w-4" />R&eacute;seau</button>
           </div>
         </header>
 
           <main className="flex-1 overflow-y-auto px-6 py-8">
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <StatCard label="V&eacute;hicules" value={vehicles.length.toString()} />
               <StatCard label="Disponibles" value={availableCount.toString()} />
               <StatCard
                 label="R&eacute;servations en attente"
                 value={pendingBookings.length.toString()}
               />
-              <StatCard
-                label="Revenus confirm&eacute;s"
-                value={`${confirmedRevenue.toLocaleString("fr-FR")} MAD`}
-              />
-            </div>
-
-            <div className="mt-6 rounded-xl border border-amber-500/20 bg-white/5 p-5 shadow-[0_0_20px_rgba(245,158,11,0.08)] backdrop-blur-md">
-              <h3 className="mb-4 text-sm font-semibold text-gray-300">
-                Revenus par r&eacute;servation confirm&eacute;e (10 derni&egrave;res)
-              </h3>
-              {chartData.length === 0 ? (
-                <p className="text-sm text-gray-400">Aucune r&eacute;servation confirm&eacute;e pour le moment.</p>
-              ) : (
-                <ResponsiveContainer width="100%" height={220}>
-                  <BarChart data={chartData}>
-                    <defs>
-                      <linearGradient id="barGlow" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#F59E0B" />
-                        <stop offset="100%" stopColor="#FBBF24" />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(245,158,11,0.08)" />
-                    <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#6b7280" }} />
-                    <YAxis tick={{ fontSize: 12, fill: "#6b7280" }} />
-                    <Tooltip
-                      formatter={(value: number) => [`${value.toLocaleString("fr-FR")} MAD`, "Revenu"]}
-                      contentStyle={{ backgroundColor: "#0A0C16", border: "1px solid rgba(245,158,11,0.3)", borderRadius: 8, color: "#fff" }}
-                    />
-                    <Bar dataKey="revenu" fill="url(#barGlow)" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
             </div>
 
             <div className="mt-8">
+              {activeGroup === null ? (
+                <div>
+                  <h2 className="mb-6 text-xl font-light text-white">
+                    Que voulez-vous g&eacute;rer aujourd'hui ?
+                  </h2>
+                  <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+                    {visibleGroups.map((g) => (
+                      <button
+                        key={g.key}
+                        onClick={() => enterGroup(g.key)}
+                        className="flex flex-col items-center justify-center gap-3 rounded-xl border border-amber-500/20 bg-gradient-to-br from-gray-900 to-gray-950 p-8 text-center transition hover:border-amber-500/50 hover:bg-gray-900/80"
+                      >
+                        <g.icon className="text-amber-500" size={32} />
+                        <span className="font-light text-white">{g.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <button
+                    onClick={() => setActiveGroup(null)}
+                    className="mb-4 flex items-center gap-1 text-sm text-amber-500 hover:text-amber-400"
+                  >
+                    <ArrowLeft className="h-4 w-4" /> Retour
+                  </button>
+
+                  <div className="mb-6 flex gap-2 overflow-x-auto border-b border-amber-500/10 pb-3">
+                    {visibleItems.map((item) => (
+                      <button
+                        key={item.value}
+                        onClick={() => setTab(item.value)}
+                        className={navTriggerClass(tab === item.value)}
+                      >
+                        <item.icon className="h-4 w-4" /> {item.label}
+                      </button>
+                    ))}
+                  </div>
 
           <TabsContent value="mon-compte" className="mt-6">
             <AccountTab agency={agency} bookings={bookings} />
@@ -617,6 +608,8 @@ function Dashboard({
           <TabsContent value="revenus-prive" className="mt-6">
             <RevenusPriveTab confirmedRevenue={confirmedRevenue} bookings={bookings} />
           </TabsContent>
+                </div>
+              )}
             </div>
           </main>
       </Tabs>
