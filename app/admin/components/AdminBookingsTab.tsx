@@ -23,9 +23,9 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const STATUS_COLOR: Record<string, string> = {
-  pending: "bg-amber-100 text-amber-700",
-  confirmed: "bg-green-100 text-green-700",
-  cancelled: "bg-red-100 text-red-700",
+  pending: "bg-amber-500/20 text-amber-300",
+  confirmed: "bg-green-500/20 text-green-300",
+  cancelled: "bg-red-500/20 text-red-300",
 };
 
 const SOURCE_LABEL: Record<string, string> = {
@@ -68,15 +68,15 @@ export function AdminBookingsTab() {
   }, [loadBookings]);
 
   if (loading) {
-    return <div className="p-8 text-stone-500">Chargement...</div>;
+    return <div className="p-8 text-gray-500">Chargement...</div>;
   }
 
   if (error) {
     return (
-      <div className="p-8 text-red-600">
+      <div className="p-8 text-red-400">
         Erreur : {error}
         <br />
-        <span className="text-sm text-stone-500">
+        <span className="text-sm text-gray-500">
           V&eacute;rifiez que votre compte est bien dans la table admin_users.
         </span>
       </div>
@@ -114,11 +114,11 @@ export function AdminBookingsTab() {
   return (
     <div>
       {agenciesUnderReview.length > 0 && (
-        <div className="mb-4 rounded-lg border border-red-300 bg-red-50 p-4">
-          <h3 className="text-sm font-semibold text-red-800">
+        <div className="mb-4 rounded-lg border border-red-300 bg-red-500/10 p-4">
+          <h3 className="text-sm font-semibold text-red-300">
             &#9888; Agences en examen (3 r&eacute;servations en attente ou plus, non confirm&eacute;es)
           </h3>
-          <div className="mt-2 space-y-1 text-sm text-red-700">
+          <div className="mt-2 space-y-1 text-sm text-red-300">
             {agenciesUnderReview.map(([agencyName, count]) => (
               <div key={agencyName}>
                 {agencyName} &mdash; {count} en attente
@@ -131,33 +131,33 @@ export function AdminBookingsTab() {
       <div className="mb-4 flex gap-2 text-sm">
         <button
           onClick={() => setFilter("tous")}
-          className={`rounded-full px-3 py-1 ${filter === "tous" ? "bg-stone-800 text-white" : "bg-stone-100 text-stone-600"}`}
+          className={`rounded-full px-3 py-1 ${filter === "tous" ? "bg-amber-600 text-white" : "bg-white/10 text-gray-400"}`}
         >
           Toutes ({bookings.length})
         </button>
         <button
           onClick={() => setFilter("pending")}
-          className={`rounded-full px-3 py-1 ${filter === "pending" ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-700"}`}
+          className={`rounded-full px-3 py-1 ${filter === "pending" ? "bg-amber-600 text-white" : "bg-amber-500/10 text-amber-300"}`}
         >
           En attente ({counts.pending})
         </button>
         <button
           onClick={() => setFilter("confirmed")}
-          className={`rounded-full px-3 py-1 ${filter === "confirmed" ? "bg-green-600 text-white" : "bg-green-50 text-green-700"}`}
+          className={`rounded-full px-3 py-1 ${filter === "confirmed" ? "bg-green-600 text-white" : "bg-green-500/10 text-green-300"}`}
         >
           Confirm&eacute;es ({counts.confirmed})
         </button>
         <button
           onClick={() => setFilter("cancelled")}
-          className={`rounded-full px-3 py-1 ${filter === "cancelled" ? "bg-red-600 text-white" : "bg-red-50 text-red-700"}`}
+          className={`rounded-full px-3 py-1 ${filter === "cancelled" ? "bg-red-600 text-white" : "bg-red-500/10 text-red-300"}`}
         >
           Annul&eacute;es ({counts.cancelled})
         </button>
       </div>
 
       {Object.keys(commissionByAgency).length > 0 && (
-        <div className="mb-4 rounded-lg border border-stone-200 bg-white p-4">
-          <h3 className="mb-2 text-sm font-semibold text-stone-700">
+        <div className="mb-4 rounded-lg border border-amber-500/10 bg-[#0A0C16] p-4">
+          <h3 className="mb-2 text-sm font-semibold text-gray-300">
             Commission due par agence (r&eacute;servations confirm&eacute;es)
           </h3>
           <div className="space-y-1">
@@ -165,13 +165,13 @@ export function AdminBookingsTab() {
               .sort((a, b) => b[1] - a[1])
               .map(([agencyName, amount]) => (
                 <div key={agencyName} className="flex justify-between text-sm">
-                  <span className="text-stone-600">{agencyName}</span>
-                  <span className="font-medium text-stone-900">
+                  <span className="text-gray-400">{agencyName}</span>
+                  <span className="font-medium text-white">
                     {amount.toLocaleString("fr-FR")} MAD
                   </span>
                 </div>
               ))}
-            <div className="mt-2 flex justify-between border-t border-stone-200 pt-2 text-sm font-semibold">
+            <div className="mt-2 flex justify-between border-t border-amber-500/10 pt-2 text-sm font-semibold">
               <span>Total</span>
               <span>{totalCommission.toLocaleString("fr-FR")} MAD</span>
             </div>
@@ -180,13 +180,13 @@ export function AdminBookingsTab() {
       )}
 
       {filtered.length === 0 ? (
-        <div className="rounded-lg border border-stone-200 bg-white p-6 text-center text-stone-500">
+        <div className="rounded-lg border border-amber-500/10 bg-[#0A0C16] p-6 text-center text-gray-500">
           Aucune r&eacute;servation dans cette cat&eacute;gorie.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-amber-500/10 bg-[#0A0C16]">
           <table className="w-full text-sm">
-            <thead className="bg-stone-50 text-left text-stone-600">
+            <thead className="bg-white/5 text-left text-gray-400">
               <tr>
                 <th className="p-3">Client</th>
                 <th className="p-3">Agence</th>
@@ -200,10 +200,10 @@ export function AdminBookingsTab() {
             </thead>
             <tbody>
               {filtered.map((b) => (
-                <tr key={b.id} className="border-t border-stone-100">
+                <tr key={b.id} className="border-t border-amber-500/10">
                   <td className="p-3">
-                    <div className="font-medium text-stone-900">{b.customer_name}</div>
-                    <div className="text-xs text-stone-400">
+                    <div className="font-medium text-white">{b.customer_name}</div>
+                    <div className="text-xs text-gray-500">
                       {b.customer_phone ?? ""}
                       {b.customer_email ? ` \u00b7 ${b.customer_email}` : ""}
                     </div>
@@ -219,9 +219,9 @@ export function AdminBookingsTab() {
                       ? "En attente"
                       : "-"}
                   </td>
-                  <td className="p-3 text-xs text-stone-500">{SOURCE_LABEL[b.source] ?? b.source}</td>
+                  <td className="p-3 text-xs text-gray-500">{SOURCE_LABEL[b.source] ?? b.source}</td>
                   <td className="p-3">
-                    <span className={`rounded-full px-2 py-1 text-xs ${STATUS_COLOR[b.status] ?? "bg-stone-100"}`}>
+                    <span className={`rounded-full px-2 py-1 text-xs ${STATUS_COLOR[b.status] ?? "bg-white/10"}`}>
                       {STATUS_LABEL[b.status] ?? b.status}
                     </span>
                   </td>
