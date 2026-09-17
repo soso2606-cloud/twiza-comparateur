@@ -75,11 +75,11 @@ export function AssistantTab() {
   }
 
   return (
-    <div className="flex h-[70vh] flex-col rounded-lg border border-stone-200 bg-white">
-      <div className="flex items-center gap-2 border-b border-stone-200 px-5 py-3">
+    <div className="flex h-[70vh] flex-col rounded-lg border border-amber-500/10 bg-[#0A0C16]">
+      <div className="flex items-center gap-2 border-b border-amber-500/10 px-5 py-3">
         <Sparkles size={18} className="text-amber-600" />
-        <h3 className="font-semibold text-stone-900">Assistant IA</h3>
-        <span className="ml-auto text-xs text-stone-400">
+        <h3 className="font-semibold text-white">Assistant IA</h3>
+        <span className="ml-auto text-xs text-gray-500">
           Conseille seulement &mdash; n'agit jamais tout seul
         </span>
       </div>
@@ -91,7 +91,7 @@ export function AssistantTab() {
               className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm ${
                 m.role === 'user'
                   ? 'bg-amber-600 text-white'
-                  : 'bg-stone-100 text-stone-800'
+                  : 'bg-white/10 text-white'
               }`}
             >
               {m.content}
@@ -100,24 +100,24 @@ export function AssistantTab() {
         ))}
         {loading && (
           <div className="flex justify-start">
-            <div className="flex items-center gap-2 rounded-2xl bg-stone-100 px-4 py-3 text-sm text-stone-500">
+            <div className="flex items-center gap-2 rounded-2xl bg-white/10 px-4 py-3 text-sm text-gray-500">
               <Loader2 size={16} className="animate-spin" />
               R&eacute;flexion...
             </div>
           </div>
         )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-400">{error}</p>}
         <div ref={bottomRef} />
       </div>
 
-      <div className="flex items-end gap-2 border-t border-stone-200 p-4">
+      <div className="flex items-end gap-2 border-t border-amber-500/10 p-4">
         <textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Ex : R&eacute;sume-moi les tickets ouverts, ou aide-moi &agrave; r&eacute;pondre au dernier..."
           rows={2}
-          className="flex-1 resize-none rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+          className="flex-1 resize-none rounded-lg border border-amber-500/20 px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
         />
         <button
           onClick={handleSend}
