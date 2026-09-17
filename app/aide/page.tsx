@@ -2,28 +2,19 @@
 
 import { ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-
-const FAQS = [
-  {
-    q: 'Comment r\u00e9server un v\u00e9hicule ?',
-    a: "Choisissez une ville et vos dates sur la page d'accueil, puis s\u00e9lectionnez le v\u00e9hicule qui vous convient parmi les offres disponibles. Un compte est n\u00e9cessaire pour finaliser la r\u00e9servation.",
-  },
-  {
-    q: 'Comment annuler une r\u00e9servation ?',
-    a: "Contactez directement l'agence aupr\u00e8s de laquelle vous avez r\u00e9serv\u00e9 le v\u00e9hicule, ou passez par le bouton \"Signaler un probl\u00e8me\" dans votre espace client.",
-  },
-  {
-    q: "Je suis une agence, comment m'inscrire ?",
-    a: "Rendez-vous sur l'espace agences pour cr\u00e9er votre compte partenaire.",
-  },
-  {
-    q: 'Un probl\u00e8me ou une question ?',
-    a: 'Contactez-nous \u00e0 contact@twizamobility.ma',
-  },
-];
+import { useLanguage } from '@/lib/i18n/LanguageContext';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 export default function AidePage() {
   const router = useRouter();
+  const { t } = useLanguage();
+
+  const FAQS = [
+    { q: t('aide_faq_1_q'), a: t('aide_faq_1_a') },
+    { q: t('aide_faq_2_q'), a: t('aide_faq_2_a') },
+    { q: t('aide_faq_3_q'), a: t('aide_faq_3_a') },
+    { q: t('aide_faq_4_q'), a: t('aide_faq_4_a') },
+  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
@@ -34,18 +25,16 @@ export default function AidePage() {
             className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
           >
             <ArrowLeft size={20} />
-            <span className="font-light">Retour</span>
+            <span className="font-light">{t('aide_back')}</span>
           </button>
           <h1 className="text-2xl font-light text-amber-500">Twiza Mobility</h1>
-          <div className="w-20"></div>
+          <LanguageSwitcher />
         </div>
       </nav>
 
       <main className="max-w-3xl mx-auto px-6 py-16">
-        <h1 className="text-4xl font-light mb-3">Aide &amp; FAQ</h1>
-        <p className="text-gray-400 mb-12">
-          Retrouvez ici les r&eacute;ponses aux questions les plus fr&eacute;quentes.
-        </p>
+        <h1 className="text-4xl font-light mb-3">{t('aide_title')}</h1>
+        <p className="text-gray-400 mb-12">{t('aide_subtitle')}</p>
 
         <div className="space-y-4">
           {FAQS.map((item) => (
