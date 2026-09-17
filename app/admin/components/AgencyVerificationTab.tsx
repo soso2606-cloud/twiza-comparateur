@@ -99,11 +99,11 @@ export function AgencyVerificationTab() {
   }
 
   if (loading) {
-    return <div className="p-8 text-stone-500">Chargement...</div>;
+    return <div className="p-8 text-gray-500">Chargement...</div>;
   }
 
   if (error) {
-    return <div className="p-8 text-red-600">Erreur : {error}</div>;
+    return <div className="p-8 text-red-400">Erreur : {error}</div>;
   }
 
   const groups: AgencyGroup[] = [];
@@ -123,7 +123,7 @@ export function AgencyVerificationTab() {
 
   if (groups.length === 0) {
     return (
-      <div className="rounded-lg border border-stone-200 bg-white p-6 text-center text-stone-500">
+      <div className="rounded-lg border border-amber-500/10 bg-[#0A0C16] p-6 text-center text-gray-500">
         Aucune agence n'a encore envoy&eacute; de documents.
       </div>
     );
@@ -136,12 +136,12 @@ export function AgencyVerificationTab() {
         const allApproved = approvedCount === group.docs.length && group.docs.length > 0;
 
         return (
-          <div key={group.agencyId} className="rounded-lg border border-stone-200 bg-white p-4">
+          <div key={group.agencyId} className="rounded-lg border border-amber-500/10 bg-[#0A0C16] p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <span className="font-medium text-stone-900">{group.agencyName}</span>
+                <span className="font-medium text-white">{group.agencyName}</span>
                 {group.verified && (
-                  <span className="px-2 py-0.5 rounded text-xs bg-green-100 text-green-700">
+                  <span className="px-2 py-0.5 rounded text-xs bg-green-500/20 text-green-300">
                     V&eacute;rifi&eacute;e
                   </span>
                 )}
@@ -151,8 +151,8 @@ export function AgencyVerificationTab() {
                 disabled={busy === group.agencyId || (!group.verified && !allApproved)}
                 className={`text-xs px-3 py-1 rounded border disabled:opacity-40 ${
                   group.verified
-                    ? "border-stone-300 text-stone-600 hover:bg-stone-50"
-                    : "border-green-600 text-green-700 hover:bg-green-50"
+                    ? "border-amber-500/20 text-gray-400 hover:bg-white/5"
+                    : "border-green-600 text-green-300 hover:bg-green-500/10"
                 }`}
               >
                 {group.verified ? "Retirer le badge" : "Activer le badge"}
@@ -163,18 +163,18 @@ export function AgencyVerificationTab() {
               {group.docs.map((doc) => (
                 <div
                   key={doc.doc_id}
-                  className="flex items-center justify-between gap-3 rounded border border-stone-100 bg-stone-50 px-3 py-2"
+                  className="flex items-center justify-between gap-3 rounded border border-amber-500/10 bg-white/5 px-3 py-2"
                 >
                   <div className="text-sm">
-                    <span className="text-stone-700">{DOC_LABELS[doc.doc_type] ?? doc.doc_type}</span>
+                    <span className="text-gray-300">{DOC_LABELS[doc.doc_type] ?? doc.doc_type}</span>
                     {doc.status === "approved" && (
-                      <span className="ml-2 text-xs text-green-600">Valid&eacute;</span>
+                      <span className="ml-2 text-xs text-green-400">Valid&eacute;</span>
                     )}
                     {doc.status === "pending" && (
                       <span className="ml-2 text-xs text-amber-600">En attente</span>
                     )}
                     {doc.status === "rejected" && (
-                      <span className="ml-2 text-xs text-red-600">
+                      <span className="ml-2 text-xs text-red-400">
                         Refus&eacute;{doc.reject_reason ? ` : ${doc.reject_reason}` : ""}
                       </span>
                     )}
@@ -182,21 +182,21 @@ export function AgencyVerificationTab() {
                   <div className="flex shrink-0 gap-2">
                     <button
                       onClick={() => handleView(doc.file_url)}
-                      className="text-xs px-2 py-1 rounded border border-stone-300 hover:bg-white"
+                      className="text-xs px-2 py-1 rounded border border-amber-500/20 hover:bg-[#0A0C16]"
                     >
                       Voir
                     </button>
                     <button
                       onClick={() => handleReview(doc.doc_id, "approved")}
                       disabled={busy === doc.doc_id || doc.status === "approved"}
-                      className="text-xs px-2 py-1 rounded border border-green-600 text-green-700 hover:bg-green-50 disabled:opacity-40"
+                      className="text-xs px-2 py-1 rounded border border-green-600 text-green-300 hover:bg-green-500/10 disabled:opacity-40"
                     >
                       Valider
                     </button>
                     <button
                       onClick={() => handleReview(doc.doc_id, "rejected")}
                       disabled={busy === doc.doc_id || doc.status === "rejected"}
-                      className="text-xs px-2 py-1 rounded border border-red-600 text-red-700 hover:bg-red-50 disabled:opacity-40"
+                      className="text-xs px-2 py-1 rounded border border-red-600 text-red-300 hover:bg-red-500/10 disabled:opacity-40"
                     >
                       Refuser
                     </button>
