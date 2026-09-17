@@ -337,6 +337,19 @@ function Dashboard({
 
   const availableCount = vehicles.filter((v) => v.status === "available").length;
   const pendingBookings = bookings.filter((b) => b.status === "pending");
+  const today = new Date().toISOString().slice(0, 10);
+  const rentedVehicleIds = new Set(
+    bookings
+      .filter(
+        (b) =>
+          b.status === "confirmed" &&
+          b.vehicle_id &&
+          b.start_date <= today &&
+          b.end_date >= today
+      )
+      .map((b) => b.vehicle_id as string)
+  );
+  const rentedCount = rentedVehicleIds.size;
   const confirmedRevenue = bookings
     .filter((b) => b.status === "confirmed")
     .reduce((sum, b) => sum + Number(b.total_price), 0);
@@ -441,7 +454,7 @@ function Dashboard({
     <div className="flex min-h-screen flex-col bg-[#05060A]">
       <Tabs value={tab} onValueChange={setTab}>
         <header className="sticky top-0 z-40 border-b border-amber-500/10 bg-[#0A0C16]/95 backdrop-blur-xl">
-          <div className="flex items-center justify-between gap-4 px-6 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3">
             <button
               onClick={() => setActiveGroup(null)}
               className="flex shrink-0 flex-col items-start text-left"
@@ -450,7 +463,26 @@ function Dashboard({
               <span className="text-xs text-gray-500">{agency.name}</span>
             </button>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <nav className="flex flex-wrap items-center gap-1">
+              {visibleGroups.map((g) => (
+                <button
+                  key={g.key}
+                  onClick={() => enterGroup(g.key)}
+                  className={navTriggerClass(activeGroup === g.key)}
+                >
+                  <g.icon className="h-4 w-4" /> {g.label}
+                </button>
+              ))}
+            </nav>
+
+            <div className="flex shrink-0 items-center gap-3">
+              <Link
+                href="/agence/support"
+                className="flex flex-col items-center rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-center hover:bg-amber-500/20"
+              >
+                <span className="text-sm font-medium text-amber-300">Support</span>
+                <span className="text-[10px] text-amber-400/80">7j/7 &middot; 24h/24</span>
+              </Link>
               {isAdmin && (
                 <Link
                   href="/admin"
@@ -471,9 +503,10 @@ function Dashboard({
         </header>
 
           <main className="flex-1 overflow-y-auto px-6 py-8">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               <StatCard label="V&eacute;hicules" value={vehicles.length.toString()} />
               <StatCard label="Disponibles" value={availableCount.toString()} />
+              <StatCard label="V&eacute;hicules lou&eacute;s" value={rentedCount.toString()} />
               <StatCard
                 label="R&eacute;servations en attente"
                 value={pendingBookings.length.toString()}
@@ -482,32 +515,11 @@ function Dashboard({
 
             <div className="mt-8">
               {activeGroup === null ? (
-                <div>
-                  <h2 className="mb-6 text-xl font-light text-white">
-                    Que voulez-vous g&eacute;rer aujourd'hui ?
-                  </h2>
-                  <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-                    {visibleGroups.map((g) => (
-                      <button
-                        key={g.key}
-                        onClick={() => enterGroup(g.key)}
-                        className="flex flex-col items-center justify-center gap-3 rounded-xl border border-amber-500/20 bg-gradient-to-br from-gray-900 to-gray-950 p-8 text-center transition hover:border-amber-500/50 hover:bg-gray-900/80"
-                      >
-                        <g.icon className="text-amber-500" size={32} />
-                        <span className="font-light text-white">{g.label}</span>
-                      </button>
-                    ))}
-                  </div>
+                <div className="rounded-xl border border-dashed border-amber-500/20 p-10 text-center text-gray-500">
+                  Choisissez un module ci-dessus pour commencer.
                 </div>
               ) : (
                 <div>
-                  <button
-                    onClick={() => setActiveGroup(null)}
-                    className="mb-4 flex items-center gap-1 text-sm text-amber-500 hover:text-amber-400"
-                  >
-                    <ArrowLeft className="h-4 w-4" /> Retour
-                  </button>
-
                   <div className="mb-6 flex gap-2 overflow-x-auto border-b border-amber-500/10 pb-3">
                     {visibleItems.map((item) => (
                       <button
@@ -3022,8 +3034,19 @@ function AccountTab({
             <Input id="acc-name" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="acc-city">Ville</Label>
-            <Input id="acc-city" value={city} onChange={(e) => setCity(e.target.value)} />
+            <Label>Ville</Label>
+            <Select value={city} onValueChange={setCity}>
+              <SelectTrigger id="acc-city">
+                <SelectValue placeholder="Choisir une ville" />
+              </SelectTrigger>
+              <SelectContent>
+                {CITIES.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {c}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-2">
             <Label htmlFor="acc-phone">T&eacute;l&eacute;phone</Label>
@@ -3046,11 +3069,6 @@ function AccountTab({
       <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
         <h3 className="mb-4 text-sm font-semibold text-gray-900">Position GPS (pour l'entraide)</h3>
         <GpsSetupInline agencyId={agency.id} onSaved={() => setSuccess(true)} />
-      </div>
-
-      <div>
-        <h3 className="mb-3 text-sm font-semibold text-gray-900">V&eacute;rification d'identit&eacute;</h3>
-        <IdentityTab agencyId={agency.id} bookings={bookings} />
       </div>
 
       <div>
