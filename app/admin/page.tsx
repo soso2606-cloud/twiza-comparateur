@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Home, Menu, X } from 'lucide-react';
 import { OverviewTab } from './components/OverviewTab';
 import { AdminBookingsTab } from './components/AdminBookingsTab';
@@ -76,7 +77,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Contenu reel, connecte a Supabase, dans un panneau clair */}
-          <div className="rounded-lg bg-stone-50 p-6 text-stone-900">
+          <div className="rounded-lg bg-white/5 p-6 text-white">
             {activeTab === 'overview' && <OverviewTab />}
             {activeTab === 'reservations' && <AdminBookingsTab />}
             {activeTab === 'verification' && <AgencyVerificationTab />}
@@ -85,6 +86,17 @@ export default function AdminDashboard() {
             {activeTab === 'assistant' && <AssistantTab />}
           </div>
         </div>
+
+        <footer className="border-t border-amber-500/10 px-8 py-6 text-center text-xs text-gray-500">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link href="/conditions-generales" className="hover:text-amber-300">CGV</Link>
+            <span>&middot;</span>
+            <Link href="/politique-confidentialite" className="hover:text-amber-300">Politique de confidentialit&eacute;</Link>
+            <span>&middot;</span>
+            <Link href="/agence/support" className="hover:text-amber-300">Support</Link>
+          </div>
+          <p className="mt-2">&copy; {new Date().getFullYear()} Twiza Mobility</p>
+        </footer>
       </div>
     </div>
   );
