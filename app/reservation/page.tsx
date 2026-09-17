@@ -132,6 +132,21 @@ function ReservationContent() {
       return;
     }
 
+    // Envoi de l'email de confirmation. On ne bloque jamais la réservation
+    // si l'envoi de l'email échoue (le client a déjà réservé, c'est le principal).
+    fetch('/api/send-booking-confirmation', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customerEmail,
+        customerName,
+        agencyName: agency?.name ?? '',
+        startDate: start,
+        endDate: end,
+        totalPrice,
+      }),
+    }).catch(() => {});
+
     setSuccess(true);
   }
 
