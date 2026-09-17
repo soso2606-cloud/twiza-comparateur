@@ -49,7 +49,15 @@ import {
   CheckCircle2,
   XCircle,
   UserCircle,
+  ChevronDown,
+  Menu as MenuIcon,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 import {
   BarChart,
   Bar,
@@ -340,87 +348,142 @@ function Dashboard({
       revenu: Number(b.total_price),
     }));
 
+  const navTriggerClass = (active: boolean) =>
+    `flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition outline-none ${
+      active
+        ? "bg-gradient-to-r from-amber-500/20 to-amber-600/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.35)]"
+        : "text-gray-300 hover:bg-white/5 hover:text-amber-300"
+    }`;
+
+  const isMaFlotteActive = ["flotte", "reservations", "calendrier", "narsa"].includes(tab);
+  const isVehiculeActive = ["maintenance", "gps", "documents", "rentabilite"].includes(tab);
+  const isClientActive = ["avis", "facturation", "identite", "fidelite", "alerte-double", "liste-noire"].includes(tab);
+  const isAdminMenuActive = ["mon-compte", "verification", "planning", "export-compta", "revenus-prive", "succursales"].includes(tab);
+  const isReseauActive = ["stats", "marketplace", "entraide"].includes(tab);
+
   return (
-    <div className="min-h-screen bg-[#05060A]">
+    <div className="flex min-h-screen flex-col bg-[#05060A]">
       <Tabs value={tab} onValueChange={setTab}>
-        <div className="flex min-h-screen">
-          <aside className="w-64 shrink-0 overflow-y-auto border-r border-amber-500/10 bg-[#0A0C16]/90 p-4 backdrop-blur-xl">
-            <div className="mb-6 px-2">
-              <h1 className="text-lg font-bold text-white">{agency.name}</h1>
-              <p className="text-sm text-gray-500">{agency.city}</p>
-            </div>
-
-            <TabsList className="flex h-auto w-full flex-col items-stretch gap-1 rounded-none bg-transparent p-0">
-              <TabsTrigger value="mon-compte" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2.5 text-sm font-medium text-gray-300 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><UserCircle className="h-4 w-4" />Mon compte</TabsTrigger>
-
-              {!isAdmin && (
-                <>
-                  <span className="mt-2 px-2 pt-2 text-xs font-semibold uppercase tracking-wide text-amber-400/60">
-                    Au quotidien
-                  </span>
-                  <TabsTrigger value="flotte" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Car className="h-4 w-4" />Ma flotte</TabsTrigger>
-                  <TabsTrigger value="reservations" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><ClipboardList className="h-4 w-4" />R&eacute;servations</TabsTrigger>
-                  <TabsTrigger value="calendrier" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><CalendarDays className="h-4 w-4" />Calendrier</TabsTrigger>
-                  <TabsTrigger value="entraide" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Handshake className="h-4 w-4" />Entraide</TabsTrigger>
-
-                  <span className="mt-3 border-t border-amber-500/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-amber-400/60">
-                    V&eacute;hicule
-                  </span>
-                  <TabsTrigger value="maintenance" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Wrench className="h-4 w-4" />Maintenance</TabsTrigger>
-                  <TabsTrigger value="gps" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><MapPin className="h-4 w-4" />Suivi GPS</TabsTrigger>
-                  <TabsTrigger value="succursales" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Building2 className="h-4 w-4" />Multi-succursales</TabsTrigger>
-                </>
-              )}
-
-              <span className="mt-3 border-t border-amber-500/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-amber-400/60">
-                {isAdmin ? "Agences" : "Client"}
-              </span>
-              <TabsTrigger value="avis" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Star className="h-4 w-4" />Avis clients</TabsTrigger>
-              <TabsTrigger value="liste-noire" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><ShieldAlert className="h-4 w-4" />Liste noire clients</TabsTrigger>
-              <TabsTrigger value="identite" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><IdCard className="h-4 w-4" />V&eacute;rification identit&eacute;</TabsTrigger>
-              <TabsTrigger value="fidelite" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Gift className="h-4 w-4" />Programme fid&eacute;lit&eacute;</TabsTrigger>
-              <TabsTrigger value="alerte-double" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><AlertTriangle className="h-4 w-4" />Alerte double r&eacute;servation</TabsTrigger>
-
-              <span className="mt-3 border-t border-amber-500/10 px-2 pt-3 text-xs font-semibold uppercase tracking-wide text-amber-400/60">
-                Administratif
-              </span>
-              <TabsTrigger value="facturation" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Receipt className="h-4 w-4" />Facturation</TabsTrigger>
-              {!isAdmin && (
-                <TabsTrigger value="narsa" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><FileWarning className="h-4 w-4" />Amendes NARSA</TabsTrigger>
-              )}
-              <TabsTrigger value="documents" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><FolderOpen className="h-4 w-4" />Documents</TabsTrigger>
-              <TabsTrigger value="verification" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><BadgeCheck className="h-4 w-4" />V&eacute;rification</TabsTrigger>
-              <TabsTrigger value="planning" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><Users className="h-4 w-4" />Planning employ&eacute;s</TabsTrigger>
-              <TabsTrigger value="stats" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><BarChart3 className="h-4 w-4" />Statistiques r&eacute;seau</TabsTrigger>
-              <TabsTrigger value="rentabilite" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><TrendingUp className="h-4 w-4" />Rentabilit&eacute; v&eacute;hicules</TabsTrigger>
-              <TabsTrigger value="marketplace" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><TrendingUp className="h-4 w-4" />Opportunit&eacute; achat</TabsTrigger>
-              <TabsTrigger value="export-compta" className="justify-start gap-2 rounded-md bg-transparent px-3 py-2 text-sm font-normal text-gray-400 shadow-none hover:bg-white/5 hover:text-amber-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-amber-600/20 data-[state=active]:text-amber-300 data-[state=active]:shadow-[0_0_15px_rgba(245,158,11,0.35)]"><FileSpreadsheet className="h-4 w-4" />Export comptable</TabsTrigger>
-            </TabsList>
-
-            <Link
-              href="/agence/support"
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-amber-500/20 px-3 py-2 text-sm text-gray-400 hover:bg-white/5 hover:text-amber-300"
+        <header className="sticky top-0 z-40 border-b border-amber-500/10 bg-[#0A0C16]/95 backdrop-blur-xl">
+          <div className="flex items-center justify-between gap-4 px-6 py-3">
+            <button
+              onClick={() => setTab("mon-compte")}
+              className="flex shrink-0 flex-col items-start text-left"
             >
-              Contacter le support
-            </Link>
+              <span className="text-base font-bold text-amber-400">Twiza Mobility</span>
+              <span className="text-xs text-gray-500">{agency.name}</span>
+            </button>
 
-            {isAdmin && (
-              <Link
-                href="/admin"
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm font-medium text-amber-300 hover:bg-amber-500/20"
+            <nav className="hidden flex-wrap items-center gap-1 lg:flex">
+              {!isAdmin && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger className={navTriggerClass(isMaFlotteActive)}>
+                    <Car className="h-4 w-4" /> Ma flotte <ChevronDown className="h-3 w-3" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="border-amber-500/20 bg-[#0A0C16] text-gray-300">
+                    <DropdownMenuItem onClick={() => setTab("flotte")} className="gap-2"><Car className="h-4 w-4" />Ma flotte</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setTab("reservations")} className="gap-2"><ClipboardList className="h-4 w-4" />R&eacute;servations</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setTab("calendrier")} className="gap-2"><CalendarDays className="h-4 w-4" />Calendrier</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setTab("narsa")} className="gap-2"><FileWarning className="h-4 w-4" />Amendes NARSA</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+
+              <DropdownMenu>
+                <DropdownMenuTrigger className={navTriggerClass(isVehiculeActive)}>
+                  <Wrench className="h-4 w-4" /> V&eacute;hicule <ChevronDown className="h-3 w-3" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="border-amber-500/20 bg-[#0A0C16] text-gray-300">
+                  {!isAdmin && (
+                    <>
+                      <DropdownMenuItem onClick={() => setTab("maintenance")} className="gap-2"><Wrench className="h-4 w-4" />Maintenance</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setTab("gps")} className="gap-2"><MapPin className="h-4 w-4" />Suivi GPS</DropdownMenuItem>
+                    </>
+                  )}
+                  <DropdownMenuItem onClick={() => setTab("documents")} className="gap-2"><FolderOpen className="h-4 w-4" />Documents v&eacute;hicule</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTab("rentabilite")} className="gap-2"><TrendingUp className="h-4 w-4" />Rentabilit&eacute; v&eacute;hicule</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger className={navTriggerClass(isClientActive)}>
+                  <Users className="h-4 w-4" /> Client <ChevronDown className="h-3 w-3" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="border-amber-500/20 bg-[#0A0C16] text-gray-300">
+                  <DropdownMenuItem onClick={() => setTab("avis")} className="gap-2"><Star className="h-4 w-4" />Avis clients</DropdownMenuItem>
+                  {!isAdmin && (
+                    <DropdownMenuItem onClick={() => setTab("reservations")} className="gap-2"><ClipboardList className="h-4 w-4" />R&eacute;servation client</DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={() => setTab("facturation")} className="gap-2"><Receipt className="h-4 w-4" />Facture client</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTab("identite")} className="gap-2"><IdCard className="h-4 w-4" />V&eacute;rification client</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTab("fidelite")} className="gap-2"><Gift className="h-4 w-4" />Programme de fid&eacute;lit&eacute;</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTab("alerte-double")} className="gap-2"><AlertTriangle className="h-4 w-4" />Alerte double r&eacute;servation</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTab("liste-noire")} className="gap-2"><ShieldAlert className="h-4 w-4" />Liste noire client</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger className={navTriggerClass(isAdminMenuActive)}>
+                  <UserCircle className="h-4 w-4" /> Administratif / Mon compte <ChevronDown className="h-3 w-3" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="border-amber-500/20 bg-[#0A0C16] text-gray-300">
+                  <DropdownMenuItem onClick={() => setTab("mon-compte")} className="gap-2"><UserCircle className="h-4 w-4" />Mon compte</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTab("verification")} className="gap-2"><BadgeCheck className="h-4 w-4" />V&eacute;rification soci&eacute;t&eacute;</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTab("planning")} className="gap-2"><Users className="h-4 w-4" />Planning employ&eacute;s</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTab("export-compta")} className="gap-2"><FileSpreadsheet className="h-4 w-4" />Export comptable</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTab("revenus-prive")} className="gap-2"><Receipt className="h-4 w-4" />Revenus confirm&eacute;s</DropdownMenuItem>
+                  {!isAdmin && (
+                    <DropdownMenuItem onClick={() => setTab("succursales")} className="gap-2"><Building2 className="h-4 w-4" />Multi-succursales</DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger className={navTriggerClass(isReseauActive)}>
+                  <Handshake className="h-4 w-4" /> Le r&eacute;seau <ChevronDown className="h-3 w-3" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="border-amber-500/20 bg-[#0A0C16] text-gray-300">
+                  <DropdownMenuItem onClick={() => setTab("stats")} className="gap-2"><BarChart3 className="h-4 w-4" />Statistiques r&eacute;seau</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTab("marketplace")} className="gap-2"><TrendingUp className="h-4 w-4" />Opportunit&eacute; achat</DropdownMenuItem>
+                  {!isAdmin && (
+                    <DropdownMenuItem onClick={() => setTab("entraide")} className="gap-2"><Handshake className="h-4 w-4" />Entraide</DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </nav>
+
+            <div className="flex shrink-0 items-center gap-2">
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className="hidden rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-sm font-medium text-amber-300 hover:bg-amber-500/20 lg:block"
+                >
+                  &#9733; Administrateur
+                </Link>
+              )}
+              <Button
+                variant="outline"
+                onClick={onLogout}
+                className="border-amber-500/20 bg-transparent text-gray-400 hover:bg-white/5 hover:text-amber-300"
               >
-                &#9733; Administrateur
-              </Link>
-            )}
+                D&eacute;connexion
+              </Button>
+              <button className="text-gray-400 lg:hidden" aria-label="Menu">
+                <MenuIcon className="h-6 w-6" />
+              </button>
+            </div>
+          </div>
 
-            <Button
-              variant="outline"
-              onClick={onLogout}
-              className="mt-2 w-full border-amber-500/20 bg-transparent text-gray-400 hover:bg-white/5 hover:text-amber-300"
-            >
-              D&eacute;connexion
-            </Button>
-          </aside>
+          <div className="flex gap-2 overflow-x-auto border-t border-amber-500/10 px-4 py-2 lg:hidden">
+            {!isAdmin && (
+              <button onClick={() => setTab("flotte")} className={navTriggerClass(isMaFlotteActive) + " shrink-0"}><Car className="h-4 w-4" />Flotte</button>
+            )}
+            <button onClick={() => setTab("maintenance")} className={navTriggerClass(isVehiculeActive) + " shrink-0"}><Wrench className="h-4 w-4" />V&eacute;hicule</button>
+            <button onClick={() => setTab("avis")} className={navTriggerClass(isClientActive) + " shrink-0"}><Users className="h-4 w-4" />Client</button>
+            <button onClick={() => setTab("mon-compte")} className={navTriggerClass(isAdminMenuActive) + " shrink-0"}><UserCircle className="h-4 w-4" />Mon compte</button>
+            <button onClick={() => setTab("stats")} className={navTriggerClass(isReseauActive) + " shrink-0"}><Handshake className="h-4 w-4" />R&eacute;seau</button>
+          </div>
+        </header>
 
           <main className="flex-1 overflow-y-auto px-6 py-8">
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -551,10 +614,23 @@ function Dashboard({
               description="Générez des fichiers compatibles avec votre logiciel de comptabilité pour simplifier votre gestion."
             />
           </TabsContent>
+          <TabsContent value="revenus-prive" className="mt-6">
+            <RevenusPriveTab confirmedRevenue={confirmedRevenue} bookings={bookings} />
+          </TabsContent>
             </div>
           </main>
-        </div>
       </Tabs>
+
+      <footer className="border-t border-amber-500/10 bg-[#0A0C16] px-6 py-6 text-center text-xs text-gray-500">
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <Link href="/conditions-generales" className="hover:text-amber-300">CGV</Link>
+          <span>&middot;</span>
+          <Link href="/politique-confidentialite" className="hover:text-amber-300">Politique de confidentialit&eacute;</Link>
+          <span>&middot;</span>
+          <Link href="/agence/support" className="hover:text-amber-300">Support</Link>
+        </div>
+        <p className="mt-2">&copy; {new Date().getFullYear()} Twiza Mobility</p>
+      </footer>
     </div>
   );
 }
@@ -4899,6 +4975,79 @@ function FacturationTab({
           </table>
         </div>
       )}
+    </div>
+  );
+}
+function RevenusPriveTab({
+  confirmedRevenue,
+  bookings,
+}: {
+  confirmedRevenue: number;
+  bookings: Booking[];
+}) {
+  const confirmed = bookings.filter((b) => b.status === "confirmed");
+  const thisMonthKey = new Date().toISOString().slice(0, 7);
+  const thisMonthRevenue = confirmed
+    .filter((b) => b.start_date.slice(0, 7) === thisMonthKey)
+    .reduce((sum, b) => sum + Number(b.total_price), 0);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-semibold text-gray-900">Revenus confirmés</h2>
+        <p className="mt-1 text-sm text-gray-500">
+          Vue privée, visible uniquement par vous — ces chiffres ne sont jamais partagés avec le réseau ou les autres agences.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+          <p className="text-sm text-gray-500">Total confirmé (tout historique)</p>
+          <p className="mt-2 text-2xl font-semibold text-gray-900">
+            {confirmedRevenue.toLocaleString("fr-FR")} MAD
+          </p>
+        </div>
+        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+          <p className="text-sm text-gray-500">Ce mois-ci</p>
+          <p className="mt-2 text-2xl font-semibold text-gray-900">
+            {thisMonthRevenue.toLocaleString("fr-FR")} MAD
+          </p>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h3 className="mb-4 text-sm font-semibold text-gray-900">
+          Réservations confirmées ({confirmed.length})
+        </h3>
+        {confirmed.length === 0 ? (
+          <p className="text-sm text-gray-500">Aucune réservation confirmée pour le moment.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-gray-200 text-gray-500">
+                  <th className="px-4 py-2">Client</th>
+                  <th className="px-4 py-2">Dates</th>
+                  <th className="px-4 py-2">Montant</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {confirmed.map((b) => (
+                  <tr key={b.id} className="text-gray-700">
+                    <td className="px-4 py-3">{b.customer_name}</td>
+                    <td className="px-4 py-3">
+                      {b.start_date} &rarr; {b.end_date}
+                    </td>
+                    <td className="px-4 py-3 font-medium">
+                      {Number(b.total_price).toLocaleString("fr-FR")} MAD
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
