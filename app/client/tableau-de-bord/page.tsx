@@ -4,6 +4,8 @@ import { Search, MapPin, Calendar, X, Heart, Gift, User } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 interface Booking {
   id: string;
@@ -14,14 +16,9 @@ interface Booking {
   status: string;
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  pending: 'En attente',
-  confirmed: 'Confirm\u00e9e',
-  cancelled: 'Annul\u00e9e',
-};
-
 export default function ClientDashboard() {
   const router = useRouter();
+  const { t, lang } = useLanguage();
   const [clientName, setClientName] = useState('');
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,6 +29,12 @@ export default function ClientDashboard() {
   const [ticketSubmitting, setTicketSubmitting] = useState(false);
   const [ticketReference, setTicketReference] = useState<string | null>(null);
   const [error, setError] = useState('');
+
+  const STATUS_LABEL: Record<string, string> = {
+    pending: t('status_pending'),
+    confirmed: t('status_confirmed'),
+    cancelled: t('status_cancelled'),
+  };
 
   const loadData = useCallback(async () => {
     const {
@@ -68,7 +71,7 @@ export default function ClientDashboard() {
   async function handleSubmitTicket(e: React.FormEvent) {
     e.preventDefault();
     if (!ticketSubject.trim() || !ticketMessage.trim()) {
-      setError('Merci de remplir tous les champs.');
+      setError(t('ticket_fill_all_fields'));
       return;
     }
     setTicketSubmitting(true);
@@ -95,7 +98,7 @@ export default function ClientDashboard() {
     setTicketSubmitting(false);
 
     if (insertError) {
-      setError("\u00c9chec de l'envoi. Merci de r\u00e9essayer.");
+      setError(t('ticket_send_error'));
       return;
     }
 
@@ -108,7 +111,7 @@ export default function ClientDashboard() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
-        <p className="text-gray-400">Chargement...</p>
+        <p className="text-gray-400">{t('dash_loading')}</p>
       </div>
     );
   }
@@ -118,12 +121,15 @@ export default function ClientDashboard() {
       <nav className="border-b border-amber-500/10 py-6 px-6 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="text-2xl font-light text-amber-500">Twiza Mobility</div>
-          <button
-            onClick={handleLogout}
-            className="flex items-center space-x-2 text-gray-400 hover:text-amber-500 transition"
-          >
-            <span>D&eacute;connexion</span>
-          </button>
+          <div className="flex items-center space-x-6">
+            <LanguageSwitcher />
+            <button
+              onClick={handleLogout}
+              className="flex items-center space-x-2 text-gray-400 hover:text-amber-500 transition"
+            >
+              <span>{t('dash_logout')}</span>
+            </button>
+          </div>
         </div>
       </nav>
 
@@ -133,9 +139,9 @@ export default function ClientDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <h1 className="text-3xl font-light text-black mb-2">
-                  Bienvenue{clientName ? `, ${clientName}` : ''}
+                  {t('dash_welcome')}{clientName ? `, ${clientName}` : ''}
                 </h1>
-                <p className="text-black/70">Voici vos r&eacute;servations</p>
+                <p className="text-black/70">{t('dash_bookings_subtitle')}</p>
               </div>
               <button
                 onClick={() => router.push('/recherche')}
@@ -152,7 +158,7 @@ export default function ClientDashboard() {
               className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 hover:border-amber-500/50 transition text-center hover:bg-gray-900/80"
             >
               <Search className="mx-auto mb-2 text-amber-500" size={24} />
-              <div className="font-light">Nouvelle recherche</div>
+              <div className="font-light">{t('dash_new_search')}</div>
             </button>
 
             <button
@@ -160,7 +166,7 @@ export default function ClientDashboard() {
               className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 hover:border-amber-500/50 transition text-center hover:bg-gray-900/80"
             >
               <Heart className="mx-auto mb-2 text-amber-500" size={24} />
-              <div className="font-light">Mes favoris</div>
+              <div className="font-light">{t('dash_my_favorites')}</div>
             </button>
 
             <button
@@ -168,7 +174,7 @@ export default function ClientDashboard() {
               className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 hover:border-amber-500/50 transition text-center hover:bg-gray-900/80"
             >
               <Gift className="mx-auto mb-2 text-amber-500" size={24} />
-              <div className="font-light">Points</div>
+              <div className="font-light">{t('dash_points')}</div>
             </button>
 
             <button
@@ -176,21 +182,21 @@ export default function ClientDashboard() {
               className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 hover:border-amber-500/50 transition text-center hover:bg-gray-900/80"
             >
               <User className="mx-auto mb-2 text-amber-500" size={24} />
-              <div className="font-light">Mon compte</div>
+              <div className="font-light">{t('dash_my_account')}</div>
             </button>
           </div>
 
           <div>
-            <h2 className="text-2xl font-light mb-6">Mes r&eacute;servations</h2>
+            <h2 className="text-2xl font-light mb-6">{t('dash_my_bookings')}</h2>
 
             {bookings.length === 0 ? (
               <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/10 rounded-xl p-12 text-center">
-                <p className="text-gray-400 mb-4">Aucune r&eacute;servation pour le moment</p>
+                <p className="text-gray-400 mb-4">{t('dash_no_bookings_title')}</p>
                 <button
                   onClick={() => router.push('/recherche')}
                   className="bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold px-6 py-3 rounded-lg transition"
                 >
-                  Comparer les offres
+                  {t('dash_compare_offers')}
                 </button>
               </div>
             ) : (
@@ -202,14 +208,14 @@ export default function ClientDashboard() {
                   >
                     <div className="grid grid-cols-4 gap-4 items-center mb-4">
                       <div>
-                        <div className="text-xs text-gray-500 mb-1">AGENCE</div>
+                        <div className="text-xs text-gray-500 mb-1">{t('dash_agency_label')}</div>
                         <div className="flex items-center space-x-2">
                           <MapPin size={16} className="text-amber-500" />
                           <span>{b.agency_name}</span>
                         </div>
                       </div>
                       <div>
-                        <div className="text-xs text-gray-500 mb-1">DATES</div>
+                        <div className="text-xs text-gray-500 mb-1">{t('dash_dates_label')}</div>
                         <div className="flex items-center space-x-1">
                           <Calendar size={14} className="text-amber-500" />
                           <span>
@@ -218,9 +224,9 @@ export default function ClientDashboard() {
                         </div>
                       </div>
                       <div>
-                        <div className="text-xs text-gray-500 mb-1">PRIX</div>
+                        <div className="text-xs text-gray-500 mb-1">{t('dash_price_label')}</div>
                         <span className="text-amber-500 font-semibold">
-                          {Number(b.total_price).toLocaleString('fr-FR')} MAD
+                          {Number(b.total_price).toLocaleString(lang === 'ar' ? 'ar-MA' : lang === 'en' ? 'en-US' : 'fr-FR')} MAD
                         </span>
                       </div>
                       <div>
@@ -243,14 +249,14 @@ export default function ClientDashboard() {
                         onClick={() => setTicketBookingId(b.id)}
                         className="text-amber-500 hover:text-amber-400 text-sm font-light"
                       >
-                        Signaler un probl&egrave;me avec cette r&eacute;servation
+                        {t('dash_report_problem')}
                       </button>
                       {b.status === 'confirmed' && (
                         <button
                           onClick={() => router.push(`/avis/${b.id}`)}
                           className="text-amber-500 hover:text-amber-400 text-sm font-light"
                         >
-                          Laisser un avis
+                          {t('dash_leave_review')}
                         </button>
                       )}
                     </div>
@@ -266,7 +272,7 @@ export default function ClientDashboard() {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-gradient-to-b from-slate-900 to-slate-950 border border-amber-500/20 rounded-2xl max-w-lg w-full">
             <div className="flex items-center justify-between p-6 border-b border-amber-500/10">
-              <h2 className="text-xl font-light text-amber-500">Contacter le support Twiza</h2>
+              <h2 className="text-xl font-light text-amber-500">{t('ticket_contact_support')}</h2>
               <button
                 onClick={() => setTicketBookingId(null)}
                 className="text-gray-400 hover:text-white transition"
@@ -279,13 +285,13 @@ export default function ClientDashboard() {
                 type="text"
                 value={ticketSubject}
                 onChange={(e) => setTicketSubject(e.target.value)}
-                placeholder="Sujet"
+                placeholder={t('ticket_subject_placeholder')}
                 className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
               />
               <textarea
                 value={ticketMessage}
                 onChange={(e) => setTicketMessage(e.target.value)}
-                placeholder="D&eacute;crivez votre probl&egrave;me"
+                placeholder={t('ticket_message_placeholder')}
                 rows={4}
                 className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
               />
@@ -295,7 +301,7 @@ export default function ClientDashboard() {
                 disabled={ticketSubmitting}
                 className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition disabled:opacity-50"
               >
-                {ticketSubmitting ? 'Envoi...' : 'Envoyer'}
+                {ticketSubmitting ? t('ticket_sending') : t('ticket_send_button')}
               </button>
             </form>
           </div>
@@ -304,10 +310,8 @@ export default function ClientDashboard() {
 
       {ticketReference && !ticketBookingId && (
         <div className="fixed bottom-6 right-6 bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/30 rounded-xl p-5 max-w-sm z-50">
-          <p className="text-white text-sm mb-2">
-            Signalement re&ccedil;u, l'&eacute;quipe Support Twiza s'en occupe.
-          </p>
-          <p className="text-amber-500 text-sm font-semibold">R&eacute;f : {ticketReference}</p>
+          <p className="text-white text-sm mb-2">{t('ticket_received_message')}</p>
+          <p className="text-amber-500 text-sm font-semibold">{t('ticket_ref_label')} : {ticketReference}</p>
         </div>
       )}
     </div>
