@@ -23,9 +23,9 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const STATUS_COLOR: Record<string, string> = {
-  ouvert: "bg-amber-100 text-amber-700",
-  en_cours: "bg-blue-100 text-blue-700",
-  resolu: "bg-green-100 text-green-700",
+  ouvert: "bg-amber-500/20 text-amber-300",
+  en_cours: "bg-blue-500/20 text-blue-300",
+  resolu: "bg-green-500/20 text-green-300",
 };
 
 export function SupportTab() {
@@ -66,15 +66,15 @@ export function SupportTab() {
   }
 
   if (loading) {
-    return <div className="p-8 text-stone-500">Chargement...</div>;
+    return <div className="p-8 text-gray-500">Chargement...</div>;
   }
 
   if (error) {
     return (
-      <div className="p-8 text-red-600">
+      <div className="p-8 text-red-400">
         Erreur : {error}
         <br />
-        <span className="text-sm text-stone-500">
+        <span className="text-sm text-gray-500">
           V&eacute;rifiez que votre compte est bien dans la table admin_users.
         </span>
       </div>
@@ -93,45 +93,45 @@ export function SupportTab() {
       <div className="mb-4 flex gap-2 text-sm">
         <button
           onClick={() => setFilter("tous")}
-          className={`rounded-full px-3 py-1 ${filter === "tous" ? "bg-stone-800 text-white" : "bg-stone-100 text-stone-600"}`}
+          className={`rounded-full px-3 py-1 ${filter === "tous" ? "bg-amber-600 text-white" : "bg-white/10 text-gray-400"}`}
         >
           Tous ({tickets.length})
         </button>
         <button
           onClick={() => setFilter("ouvert")}
-          className={`rounded-full px-3 py-1 ${filter === "ouvert" ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-700"}`}
+          className={`rounded-full px-3 py-1 ${filter === "ouvert" ? "bg-amber-600 text-white" : "bg-amber-500/10 text-amber-300"}`}
         >
           Ouverts ({counts.ouvert})
         </button>
         <button
           onClick={() => setFilter("en_cours")}
-          className={`rounded-full px-3 py-1 ${filter === "en_cours" ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-700"}`}
+          className={`rounded-full px-3 py-1 ${filter === "en_cours" ? "bg-blue-600 text-white" : "bg-blue-500/10 text-blue-300"}`}
         >
           En cours ({counts.en_cours})
         </button>
         <button
           onClick={() => setFilter("resolu")}
-          className={`rounded-full px-3 py-1 ${filter === "resolu" ? "bg-green-600 text-white" : "bg-green-50 text-green-700"}`}
+          className={`rounded-full px-3 py-1 ${filter === "resolu" ? "bg-green-600 text-white" : "bg-green-500/10 text-green-300"}`}
         >
           R&eacute;solus ({counts.resolu})
         </button>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-lg border border-stone-200 bg-white p-6 text-center text-stone-500">
+        <div className="rounded-lg border border-amber-500/10 bg-[#0A0C16] p-6 text-center text-gray-500">
           Aucun ticket dans cette cat&eacute;gorie.
         </div>
       ) : (
         <div className="space-y-3">
           {filtered.map((t) => (
-            <div key={t.id} className="rounded-lg border border-stone-200 bg-white p-4">
+            <div key={t.id} className="rounded-lg border border-amber-500/10 bg-[#0A0C16] p-4">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-stone-400">{t.reference}</span>
+                    <span className="text-xs font-mono text-gray-500">{t.reference}</span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs ${
-                        t.source === "agence" ? "bg-purple-100 text-purple-700" : "bg-stone-100 text-stone-600"
+                        t.source === "agence" ? "bg-purple-500/20 text-purple-300" : "bg-white/10 text-gray-400"
                       }`}
                     >
                       {t.source === "agence" ? "Agence" : "Client"}
@@ -140,9 +140,9 @@ export function SupportTab() {
                       {STATUS_LABEL[t.status]}
                     </span>
                   </div>
-                  <p className="mt-1 font-medium text-stone-900">{t.subject}</p>
-                  <p className="mt-1 text-sm text-stone-600">{t.message}</p>
-                  <p className="mt-2 text-xs text-stone-400">
+                  <p className="mt-1 font-medium text-white">{t.subject}</p>
+                  <p className="mt-1 text-sm text-gray-400">{t.message}</p>
+                  <p className="mt-2 text-xs text-gray-500">
                     {t.contact_name}
                     {t.contact_email ? ` \u00b7 ${t.contact_email}` : ""}
                     {t.contact_phone ? ` \u00b7 ${t.contact_phone}` : ""}
@@ -155,7 +155,7 @@ export function SupportTab() {
                     <button
                       onClick={() => handleStatusChange(t.id, "en_cours")}
                       disabled={busy === t.id}
-                      className="rounded border border-blue-600 px-2 py-1 text-xs text-blue-700 hover:bg-blue-50 disabled:opacity-40"
+                      className="rounded border border-blue-600 px-2 py-1 text-xs text-blue-300 hover:bg-blue-500/10 disabled:opacity-40"
                     >
                       Prendre en charge
                     </button>
@@ -164,7 +164,7 @@ export function SupportTab() {
                     <button
                       onClick={() => handleStatusChange(t.id, "resolu")}
                       disabled={busy === t.id}
-                      className="rounded border border-green-600 px-2 py-1 text-xs text-green-700 hover:bg-green-50 disabled:opacity-40"
+                      className="rounded border border-green-600 px-2 py-1 text-xs text-green-300 hover:bg-green-500/10 disabled:opacity-40"
                     >
                       Marquer r&eacute;solu
                     </button>
