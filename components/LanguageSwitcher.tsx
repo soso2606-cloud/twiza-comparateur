@@ -3,16 +3,23 @@
 import { useState } from 'react';
 import { Globe } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
-import { LANGUAGES } from '@/lib/i18n/translations';
+import { LANGUAGES, Lang } from '@/lib/i18n/translations';
 
-export default function LanguageSwitcher({ mobile = false }: { mobile?: boolean }) {
+export default function LanguageSwitcher({
+  mobile = false,
+  languages,
+}: {
+  mobile?: boolean;
+  languages?: Lang[];
+}) {
   const { lang, setLang } = useLanguage();
   const [open, setOpen] = useState(false);
+  const options = languages ? LANGUAGES.filter((l) => languages.includes(l.code)) : LANGUAGES;
 
   if (mobile) {
     return (
       <div className="flex gap-2">
-        {LANGUAGES.map((l) => (
+        {options.map((l) => (
           <button
             key={l.code}
             onClick={() => setLang(l.code)}
@@ -41,7 +48,7 @@ export default function LanguageSwitcher({ mobile = false }: { mobile?: boolean 
 
       {open && (
         <div className="absolute right-0 mt-2 w-36 bg-gray-900 border border-amber-500/20 rounded-lg shadow-2xl overflow-hidden z-50">
-          {LANGUAGES.map((l) => (
+          {options.map((l) => (
             <button
               key={l.code}
               onClick={() => {
