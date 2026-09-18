@@ -2,121 +2,81 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, ArrowLeft } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Mail, Phone } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 
-export default function NouveauMotDePassePage() {
+export default function AgenceSupportPage() {
   const router = useRouter();
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
+  const [agencyName, setAgencyName] = useState('');
+  const [agencyPhone, setAgencyPhone] = useState<string | null>(null);
+  const [contactEmail, setContactEmail] = useState<string | null>(null);
+
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [linkError, setLinkError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [checking, setChecking] = useState(true);
+  const [reference, setReference] = useState<string | null>(null);
 
   useEffect(() => {
-    let mounted = true;
-
-    async function handleRecoveryLink() {
-      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-      const query = new URLSearchParams(window.location.search);
-      const errDescription =
-        hash.get('error_description') || query.get('error_description');
-      if (errDescription) {
-        setLinkError(decodeURIComponent(errDescription.replace(/\+/g, ' ')));
-        setChecking(false);
-        return;
-      }
-
-      const code = query.get('code');
-      if (code) {
-        const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-        if (!mounted) return;
-        if (exchangeError) {
-          setLinkError(exchangeError.message);
-          setChecking(false);
-          return;
-        }
-        setReady(true);
-        setChecking(false);
-        return;
-      }
-
-      const accessToken = hash.get('access_token');
-      const refreshToken = hash.get('refresh_token');
-      if (accessToken && refreshToken) {
-        const { error: sessionError } = await supabase.auth.setSession({
-          access_token: accessToken,
-          refresh_token: refreshToken,
-        });
-        if (!mounted) return;
-        if (sessionError) {
-          setLinkError(sessionError.message);
-          setChecking(false);
-          return;
-        }
-        setReady(true);
-        setChecking(false);
-        return;
-      }
-
+    (async () => {
       const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (!mounted) return;
-      if (session) {
-        setReady(true);
-      } else {
-        setLinkError(
-          "Aucun lien de r\u00e9initialisation valide n'a \u00e9t\u00e9 d\u00e9tect\u00e9. Le lien a peut-\u00eatre expir\u00e9 (validit\u00e9 1h) ou a d\u00e9j\u00e0 \u00e9t\u00e9 utilis\u00e9."
-        );
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      setContactEmail(user.email ?? null);
+
+      const { data } = await supabase
+        .from('agencies')
+        .select('name, phone')
+        .eq('owner_id', user.id)
+        .maybeSingle();
+      if (data) {
+        setAgencyName(data.name);
+        setAgencyPhone(data.phone);
       }
-      setChecking(false);
-    }
-
-    handleRecoveryLink();
-
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (mounted && session && (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN')) {
-        setReady(true);
-        setLinkError('');
-      }
-    });
-
-    return () => {
-      mounted = false;
-      sub.subscription.unsubscribe();
-    };
+    })();
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (password.length < 6) {
-      setError('Le mot de passe doit contenir au moins 6 caract\u00e8res.');
+    if (!subject.trim() || !message.trim()) {
+      setError('Merci de remplir le sujet et le message.');
       return;
     }
-    if (password !== confirm) {
-      setError('Les deux mots de passe ne correspondent pas.');
+    setSubmitting(true);
+
+    const { data: refData } = await supabase.rpc('generate_ticket_reference');
+    const ref = (refData as string) ?? `TWZ-${Date.now()}`;
+
+    const { error: insertError } = await supabase.from('support_tickets').insert({
+      reference: ref,
+      source: 'agence',
+      contact_name: agencyName || 'Agence',
+      contact_email: contactEmail,
+      contact_phone: agencyPhone,
+      subject: subject.trim(),
+      message: message.trim(),
+    });
+
+    setSubmitting(false);
+
+    if (insertError) {
+      setError("Échec de l'envoi. Merci de réessayer.");
       return;
     }
-    setLoading(true);
-    const { error: updateError } = await supabase.auth.updateUser({ password });
-    setLoading(false);
-    if (updateError) {
-      setError(updateError.message);
-      return;
-    }
-    router.push('/agence/tableau-de-bord');
+
+    setReference(ref);
+    setSubject('');
+    setMessage('');
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col">
       <nav className="border-b border-amber-500/10 py-6 px-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
           <button
-            onClick={() => router.push('/')}
+            onClick={() => router.push('/agence/tableau-de-bord')}
             className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
           >
             <ArrowLeft size={20} />
@@ -127,71 +87,93 @@ export default function NouveauMotDePassePage() {
         </div>
       </nav>
 
-      <div className="flex-1 flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-md">
-          <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8 shadow-2xl">
-            <div className="text-center mb-8">
-              <h2 className="text-3xl font-light text-white mb-2">Nouveau mot de passe</h2>
-              <p className="text-gray-400">Espace agences</p>
-            </div>
+      <div className="flex-1 px-6 py-12">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-light mb-2">Support Twiza</h2>
+            <p className="text-amber-500 font-medium">Disponible 7j/7 · 24h/24</p>
+            <p className="text-gray-400 mt-2">
+              Une question, un problème technique, un litige avec un client ? Notre équipe vous répond.
+            </p>
+          </div>
 
-            {checking ? (
-              <p className="text-center text-gray-400 text-sm">V&eacute;rification du lien...</p>
-            ) : ready ? (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div>
-                  <label className="block text-sm text-amber-500 mb-3 font-light">
-                    Nouveau mot de passe
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
-                    <input
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm text-amber-500 mb-3 font-light">
-                    Confirmer le mot de passe
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
-                    <input
-                      type="password"
-                      value={confirm}
-                      onChange={(e) => setConfirm(e.target.value)}
-                      placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
-                    />
-                  </div>
-                </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-12">
+            <a
+              href="https://wa.me/212600000000"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 text-center hover:border-amber-500/50 transition"
+            >
+              <MessageCircle className="mx-auto mb-3 text-amber-500" size={28} />
+              <div className="font-light mb-1">WhatsApp</div>
+              <div className="text-sm text-gray-500">Réponse la plus rapide</div>
+            </a>
+            <a
+              href="tel:+212600000000"
+              className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 text-center hover:border-amber-500/50 transition"
+            >
+              <Phone className="mx-auto mb-3 text-amber-500" size={28} />
+              <div className="font-light mb-1">Téléphone</div>
+              <div className="text-sm text-gray-500">+212 6XX XXX XXX</div>
+            </a>
+            <a
+              href="mailto:contact@twizamobility.ma"
+              className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 text-center hover:border-amber-500/50 transition"
+            >
+              <Mail className="mx-auto mb-3 text-amber-500" size={28} />
+              <div className="font-light mb-1">Email</div>
+              <div className="text-sm text-gray-500">contact@twizamobility.ma</div>
+            </a>
+          </div>
 
-                {error && <p className="text-red-400 text-sm">{error}</p>}
+          <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8">
+            <h3 className="text-xl font-light mb-6">Ou envoyez-nous un message directement</h3>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 disabled:from-gray-600 disabled:to-gray-500 text-black font-semibold py-3 rounded-lg transition shadow-lg"
-                >
-                  {loading ? 'Mise \u00e0 jour...' : 'D\u00e9finir le nouveau mot de passe'}
-                </button>
-              </form>
-            ) : (
-              <div className="space-y-4 text-center">
-                <p className="text-red-400 text-sm">
-                  {linkError || 'Ouvrez cette page depuis le lien re\u00e7u par email.'}
+            {reference ? (
+              <div className="text-center py-8">
+                <p className="text-white mb-2">Votre message a bien été envoyé.</p>
+                <p className="text-amber-500 font-semibold">Référence : {reference}</p>
+                <p className="text-gray-400 text-sm mt-4">
+                  L'équipe Support Twiza revient vers vous dans les meilleurs délais.
                 </p>
                 <button
-                  onClick={() => router.push('/agence/mot-de-passe-oublie')}
-                  className="text-amber-500 hover:text-amber-400 text-sm font-semibold transition"
+                  onClick={() => setReference(null)}
+                  className="mt-6 text-amber-500 hover:text-amber-400 text-sm font-semibold transition"
                 >
-                  Redemander un lien
+                  Envoyer un autre message
                 </button>
               </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div>
+                  <label className="block text-sm text-amber-500 mb-2 font-light">Sujet</label>
+                  <input
+                    type="text"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder="Ex : problème avec une réservation"
+                    className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-amber-500 mb-2 font-light">Message</label>
+                  <textarea
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    rows={5}
+                    placeholder="Décrivez votre problème en détail"
+                    className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
+                  />
+                </div>
+                {error && <p className="text-red-400 text-sm">{error}</p>}
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 disabled:from-gray-600 disabled:to-gray-500 text-black font-semibold py-3 rounded-lg transition"
+                >
+                  {submitting ? 'Envoi…' : 'Envoyer le message'}
+                </button>
+              </form>
             )}
           </div>
         </div>
