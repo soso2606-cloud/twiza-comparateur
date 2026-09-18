@@ -1,384 +1,537 @@
-export type Locale = 'fr' | 'ar' | 'en';
+export type Lang = 'fr' | 'en' | 'ar';
 
-export const locales: Locale[] = ['fr', 'ar', 'en'];
+export const LANGUAGES: { code: Lang; label: string; dir: 'ltr' | 'rtl' }[] = [
+  { code: 'fr', label: 'Fran\u00e7ais', dir: 'ltr' },
+  { code: 'en', label: 'English', dir: 'ltr' },
+  { code: 'ar', label: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl' },
+];
 
-export const localeLabels: Record<Locale, string> = {
-  fr: 'FR',
-  en: 'EN',
-  ar: 'ع',
+type Dict = Record<string, string>;
+
+export const translations: Record<Lang, Dict> = {
+  fr: {
+    // Navigation
+    nav_home: 'Accueil',
+    nav_how: 'Comment \u00e7a marche',
+    nav_reviews: 'Avis',
+    nav_prestige: 'Prestige',
+    nav_gift_card: 'Carte cadeau',
+    nav_career: 'Carri\u00e8re',
+    nav_help: 'Aide',
+    nav_become_partner: 'Devenir partenaire',
+    nav_client_login: 'Connexion client',
+
+    // Hero
+    hero_badge: 'R\u00e9seau Twiza \u2014 agences ind\u00e9pendantes v\u00e9rifi\u00e9es',
+    hero_title_1: 'Trouvez votre voiture,',
+    hero_title_2: 'partout au Maroc.',
+    hero_subtitle:
+      "Comparez les meilleurs tarifs aupr\u00e8s de nos agences partenaires. R\u00e9servez en quelques minutes et roulez l'esprit tranquille.",
+    hero_city_label: 'VILLE',
+    hero_city_placeholder: 'Choisir une ville',
+    hero_dates_label: 'DATES',
+    hero_search_button: 'Comparer les offres',
+    hero_stat_bookings: 'R\u00e9servations r\u00e9ussies',
+    hero_stat_agencies: 'Agences partenaires',
+    hero_stat_rating: 'Note moyenne',
+
+    // Categories
+    categories_title: 'Cat\u00e9gories de Voitures',
+    categories_subtitle: 'Un v\u00e9hicule pour chaque besoin',
+
+    // How it works
+    how_title_1: 'Comment \u00e7a',
+    how_title_2: 'marche',
+    how_step1_title: 'Recherchez',
+    how_step1_desc: 'Choisissez votre ville et vos dates de location',
+    how_step2_title: 'R\u00e9servez',
+    how_step2_desc: 'Processus simple et rapide directement depuis votre t\u00e9l\u00e9phone',
+    how_step3_title: 'Roulez',
+    how_step3_desc: "R\u00e9cup\u00e9rez votre v\u00e9hicule aupr\u00e8s de l'agence et profitez de votre trajet",
+
+    // Trust
+    trust_verified_title: 'Agences v\u00e9rifi\u00e9es',
+    trust_verified_desc: 'Tous nos partenaires sont certifi\u00e9s et assur\u00e9s',
+    trust_price_title: 'Meilleurs prix',
+    trust_price_desc: 'Comparez et trouvez les meilleures offres en temps r\u00e9el',
+    trust_fast_title: 'R\u00e9servation en 2 min',
+    trust_fast_desc: 'Processus simple et rapide directement depuis votre t\u00e9l\u00e9phone',
+
+    // FAQ
+    faq_title: 'Questions fr\u00e9quentes',
+
+    // CTA
+    cta_title: 'Rejoignez le r\u00e9seau Twiza',
+    cta_subtitle:
+      "Twiza n'est pas une agence de location \u2014 c'est un r\u00e9seau qui connecte des agences ind\u00e9pendantes v\u00e9rifi\u00e9es partout au Maroc.",
+    cta_button: 'Rejoindre le r\u00e9seau',
+
+    // Footer
+    footer_rights: 'Tous droits r\u00e9serv\u00e9s.',
+    footer_terms: 'Conditions',
+    footer_privacy: 'Politique',
+    footer_help: 'Aide',
+
+    // Recherche
+    recherche_title: 'Rechercher une voiture',
+    recherche_city_label: 'Ville',
+    recherche_dates_label: 'Dates',
+    recherche_city_placeholder: 'S\u00e9lectionner une ville',
+    recherche_search_button: 'Rechercher',
+    recherche_loading: 'Recherche en cours...',
+    recherche_sort_label: 'Trier par',
+    recherche_sort_relevance: 'Pertinence',
+    recherche_sort_price_asc: 'Prix croissant',
+    recherche_sort_price_desc: 'Prix d\u00e9croissant',
+    recherche_results_title: 'Voitures disponibles \u00e0',
+    recherche_from: '\u00c0 partir de',
+    recherche_per_day: 'par jour',
+    recherche_total: 'au total',
+    recherche_reserve_button: 'R\u00e9server',
+    recherche_no_results: 'Aucune voiture disponible pour ces crit\u00e8res',
+
+    // Reservation
+    reservation_title: 'Finaliser votre r\u00e9servation',
+    reservation_your_info: 'Vos informations',
+    reservation_name: 'Nom complet',
+    reservation_phone: 'T\u00e9l\u00e9phone',
+    reservation_email: 'Email',
+    reservation_summary: 'R\u00e9capitulatif',
+    reservation_dates: 'Dates',
+    reservation_total_price: 'Prix total',
+    reservation_confirm_button: 'Confirmer la r\u00e9servation',
+    reservation_sending: 'Envoi...',
+    reservation_success_title: 'Demande envoy\u00e9e !',
+    reservation_success_text: "L'agence va confirmer votre r\u00e9servation rapidement.",
+
+    // Dashboard client
+    dash_my_bookings: 'Mes r\u00e9servations',
+    dash_search: 'Recherche',
+    dash_favorites: 'Favoris',
+    dash_points: 'Points',
+    dash_my_account: 'Mon compte',
+    dash_no_bookings: "Vous n'avez pas encore de r\u00e9servation.",
+    dash_leave_review: 'Laisser un avis',
+
+    // Aide
+    aide_title: 'Aide & FAQ',
+    aide_subtitle: 'Retrouvez ici les r\u00e9ponses aux questions les plus fr\u00e9quentes.',
+    aide_back: 'Retour',
+    aide_faq_1_q: 'Comment r\u00e9server un v\u00e9hicule ?',
+    aide_faq_1_a: "Choisissez une ville et vos dates sur la page d'accueil, puis s\u00e9lectionnez le v\u00e9hicule qui vous convient parmi les offres disponibles. Un compte est n\u00e9cessaire pour finaliser la r\u00e9servation.",
+    aide_faq_2_q: 'Comment annuler une r\u00e9servation ?',
+    aide_faq_2_a: "Contactez directement l'agence aupr\u00e8s de laquelle vous avez r\u00e9serv\u00e9 le v\u00e9hicule, ou passez par le bouton \"Signaler un probl\u00e8me\" dans votre espace client.",
+    aide_faq_3_q: "Je suis une agence, comment m'inscrire ?",
+    aide_faq_3_a: "Rendez-vous sur l'espace agences pour cr\u00e9er votre compte partenaire.",
+    aide_faq_4_q: 'Un probl\u00e8me ou une question ?',
+    aide_faq_4_a: 'Contactez-nous \u00e0 contact@twizamobility.ma',
+
+    // Dashboard client - d\u00e9tails
+    dash_welcome: 'Bienvenue',
+    dash_bookings_subtitle: 'Voici vos r\u00e9servations',
+    dash_logout: 'D\u00e9connexion',
+    dash_new_search: 'Nouvelle recherche',
+    dash_my_favorites: 'Mes favoris',
+    dash_no_bookings_title: 'Aucune r\u00e9servation pour le moment',
+    dash_compare_offers: 'Comparer les offres',
+    dash_agency_label: 'AGENCE',
+    dash_dates_label: 'DATES',
+    dash_price_label: 'PRIX',
+    dash_report_problem: 'Signaler un probl\u00e8me avec cette r\u00e9servation',
+    dash_loading: 'Chargement...',
+
+    // Statuts r\u00e9servation
+    status_pending: 'En attente',
+    status_confirmed: 'Confirm\u00e9e',
+    status_cancelled: 'Annul\u00e9e',
+
+    // Ticket support
+    ticket_contact_support: 'Contacter le support Twiza',
+    ticket_subject_placeholder: 'Sujet',
+    ticket_message_placeholder: 'D\u00e9crivez votre probl\u00e8me',
+    ticket_send_button: 'Envoyer',
+    ticket_sending: 'Envoi...',
+    ticket_fill_all_fields: 'Merci de remplir tous les champs.',
+    ticket_send_error: "\u00c9chec de l'envoi. Merci de r\u00e9essayer.",
+    ticket_received_message: "Signalement re\u00e7u, l'\u00e9quipe Support Twiza s'en occupe.",
+    ticket_ref_label: 'R\u00e9f',
+
+    // Dashboard agence - navigation
+    ag_nav_flotte: 'Ma flotte',
+    ag_nav_vehicule: 'V\u00e9hicule',
+    ag_nav_client: 'Client',
+    ag_nav_admin: 'Administratif / Mon compte',
+    ag_nav_reseau: 'Le r\u00e9seau',
+    ag_item_flotte: 'Ma flotte',
+    ag_item_reservations: 'R\u00e9servations',
+    ag_item_calendrier: 'Calendrier',
+    ag_item_narsa: 'Amendes NARSA',
+    ag_item_maintenance: 'Maintenance',
+    ag_item_gps: 'Suivi GPS',
+    ag_item_documents: 'Documents v\u00e9hicule',
+    ag_item_rentabilite: 'Rentabilit\u00e9 v\u00e9hicule',
+    ag_item_avis: 'Avis clients',
+    ag_item_reservation_client: 'R\u00e9servation client',
+    ag_item_facturation: 'Facture client',
+    ag_item_identite: 'V\u00e9rification client',
+    ag_item_fidelite: 'Programme de fid\u00e9lit\u00e9',
+    ag_item_alerte_double: 'Alerte double r\u00e9servation',
+    ag_item_liste_noire: 'Liste noire client',
+    ag_item_mon_compte: 'Mon compte',
+    ag_item_verification: 'V\u00e9rification soci\u00e9t\u00e9',
+    ag_item_planning: 'Planning employ\u00e9s',
+    ag_item_export_compta: 'Export comptable',
+    ag_item_revenus_prive: 'Revenus confirm\u00e9s',
+    ag_item_succursales: 'Multi-succursales',
+    ag_item_stats: 'Statistiques r\u00e9seau',
+    ag_item_marketplace: 'Opportunit\u00e9 achat',
+    ag_item_entraide: 'Entraide',
+    ag_stat_vehicules: 'V\u00e9hicules',
+    ag_stat_disponibles: 'Disponibles',
+    ag_stat_loues: 'V\u00e9hicules lou\u00e9s',
+    ag_stat_attente: 'R\u00e9servations en attente',
+    ag_support_label: 'Support',
+    ag_support_hours: '7j/7 \u00b7 24h/24',
+    ag_deconnexion: 'D\u00e9connexion',
+    ag_choisir_module: 'Choisissez un module ci-dessus pour commencer.',
+    ag_administrateur: '\u2605 Administrateur',
+    ag_footer_cgv: 'CGV',
+    ag_footer_politique: 'Politique de confidentialit\u00e9',
+    ag_common_how: 'Comment \u00e7a marche',
+    ag_common_loading: 'Chargement\u2026',
+    ag_common_delete: 'Supprimer',
+    ag_fleet_empty: 'Aucun v\u00e9hicule pour le moment.',
+    ag_fleet_no_photo: 'Aucune photo',
+    ag_fleet_available: 'Disponible',
+    ag_fleet_unavailable: 'Indisponible',
+    ag_fleet_seats: 'places',
+    ag_fleet_plate: 'Immatriculation',
+    ag_fleet_per_day: 'jour',
+    ag_fleet_deposit: 'Caution',
+  },
+
+  en: {
+    nav_home: 'Home',
+    nav_how: 'How it works',
+    nav_reviews: 'Reviews',
+    nav_prestige: 'Prestige',
+    nav_gift_card: 'Gift card',
+    nav_career: 'Careers',
+    nav_help: 'Help',
+    nav_become_partner: 'Become a partner',
+    nav_client_login: 'Customer login',
+
+    hero_badge: 'Twiza Network \u2014 verified independent agencies',
+    hero_title_1: 'Find your car,',
+    hero_title_2: 'anywhere in Morocco.',
+    hero_subtitle:
+      'Compare the best rates from our partner agencies. Book in minutes and drive with peace of mind.',
+    hero_city_label: 'CITY',
+    hero_city_placeholder: 'Choose a city',
+    hero_dates_label: 'DATES',
+    hero_search_button: 'Compare offers',
+    hero_stat_bookings: 'Successful bookings',
+    hero_stat_agencies: 'Partner agencies',
+    hero_stat_rating: 'Average rating',
+
+    categories_title: 'Car Categories',
+    categories_subtitle: 'A vehicle for every need',
+
+    how_title_1: 'How it',
+    how_title_2: 'works',
+    how_step1_title: 'Search',
+    how_step1_desc: 'Choose your city and rental dates',
+    how_step2_title: 'Book',
+    how_step2_desc: 'Simple, fast process right from your phone',
+    how_step3_title: 'Drive',
+    how_step3_desc: 'Pick up your vehicle from the agency and enjoy your trip',
+
+    trust_verified_title: 'Verified agencies',
+    trust_verified_desc: 'All our partners are certified and insured',
+    trust_price_title: 'Best prices',
+    trust_price_desc: 'Compare and find the best offers in real time',
+    trust_fast_title: 'Book in 2 minutes',
+    trust_fast_desc: 'Simple, fast process right from your phone',
+
+    faq_title: 'Frequently asked questions',
+
+    cta_title: 'Join the Twiza network',
+    cta_subtitle:
+      "Twiza isn't a rental agency \u2014 it's a network connecting verified independent agencies across Morocco.",
+    cta_button: 'Join the network',
+
+    footer_rights: 'All rights reserved.',
+    footer_terms: 'Terms',
+    footer_privacy: 'Privacy',
+    footer_help: 'Help',
+
+    // Recherche
+    recherche_title: 'Search for a car',
+    recherche_city_label: 'City',
+    recherche_dates_label: 'Dates',
+    recherche_city_placeholder: 'Select a city',
+    recherche_search_button: 'Search',
+    recherche_loading: 'Searching...',
+    recherche_sort_label: 'Sort by',
+    recherche_sort_relevance: 'Relevance',
+    recherche_sort_price_asc: 'Price: low to high',
+    recherche_sort_price_desc: 'Price: high to low',
+    recherche_results_title: 'Cars available in',
+    recherche_from: 'From',
+    recherche_per_day: 'per day',
+    recherche_total: 'total',
+    recherche_reserve_button: 'Book',
+    recherche_no_results: 'No cars available for these criteria',
+
+    // Reservation
+    reservation_title: 'Complete your booking',
+    reservation_your_info: 'Your information',
+    reservation_name: 'Full name',
+    reservation_phone: 'Phone',
+    reservation_email: 'Email',
+    reservation_summary: 'Summary',
+    reservation_dates: 'Dates',
+    reservation_total_price: 'Total price',
+    reservation_confirm_button: 'Confirm booking',
+    reservation_sending: 'Sending...',
+    reservation_success_title: 'Request sent!',
+    reservation_success_text: 'The agency will confirm your booking shortly.',
+
+    // Dashboard client
+    dash_my_bookings: 'My bookings',
+    dash_search: 'Search',
+    dash_favorites: 'Favorites',
+    dash_points: 'Points',
+    dash_my_account: 'My account',
+    dash_no_bookings: "You don't have any bookings yet.",
+    dash_leave_review: 'Leave a review',
+
+    // Aide
+    aide_title: 'Help & FAQ',
+    aide_subtitle: 'Find answers to the most frequently asked questions here.',
+    aide_back: 'Back',
+    aide_faq_1_q: 'How do I book a vehicle?',
+    aide_faq_1_a: 'Choose a city and your dates on the homepage, then pick the vehicle that suits you among the available offers. An account is required to complete the booking.',
+    aide_faq_2_q: 'How do I cancel a booking?',
+    aide_faq_2_a: 'Contact the agency you booked with directly, or use the "Report an issue" button in your customer account.',
+    aide_faq_3_q: "I'm an agency, how do I sign up?",
+    aide_faq_3_a: 'Go to the agency area to create your partner account.',
+    aide_faq_4_q: 'Have an issue or a question?',
+    aide_faq_4_a: 'Contact us at contact@twizamobility.ma',
+
+    // Dashboard client - details
+    dash_welcome: 'Welcome',
+    dash_bookings_subtitle: 'Here are your bookings',
+    dash_logout: 'Log out',
+    dash_new_search: 'New search',
+    dash_my_favorites: 'My favorites',
+    dash_no_bookings_title: 'No bookings yet',
+    dash_compare_offers: 'Compare offers',
+    dash_agency_label: 'AGENCY',
+    dash_dates_label: 'DATES',
+    dash_price_label: 'PRICE',
+    dash_report_problem: 'Report an issue with this booking',
+    dash_loading: 'Loading...',
+
+    // Booking statuses
+    status_pending: 'Pending',
+    status_confirmed: 'Confirmed',
+    status_cancelled: 'Cancelled',
+
+    // Support ticket
+    ticket_contact_support: 'Contact Twiza support',
+    ticket_subject_placeholder: 'Subject',
+    ticket_message_placeholder: 'Describe your issue',
+    ticket_send_button: 'Send',
+    ticket_sending: 'Sending...',
+    ticket_fill_all_fields: 'Please fill in all fields.',
+    ticket_send_error: 'Failed to send. Please try again.',
+    ticket_received_message: 'Report received, the Twiza Support team is on it.',
+    ticket_ref_label: 'Ref',
+  },
+
+  ar: {
+    nav_home: '\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629',
+    nav_how: '\u0643\u064a\u0641 \u064a\u0639\u0645\u0644',
+    nav_reviews: '\u0627\u0644\u0622\u0631\u0627\u0621',
+    nav_prestige: '\u0628\u0631\u0633\u062a\u064a\u062c',
+    nav_gift_card: '\u0628\u0637\u0627\u0642\u0629 \u0647\u062f\u064a\u0629',
+    nav_career: '\u0648\u0638\u0627\u0626\u0641',
+    nav_help: '\u0645\u0633\u0627\u0639\u062f\u0629',
+    nav_become_partner: '\u0643\u0646 \u0634\u0631\u064a\u0643\u0627',
+    nav_client_login: '\u062f\u062e\u0648\u0644 \u0627\u0644\u0639\u0645\u064a\u0644',
+
+    hero_badge: '\u0634\u0628\u0643\u0629 \u062a\u064a\u0632\u0627 \u2014 \u0648\u0643\u0627\u0644\u0627\u062a \u0645\u0633\u062a\u0642\u0644\u0629 \u0648\u0645\u0648\u062b\u0642\u0629',
+    hero_title_1: '\u0627\u0639\u062b\u0631 \u0639\u0644\u0649 \u0633\u064a\u0627\u0631\u062a\u0643\u060c',
+    hero_title_2: '\u0641\u064a \u0623\u064a \u0645\u0643\u0627\u0646 \u0628\u0627\u0644\u0645\u063a\u0631\u0628.',
+    hero_subtitle:
+      '\u0642\u0627\u0631\u0646 \u0623\u0641\u0636\u0644 \u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0644\u062f\u0649 \u0648\u0643\u0627\u0644\u0627\u0626\u0646\u0627 \u0627\u0644\u0634\u0631\u0643\u0627\u0621. \u0627\u062d\u062c\u0632 \u0641\u064a \u062f\u0642\u0627\u0626\u0642 \u0648\u0642\u062f \u0628\u0627\u0637\u0645\u0626\u0646\u0627\u0646.',
+    hero_city_label: '\u0627\u0644\u0645\u062f\u064a\u0646\u0629',
+    hero_city_placeholder: '\u0627\u062e\u062a\u0631 \u0645\u062f\u064a\u0646\u0629',
+    hero_dates_label: '\u0627\u0644\u062a\u0648\u0627\u0631\u064a\u062e',
+    hero_search_button: '\u0642\u0627\u0631\u0646 \u0627\u0644\u0639\u0631\u0648\u0636',
+    hero_stat_bookings: '\u062d\u062c\u0648\u0632\u0627\u062a \u0646\u0627\u062c\u062d\u0629',
+    hero_stat_agencies: '\u0648\u0643\u0627\u0644\u0627\u062a \u0634\u0631\u064a\u0643\u0629',
+    hero_stat_rating: '\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u062a\u0642\u064a\u064a\u0645',
+
+    categories_title: '\u0641\u0626\u0627\u062a \u0627\u0644\u0633\u064a\u0627\u0631\u0627\u062a',
+    categories_subtitle: '\u0633\u064a\u0627\u0631\u0629 \u0644\u0643\u0644 \u0627\u062d\u062a\u064a\u0627\u062c',
+
+    how_title_1: '\u0643\u064a\u0641',
+    how_title_2: '\u064a\u0639\u0645\u0644',
+    how_step1_title: '\u0627\u0628\u062d\u062b',
+    how_step1_desc: '\u0627\u062e\u062a\u0631 \u0645\u062f\u064a\u0646\u062a\u0643 \u0648\u062a\u0648\u0627\u0631\u064a\u062e \u0627\u0644\u0627\u0633\u062a\u0626\u062c\u0627\u0631',
+    how_step2_title: '\u0627\u062d\u062c\u0632',
+    how_step2_desc: '\u0639\u0645\u0644\u064a\u0629 \u0628\u0633\u064a\u0637\u0629 \u0648\u0633\u0631\u064a\u0639\u0629 \u0645\u0628\u0627\u0634\u0631\u0629 \u0645\u0646 \u0647\u0627\u062a\u0641\u0643',
+    how_step3_title: '\u0642\u062f',
+    how_step3_desc: '\u0627\u0633\u062a\u0644\u0645 \u0633\u064a\u0627\u0631\u062a\u0643 \u0645\u0646 \u0627\u0644\u0648\u0643\u0627\u0644\u0629 \u0648\u0627\u0633\u062a\u0645\u062a\u0639 \u0628\u0631\u062d\u0644\u062a\u0643',
+
+    trust_verified_title: '\u0648\u0643\u0627\u0644\u0627\u062a \u0645\u0648\u062b\u0642\u0629',
+    trust_verified_desc: '\u062c\u0645\u064a\u0639 \u0634\u0631\u0643\u0627\u0626\u0646\u0627 \u0645\u0639\u062a\u0645\u062f\u0648\u0646 \u0648\u0645\u0624\u0645\u0646 \u0639\u0644\u064a\u0647\u0645',
+    trust_price_title: '\u0623\u0641\u0636\u0644 \u0627\u0644\u0623\u0633\u0639\u0627\u0631',
+    trust_price_desc: '\u0642\u0627\u0631\u0646 \u0648\u0627\u0639\u062b\u0631 \u0639\u0644\u0649 \u0623\u0641\u0636\u0644 \u0627\u0644\u0639\u0631\u0648\u0636 \u0641\u064a \u0627\u0644\u0648\u0642\u062a \u0627\u0644\u0641\u0639\u0644\u064a',
+    trust_fast_title: '\u0627\u062d\u062c\u0632 \u0641\u064a \u062f\u0642\u064a\u0642\u062a\u064a\u0646',
+    trust_fast_desc: '\u0639\u0645\u0644\u064a\u0629 \u0628\u0633\u064a\u0637\u0629 \u0648\u0633\u0631\u064a\u0639\u0629 \u0645\u0628\u0627\u0634\u0631\u0629 \u0645\u0646 \u0647\u0627\u062a\u0641\u0643',
+
+    faq_title: '\u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u0634\u0627\u0626\u0639\u0629',
+
+    cta_title: '\u0627\u0646\u0636\u0645 \u0625\u0644\u0649 \u0634\u0628\u0643\u0629 \u062a\u064a\u0632\u0627',
+    cta_subtitle:
+      '\u062a\u064a\u0632\u0627 \u0644\u064a\u0633\u062a \u0648\u0643\u0627\u0644\u0629 \u062a\u0623\u062c\u064a\u0631 \u2014 \u0628\u0644 \u0647\u064a \u0634\u0628\u0643\u0629 \u062a\u0631\u0628\u0637 \u0648\u0643\u0627\u0644\u0627\u062a \u0645\u0633\u062a\u0642\u0644\u0629 \u0648\u0645\u0648\u062b\u0642\u0629 \u0641\u064a \u062c\u0645\u064a\u0639 \u0623\u0646\u062d\u0627\u0621 \u0627\u0644\u0645\u063a\u0631\u0628.',
+    cta_button: '\u0627\u0646\u0636\u0645 \u0625\u0644\u0649 \u0627\u0644\u0634\u0628\u0643\u0629',
+
+    footer_rights: '\u062c\u0645\u064a\u0639 \u0627\u0644\u062d\u0642\u0648\u0642 \u0645\u062d\u0641\u0648\u0638\u0629.',
+    footer_terms: '\u0627\u0644\u0634\u0631\u0648\u0637',
+    footer_privacy: '\u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629',
+    footer_help: '\u0645\u0633\u0627\u0639\u062f\u0629',
+
+    // Recherche
+    recherche_title: '\u0627\u0628\u062d\u062b \u0639\u0646 \u0633\u064a\u0627\u0631\u0629',
+    recherche_city_label: '\u0627\u0644\u0645\u062f\u064a\u0646\u0629',
+    recherche_dates_label: '\u0627\u0644\u062a\u0648\u0627\u0631\u064a\u062e',
+    recherche_city_placeholder: '\u0627\u062e\u062a\u0631 \u0645\u062f\u064a\u0646\u0629',
+    recherche_search_button: '\u0628\u062d\u062b',
+    recherche_loading: '\u062c\u0627\u0631\u064d \u0627\u0644\u0628\u062d\u062b...',
+    recherche_sort_label: '\u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u062d\u0633\u0628',
+    recherche_sort_relevance: '\u0627\u0644\u0623\u0643\u062b\u0631 \u0645\u0644\u0627\u0621\u0645\u0629',
+    recherche_sort_price_asc: '\u0627\u0644\u0633\u0639\u0631: \u0645\u0646 \u0627\u0644\u0623\u0642\u0644 \u0625\u0644\u0649 \u0627\u0644\u0623\u0639\u0644\u0649',
+    recherche_sort_price_desc: '\u0627\u0644\u0633\u0639\u0631: \u0645\u0646 \u0627\u0644\u0623\u0639\u0644\u0649 \u0625\u0644\u0649 \u0627\u0644\u0623\u0642\u0644',
+    recherche_results_title: '\u0633\u064a\u0627\u0631\u0627\u062a \u0645\u062a\u0648\u0641\u0631\u0629 \u0641\u064a',
+    recherche_from: '\u0627\u0628\u062a\u062f\u0627\u0621\u064b \u0645\u0646',
+    recherche_per_day: '\u0641\u064a \u0627\u0644\u064a\u0648\u0645',
+    recherche_total: '\u0627\u0644\u0645\u062c\u0645\u0648\u0639',
+    recherche_reserve_button: '\u0627\u062d\u062c\u0632',
+    recherche_no_results: '\u0644\u0627 \u062a\u0648\u062c\u062f \u0633\u064a\u0627\u0631\u0627\u062a \u0645\u062a\u0627\u062d\u0629 \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0639\u0627\u064a\u064a\u0631',
+
+    // Reservation
+    reservation_title: '\u0623\u0643\u0645\u0644 \u062d\u062c\u0632\u0643',
+    reservation_your_info: '\u0645\u0639\u0644\u0648\u0645\u0627\u062a\u0643',
+    reservation_name: '\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644',
+    reservation_phone: '\u0627\u0644\u0647\u0627\u062a\u0641',
+    reservation_email: '\u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a',
+    reservation_summary: '\u0627\u0644\u0645\u0644\u062e\u0635',
+    reservation_dates: '\u0627\u0644\u062a\u0648\u0627\u0631\u064a\u062e',
+    reservation_total_price: '\u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a',
+    reservation_confirm_button: '\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062d\u062c\u0632',
+    reservation_sending: '\u062c\u0627\u0631\u064d \u0627\u0644\u0625\u0631\u0633\u0627\u0644...',
+    reservation_success_title: '\u062a\u0645 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628!',
+    reservation_success_text: '\u0633\u062a\u0624\u0643\u062f \u0627\u0644\u0648\u0643\u0627\u0644\u0629 \u062d\u062c\u0632\u0643 \u0642\u0631\u064a\u0628\u064b\u0627.',
+
+    // Dashboard client
+    dash_my_bookings: '\u062d\u062c\u0648\u0632\u0627\u062a\u064a',
+    dash_search: '\u0628\u062d\u062b',
+    dash_favorites: '\u0627\u0644\u0645\u0641\u0636\u0644\u0629',
+    dash_points: '\u0627\u0644\u0646\u0642\u0627\u0637',
+    dash_my_account: '\u062d\u0633\u0627\u0628\u064a',
+    dash_no_bookings: '\u0644\u064a\u0633 \u0644\u062f\u064a\u0643 \u0623\u064a \u062d\u062c\u0632 \u0628\u0639\u062f.',
+    dash_leave_review: '\u0627\u062a\u0631\u0643 \u062a\u0642\u064a\u064a\u0645\u064b\u0627',
+
+    // Aide
+    aide_title: '\u0627\u0644\u0645\u0633\u0627\u0639\u062f\u0629 \u0648\u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u0634\u0627\u0626\u0639\u0629',
+    aide_subtitle: '\u0627\u0639\u062b\u0631 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0625\u062c\u0627\u0628\u0627\u062a \u0644\u0623\u0643\u062b\u0631 \u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0634\u064a\u0648\u0639\u064b\u0627.',
+    aide_back: '\u0631\u062c\u0648\u0639',
+    aide_faq_1_q: '\u0643\u064a\u0641 \u0623\u062d\u062c\u0632 \u0633\u064a\u0627\u0631\u0629\u061f',
+    aide_faq_1_a: '\u0627\u062e\u062a\u0631 \u0645\u062f\u064a\u0646\u0629 \u0648\u062a\u0648\u0627\u0631\u064a\u062e\u0643 \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629\u060c \u062b\u0645 \u0627\u062e\u062a\u0631 \u0627\u0644\u0633\u064a\u0627\u0631\u0629 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629 \u0645\u0646 \u0628\u064a\u0646 \u0627\u0644\u0639\u0631\u0648\u0636 \u0627\u0644\u0645\u062a\u0627\u062d\u0629. \u064a\u0644\u0632\u0645 \u0625\u0646\u0634\u0627\u0621 \u062d\u0633\u0627\u0628 \u0644\u0625\u062a\u0645\u0627\u0645 \u0627\u0644\u062d\u062c\u0632.',
+    aide_faq_2_q: '\u0643\u064a\u0641 \u0623\u0644\u063a\u064a \u062d\u062c\u0632\u064b\u0627\u061f',
+    aide_faq_2_a: '\u062a\u0648\u0627\u0635\u0644 \u0645\u0628\u0627\u0634\u0631\u0629 \u0645\u0639 \u0627\u0644\u0648\u0643\u0627\u0644\u0629 \u0627\u0644\u062a\u064a \u062d\u062c\u0632\u062a \u0644\u062f\u064a\u0647\u0627\u060c \u0623\u0648 \u0627\u0633\u062a\u062e\u062f\u0645 \u0632\u0631 "\u0627\u0644\u0625\u0628\u0644\u0627\u063a \u0639\u0646 \u0645\u0634\u0643\u0644\u0629" \u0641\u064a \u062d\u0633\u0627\u0628\u0643 \u0627\u0644\u062e\u0627\u0635.',
+    aide_faq_3_q: '\u0623\u0646\u0627 \u0648\u0643\u0627\u0644\u0629\u060c \u0643\u064a\u0641 \u0623\u0633\u062c\u0644\u061f',
+    aide_faq_3_a: '\u062a\u0648\u062c\u0647 \u0625\u0644\u0649 \u0641\u0636\u0627\u0621 \u0627\u0644\u0648\u0643\u0627\u0644\u0627\u062a \u0644\u0625\u0646\u0634\u0627\u0621 \u062d\u0633\u0627\u0628 \u0634\u0631\u064a\u0643.',
+    aide_faq_4_q: '\u0644\u062f\u064a\u0643 \u0645\u0634\u0643\u0644\u0629 \u0623\u0648 \u0633\u0624\u0627\u0644\u061f',
+    aide_faq_4_a: '\u062a\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627 \u0639\u0628\u0631 contact@twizamobility.ma',
+    dash_welcome: '\u0645\u0631\u062d\u0628\u0627 \u0628\u0643',
+    dash_bookings_subtitle: '\u0625\u0644\u064a\u0643 \u062d\u062c\u0648\u0632\u0627\u062a\u0643',
+    dash_logout: '\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c',
+    dash_new_search: '\u0628\u062d\u062b \u062c\u062f\u064a\u062f',
+    dash_my_favorites: '\u0627\u0644\u0645\u0641\u0636\u0644\u0629 \u0644\u062f\u064a',
+    dash_no_bookings_title: '\u0644\u0627 \u062a\u0648\u062c\u062f \u062d\u062c\u0648\u0632\u0627\u062a \u0628\u0639\u062f',
+    dash_compare_offers: '\u0642\u0627\u0631\u0646 \u0627\u0644\u0639\u0631\u0648\u0636',
+    dash_agency_label: '\u0627\u0644\u0648\u0643\u0627\u0644\u0629',
+    dash_dates_label: '\u0627\u0644\u062a\u0648\u0627\u0631\u064a\u062e',
+    dash_price_label: '\u0627\u0644\u0633\u0639\u0631',
+    dash_report_problem: '\u0627\u0644\u0625\u0628\u0644\u0627\u063a \u0639\u0646 \u0645\u0634\u0643\u0644\u0629 \u0641\u064a \u0647\u0630\u0627 \u0627\u0644\u062d\u062c\u0632',
+    dash_loading: '\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u062d\u0645\u064a\u0644...',
+    status_pending: '\u0642\u064a\u062f \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631',
+    status_confirmed: '\u0645\u0624\u0643\u062f',
+    status_cancelled: '\u0645\u0644\u063a\u0649',
+    ticket_contact_support: '\u062a\u0648\u0627\u0635\u0644 \u0645\u0639 \u062f\u0639\u0645 \u062a\u064a\u0632\u0627',
+    ticket_subject_placeholder: '\u0627\u0644\u0645\u0648\u0636\u0648\u0639',
+    ticket_message_placeholder: '\u0635\u0641 \u0645\u0634\u0643\u0644\u062a\u0643',
+    ticket_send_button: '\u0625\u0631\u0633\u0627\u0644',
+    ticket_sending: '\u062c\u0627\u0631\u064d \u0627\u0644\u0625\u0631\u0633\u0627\u0644...',
+    ticket_fill_all_fields: '\u064a\u0631\u062c\u0649 \u0645\u0644\u0621 \u062c\u0645\u064a\u0639 \u0627\u0644\u062d\u0642\u0648\u0644.',
+    ticket_send_error: '\u0641\u0634\u0644 \u0627\u0644\u0625\u0631\u0633\u0627\u0644. \u064a\u0631\u062c\u0649 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649.',
+    ticket_received_message: '\u062a\u0645 \u0627\u0633\u062a\u0644\u0627\u0645 \u0627\u0644\u0628\u0644\u0627\u063a\u060c \u0633\u064a\u062a\u0648\u0644\u0649 \u0641\u0631\u064a\u0642 \u062f\u0639\u0645 \u062a\u064a\u0632\u0627 \u0627\u0644\u0623\u0645\u0631.',
+    ticket_ref_label: '\u0627\u0644\u0645\u0631\u062c\u0639',
+    ag_nav_flotte: '\u0627\u0644\u0641\u0644\u0648\u0637\u0629 \u062f\u064a\u0627\u0644\u064a',
+    ag_nav_vehicule: '\u0627\u0644\u0633\u064a\u0627\u0631\u0627\u062a',
+    ag_nav_client: '\u0627\u0644\u0632\u0628\u0646\u0627\u0621',
+    ag_nav_admin: '\u0627\u0644\u0625\u062f\u0627\u0631\u0629 / \u062d\u0633\u0627\u0628\u064a',
+    ag_nav_reseau: '\u0627\u0644\u0634\u0628\u0643\u0629',
+    ag_item_flotte: '\u0627\u0644\u0641\u0644\u0648\u0637\u0629 \u062f\u064a\u0627\u0644\u064a',
+    ag_item_reservations: '\u0627\u0644\u062d\u062c\u0648\u0632\u0627\u062a',
+    ag_item_calendrier: '\u0627\u0644\u0623\u062c\u0646\u062f\u0629',
+    ag_item_narsa: '\u0645\u062e\u0627\u0644\u0641\u0627\u062a \u0627\u0644\u0646\u0627\u0631\u0633\u0627',
+    ag_item_maintenance: '\u0627\u0644\u0635\u064a\u0627\u0646\u0629',
+    ag_item_gps: '\u062a\u062a\u0628\u0639 GPS',
+    ag_item_documents: '\u0648\u062b\u0627\u0626\u0642 \u0627\u0644\u0633\u064a\u0627\u0631\u0629',
+    ag_item_rentabilite: '\u0645\u0631\u062f\u0648\u062f\u064a\u0629 \u0627\u0644\u0633\u064a\u0627\u0631\u0629',
+    ag_item_avis: '\u0622\u0631\u0627\u0621 \u0627\u0644\u0632\u0628\u0646\u0627\u0621',
+    ag_item_reservation_client: '\u062d\u062c\u0632 \u0627\u0644\u0632\u0628\u0648\u0646',
+    ag_item_facturation: '\u0641\u0627\u0643\u062a\u0648\u0631 \u0627\u0644\u0632\u0628\u0648\u0646',
+    ag_item_identite: '\u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0632\u0628\u0648\u0646',
+    ag_item_fidelite: '\u0628\u0631\u0646\u0627\u0645\u062c \u0627\u0644\u0648\u0644\u0627\u0621',
+    ag_item_alerte_double: '\u062a\u0646\u0628\u064a\u0647 \u0627\u0644\u062d\u062c\u0632 \u0627\u0644\u0645\u0632\u062f\u0648\u062c',
+    ag_item_liste_noire: '\u0627\u0644\u0644\u0627\u0626\u062d\u0629 \u0627\u0644\u0633\u0648\u062f\u0627\u0621 \u062f\u064a\u0627\u0644 \u0627\u0644\u0632\u0628\u0646\u0627\u0621',
+    ag_item_mon_compte: '\u062d\u0633\u0627\u0628\u064a',
+    ag_item_verification: '\u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0634\u0631\u0643\u0629',
+    ag_item_planning: '\u0628\u0631\u0646\u0627\u0645\u062c \u0627\u0644\u0645\u0648\u0638\u0641\u064a\u0646',
+    ag_item_export_compta: '\u062a\u0635\u062f\u064a\u0631 \u0645\u062d\u0627\u0633\u0628\u064a',
+    ag_item_revenus_prive: '\u0627\u0644\u0623\u0631\u0628\u0627\u062d \u0627\u0644\u0645\u0624\u0643\u062f\u0629',
+    ag_item_succursales: '\u0641\u0631\u0648\u0639 \u0645\u062a\u0639\u062f\u062f\u0629',
+    ag_item_stats: '\u0625\u062d\u0635\u0627\u0626\u064a\u0627\u062a \u0627\u0644\u0634\u0628\u0643\u0629',
+    ag_item_marketplace: '\u0641\u0631\u0635\u0629 \u0634\u0631\u0627\u0621',
+    ag_item_entraide: '\u0627\u0644\u062a\u0639\u0627\u0648\u0646',
+    ag_stat_vehicules: '\u0627\u0644\u0633\u064a\u0627\u0631\u0627\u062a',
+    ag_stat_disponibles: '\u0645\u062a\u0648\u0641\u0631\u0629',
+    ag_stat_loues: '\u0627\u0644\u0633\u064a\u0627\u0631\u0627\u062a \u0627\u0644\u0645\u0643\u0631\u0627\u0629',
+    ag_stat_attente: '\u062d\u062c\u0648\u0632\u0627\u062a \u0641\u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631',
+    ag_support_label: '\u0627\u0644\u062f\u0639\u0645',
+    ag_support_hours: '7/7 \u00b7 24/24',
+    ag_deconnexion: '\u0627\u0644\u062e\u0631\u0648\u062c',
+    ag_choisir_module: '\u062e\u062a\u0627\u0631 \u0642\u0633\u0645 \u0628\u0627\u0634 \u062a\u0628\u062f\u0627',
+    ag_administrateur: '\u2605 \u0627\u0644\u0645\u0633\u0624\u0648\u0644',
+    ag_footer_cgv: '\u0627\u0644\u0634\u0631\u0648\u0637 \u0627\u0644\u0639\u0627\u0645\u0629',
+    ag_footer_politique: '\u0633\u064a\u0627\u0633\u0629 \u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629',
+    ag_common_how: '\u0643\u064a\u0641\u0627\u0634 \u062e\u062f\u0627\u0645\u0629',
+    ag_common_loading: '\u0643\u064a\u062a\u062d\u0645\u0644\u2026',
+    ag_common_delete: '\u062d\u064a\u062d',
+    ag_fleet_empty: '\u0645\u0627 \u0643\u0627\u064a\u0646\u0627\u0634 \u0637\u0648\u0645\u0648\u0628\u064a\u0644\u0627\u062a \u062f\u0627\u0628\u0627',
+    ag_fleet_no_photo: '\u0645\u0627\u0643\u0627\u064a\u0646\u0634 \u062a\u0635\u0648\u064a\u0631\u0629',
+    ag_fleet_available: '\u0645\u062a\u0648\u0641\u0631\u0629',
+    ag_fleet_unavailable: '\u0645\u0627\u0634\u064a \u0645\u062a\u0648\u0641\u0631\u0629',
+    ag_fleet_seats: '\u0628\u0644\u0627\u064a\u0635',
+    ag_fleet_plate: '\u0631\u0642\u0645 \u0627\u0644\u0637\u0648\u0645\u0648\u0628\u064a\u0644',
+    ag_fleet_per_day: '\u0646\u0647\u0627\u0631',
+    ag_fleet_deposit: '\u0627\u0644\u0636\u0645\u0627\u0646\u0629',
+  },
 };
-
-export const localeDir: Record<Locale, 'ltr' | 'rtl'> = {
-  fr: 'ltr',
-  en: 'ltr',
-  ar: 'rtl',
-};
-
-type Dict = {
-  meta: {
-    title: string;
-    description: string;
-  };
-  nav: {
-    home: string;
-    offers: string;
-    agencies: string;
-    help: string;
-    contact: string;
-  };
-  hero: {
-    badge: string;
-    title: string;
-    subtitle: string;
-    city: string;
-    cityPlaceholder: string;
-    airportsGroup: string;
-    citiesGroup: string;
-    departureDate: string;
-    returnDate: string;
-    compare: string;
-  };
-  vehicles: {
-    sectionTitle: string;
-    sectionSubtitle: string;
-    sortLabel: string;
-    sortRecommended: string;
-    sortPriceAsc: string;
-    sortPriceDesc: string;
-    sortRating: string;
-    perDay: string;
-    book: string;
-  };
-  why: {
-    title: string;
-    subtitle: string;
-    f1Title: string;
-    f1Desc: string;
-    f2Title: string;
-    f2Desc: string;
-    f3Title: string;
-    f3Desc: string;
-  };
-  footer: {
-    tagline: string;
-    citiesTitle: string;
-    companyTitle: string;
-    helpTitle: string;
-    about: string;
-    careers: string;
-    press: string;
-    partners: string;
-    helpCenter: string;
-    contact: string;
-    terms: string;
-    privacy: string;
-    rights: string;
-  };
-  cities: Record<string, string>;
-  categories: Record<string, string>;
-};
-
-const fr: Dict = {
-  meta: {
-    title: 'Twiza Mobility — Comparateur de location de voitures au Maroc',
-    description:
-      'Comparez les meilleures offres de location de voitures au Maroc. Casablanca, Marrakech, Rabat, Tanger, Agadir.',
-  },
-  nav: {
-    home: 'Accueil',
-    offers: 'Offres',
-    agencies: 'Agences',
-    help: 'Aide',
-    contact: 'Nous contacter',
-  },
-  hero: {
-    badge: 'Comparateur n°1 au Maroc',
-    title: 'Trouvez la voiture idéale au meilleur prix',
-    subtitle:
-      'Comparez les offres de dizaines d\u2019agences partout au Maroc en quelques secondes.',
-    city: 'Ville de prise en charge',
-    cityPlaceholder: 'Choisir une ville',
-    airportsGroup: 'Aéroports',
-    citiesGroup: 'Villes',
-    departureDate: 'Date de départ',
-    returnDate: 'Date de retour',
-    compare: 'Comparer',
-  },
-  vehicles: {
-    sectionTitle: 'Offres disponibles',
-    sectionSubtitle:
-      'véhicules trouvés — prix par jour, en dirhams marocains (MAD).',
-    sortLabel: 'Trier par :',
-    sortRecommended: 'Recommandés',
-    sortPriceAsc: 'Prix croissant',
-    sortPriceDesc: 'Prix décroissant',
-    sortRating: 'Mieux notés',
-    perDay: 'MAD / jour',
-    book: 'Réserver',
-  },
-  why: {
-    title: 'Pourquoi Twiza',
-    subtitle: 'La plateforme de confiance pour louer votre voiture au Maroc.',
-    f1Title: 'Meilleur prix garanti',
-    f1Desc:
-      "Comparez jusqu\u2019à 30 agences et économisez jusqu\u2019à 40% sur votre location.",
-    f2Title: 'Réservation sécurisée',
-    f2Desc:
-      "Paiement protégé et annulation gratuite jusqu\u2019à 48h avant le départ.",
-    f3Title: 'Support en français 24/7',
-    f3Desc:
-      'Une équipe locale disponible à tout moment pour vous accompagner.',
-  },
-  footer: {
-    tagline: 'Le comparateur de location de voitures de référence au Maroc.',
-    citiesTitle: 'Villes',
-    companyTitle: 'Entreprise',
-    helpTitle: 'Aide',
-    about: 'À propos',
-    careers: 'Carrières',
-    press: 'Presse',
-    partners: 'Partenaires',
-    helpCenter: "Centre d'aide",
-    contact: 'Contact',
-    terms: 'Conditions générales',
-    privacy: 'Confidentialité',
-    rights: 'Tous droits réservés.',
-  },
-  cities: {
-    'Casablanca Mohammed V': 'Casablanca Mohammed V',
-    'Marrakech Ménara': 'Marrakech Ménara',
-    'Agadir Al Massira': 'Agadir Al Massira',
-    'Fès Saïss': 'Fès Saïss',
-    'Tanger Ibn Battouta': 'Tanger Ibn Battouta',
-    'Rabat-Salé': 'Rabat-Salé',
-    'Oujda Angads': 'Oujda Angads',
-    Casablanca: 'Casablanca',
-    Rabat: 'Rabat',
-    Salé: 'Salé',
-    Témara: 'Témara',
-    Marrakech: 'Marrakech',
-    Fès: 'Fès',
-    Tanger: 'Tanger',
-    Agadir: 'Agadir',
-    Meknès: 'Meknès',
-    Oujda: 'Oujda',
-    Kénitra: 'Kénitra',
-    Tétouan: 'Tétouan',
-    Mohammedia: 'Mohammedia',
-    'El Jadida': 'El Jadida',
-    Safi: 'Safi',
-    'Béni Mellal': 'Béni Mellal',
-    Nador: 'Nador',
-    Essaouira: 'Essaouira',
-  },
-  categories: {
-    Économique: 'Économique',
-    Citadine: 'Citadine',
-    SUV: 'SUV',
-    Luxe: 'Luxe',
-    Utilitaire: 'Utilitaire',
-  },
-};
-
-const en: Dict = {
-  meta: {
-    title: 'Twiza Mobility — Car rental comparison in Morocco',
-    description:
-      'Compare the best car rental deals in Morocco. Casablanca, Marrakech, Rabat, Tangier, Agadir.',
-  },
-  nav: {
-    home: 'Home',
-    offers: 'Offers',
-    agencies: 'Agencies',
-    help: 'Help',
-    contact: 'Contact us',
-  },
-  hero: {
-    badge: '#1 comparison platform in Morocco',
-    title: 'Find the ideal car at the best price',
-    subtitle:
-      'Compare offers from dozens of agencies across Morocco in just a few seconds.',
-    city: 'Pick-up city',
-    cityPlaceholder: 'Choose a city',
-    airportsGroup: 'Airports',
-    citiesGroup: 'Cities',
-    departureDate: 'Departure date',
-    returnDate: 'Return date',
-    compare: 'Compare',
-  },
-  vehicles: {
-    sectionTitle: 'Available offers',
-    sectionSubtitle:
-      'vehicles found — price per day, in Moroccan dirhams (MAD).',
-    sortLabel: 'Sort by:',
-    sortRecommended: 'Recommended',
-    sortPriceAsc: 'Price: low to high',
-    sortPriceDesc: 'Price: high to low',
-    sortRating: 'Top rated',
-    perDay: 'MAD / day',
-    book: 'Book',
-  },
-  why: {
-    title: 'Why Twiza',
-    subtitle: 'The trusted platform to rent your car in Morocco.',
-    f1Title: 'Best price guaranteed',
-    f1Desc:
-      'Compare up to 30 agencies and save up to 40% on your rental.',
-    f2Title: 'Secure booking',
-    f2Desc:
-      'Protected payment and free cancellation up to 48h before departure.',
-    f3Title: '24/7 support',
-    f3Desc:
-      'A local team available at any time to assist you.',
-  },
-  footer: {
-    tagline: 'The leading car rental comparison platform in Morocco.',
-    citiesTitle: 'Cities',
-    companyTitle: 'Company',
-    helpTitle: 'Help',
-    about: 'About',
-    careers: 'Careers',
-    press: 'Press',
-    partners: 'Partners',
-    helpCenter: 'Help center',
-    contact: 'Contact',
-    terms: 'Terms & conditions',
-    privacy: 'Privacy',
-    rights: 'All rights reserved.',
-  },
-  cities: {
-    'Casablanca Mohammed V': 'Casablanca Mohammed V',
-    'Marrakech Ménara': 'Marrakech Menara',
-    'Agadir Al Massira': 'Agadir Al Massira',
-    'Fès Saïss': 'Fez Saiss',
-    'Tanger Ibn Battouta': 'Tangier Ibn Battouta',
-    'Rabat-Salé': 'Rabat-Salé',
-    'Oujda Angads': 'Oujda Angads',
-    Casablanca: 'Casablanca',
-    Rabat: 'Rabat',
-    Salé: 'Salé',
-    Témara: 'Temara',
-    Marrakech: 'Marrakech',
-    Fès: 'Fez',
-    Tanger: 'Tangier',
-    Agadir: 'Agadir',
-    Meknès: 'Meknes',
-    Oujda: 'Oujda',
-    Kénitra: 'Kenitra',
-    Tétouan: 'Tetouan',
-    Mohammedia: 'Mohammedia',
-    'El Jadida': 'El Jadida',
-    Safi: 'Safi',
-    'Béni Mellal': 'Beni Mellal',
-    Nador: 'Nador',
-    Essaouira: 'Essaouira',
-  },
-  categories: {
-    Économique: 'Economy',
-    Citadine: 'City car',
-    SUV: 'SUV',
-    Luxe: 'Luxury',
-    Utilitaire: 'Utility',
-  },
-};
-
-const ar: Dict = {
-  meta: {
-    title: 'توويزا موبيليتي — مقارنة تأجير السيارات في المغرب',
-    description:
-      'قارن أفضل عروض تأجير السيارات في المغرب. الدار البيضاء، مراكش، الرباط، طنجة، أكادير.',
-  },
-  nav: {
-    home: 'الرئيسية',
-    offers: 'العروض',
-    agencies: 'الوكالات',
-    help: 'المساعدة',
-    contact: 'اتصل بنا',
-  },
-  hero: {
-    badge: 'منصة المقارنة رقم 1 في المغرب',
-    title: 'اعثر على السيارة المثالية بأفضل سعر',
-    subtitle: 'قارن عروض عشرات الوكالات في جميع أنحاء المغرب في ثوانٍ.',
-    city: 'مدينة الاستلام',
-    cityPlaceholder: 'اختر مدينة',
-    airportsGroup: 'المطارات',
-    citiesGroup: 'المدن',
-    departureDate: 'تاريخ المغادرة',
-    returnDate: 'تاريخ العودة',
-    compare: 'قارن',
-  },
-  vehicles: {
-    sectionTitle: 'العروض المتاحة',
-    sectionSubtitle: 'مركبات — السعر لكل يوم، بالدرهم المغربي.',
-    sortLabel: 'ترتيب حسب:',
-    sortRecommended: 'موصى به',
-    sortPriceAsc: 'السعر: من الأقل إلى الأعلى',
-    sortPriceDesc: 'السعر: من الأعلى إلى الأقل',
-    sortRating: 'الأعلى تقييماً',
-    perDay: 'درهم / يوم',
-    book: 'احجز',
-  },
-  why: {
-    title: 'لماذا توويزا',
-    subtitle: 'المنصة الموثوقة لاستئجار سيارتك في المغرب.',
-    f1Title: 'أفضل سعر مضمون',
-    f1Desc: 'قارن حتى 30 وكالة ووفّر حتى 40% على الإيجار.',
-    f2Title: 'حجز آمن',
-    f2Desc: 'دفع آمن وإلغاء مجاني حتى 48 ساعة قبل المغادرة.',
-    f3Title: 'دعم على مدار الساعة',
-    f3Desc: 'فريق محلي متاح في أي وقت لمساعدتك.',
-  },
-  footer: {
-    tagline: 'منصة مقارنة تأجير السيارات الرائدة في المغرب.',
-    citiesTitle: 'المدن',
-    companyTitle: 'الشركة',
-    helpTitle: 'المساعدة',
-    about: 'من نحن',
-    careers: 'وظائف',
-    press: 'الصحافة',
-    partners: 'الشركاء',
-    helpCenter: 'مركز المساعدة',
-    contact: 'اتصل',
-    terms: 'الشروط والأحكام',
-    privacy: 'الخصوصية',
-    rights: 'جميع الحقوق محفوظة.',
-  },
-  cities: {
-    'Casablanca Mohammed V': 'الدار البيضاء محمد الخامس',
-    'Marrakech Ménara': 'مراكش المنارة',
-    'Agadir Al Massira': 'أكادير المسيرة',
-    'Fès Saïss': 'فاس سايس',
-    'Tanger Ibn Battouta': 'طنجة ابن بطوطة',
-    'Rabat-Salé': 'الرباط-سلا',
-    'Oujda Angads': 'وجدة أنجاد',
-    Casablanca: 'الدار البيضاء',
-    Rabat: 'الرباط',
-    Salé: 'سلا',
-    Témara: 'تمارة',
-    Marrakech: 'مراكش',
-    Fès: 'فاس',
-    Tanger: 'طنجة',
-    Agadir: 'أكادير',
-    Meknès: 'مكناس',
-    Oujda: 'وجدة',
-    Kénitra: 'القنيطرة',
-    Tétouan: 'تطوان',
-    Mohammedia: 'المحمدية',
-    'El Jadida': 'الجديدة',
-    Safi: 'آسفي',
-    'Béni Mellal': 'بني ملال',
-    Nador: 'الناظور',
-    Essaouira: 'الصويرة',
-  },
-  categories: {
-    Économique: 'اقتصادية',
-    Citadine: 'مدينة',
-    SUV: 'دفع رباعي',
-    Luxe: 'فاخرة',
-    Utilitaire: 'نفعية',
-  },
-};
-
-export const translations: Record<Locale, Dict> = { fr, en, ar };
-
-export type Translation = typeof fr;
