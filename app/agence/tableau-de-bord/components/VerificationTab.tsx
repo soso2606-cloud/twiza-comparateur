@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 type DocType =
   | "rc"
@@ -20,16 +21,6 @@ interface VerificationDoc {
   reject_reason: string | null;
 }
 
-const DOC_LABELS: Record<DocType, string> = {
-  rc: "Registre de commerce (RC)",
-  ice: "Identifiant Commun de l'Entreprise (ICE)",
-  statuts: "Statuts de la soci&eacute;t&eacute; / certificat auto-entrepreneur",
-  cin_gerant: "CIN du g&eacute;rant",
-  autorisation: "Autorisation d'exploitation location de v&eacute;hicules",
-  carte_grise: "Carte grise d'un v&eacute;hicule de la flotte",
-  rib: "Attestation RIB de la soci&eacute;t&eacute;",
-};
-
 const DOC_ORDER: DocType[] = [
   "rc",
   "ice",
@@ -40,6 +31,16 @@ const DOC_ORDER: DocType[] = [
   "rib",
 ];
 
+const DOC_LABEL_KEYS: Record<DocType, string> = {
+  rc: "ag_verif_doc_rc",
+  ice: "ag_verif_doc_ice",
+  statuts: "ag_verif_doc_statuts",
+  cin_gerant: "ag_verif_doc_cin",
+  autorisation: "ag_verif_doc_autorisation",
+  carte_grise: "ag_verif_doc_carte_grise",
+  rib: "ag_verif_doc_rib",
+};
+
 export function VerificationTab({
   agencyId,
   verified,
@@ -47,6 +48,7 @@ export function VerificationTab({
   agencyId: string;
   verified: boolean;
 }) {
+  const { t } = useLanguage();
   const [docs, setDocs] = useState<VerificationDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploadingType, setUploadingType] = useState<DocType | null>(null);
@@ -76,7 +78,7 @@ export function VerificationTab({
 
     if (uploadError) {
       setUploadingType(null);
-      setError("&Eacute;chec de l'envoi du fichier. Merci de r&eacute;essayer.");
+      setError(t("ag_docs_upload_fail"));
       return;
     }
 
@@ -96,7 +98,7 @@ export function VerificationTab({
     setUploadingType(null);
 
     if (upsertError) {
-      setError("Fichier envoy&eacute;, mais &eacute;chec de l'enregistrement.");
+      setError(t("ag_docs_save_fail"));
       return;
     }
 
@@ -104,7 +106,7 @@ export function VerificationTab({
   }
 
   if (loading) {
-    return <div className="p-4 text-sm text-stone-500">Chargement...</div>;
+    return <div className="p-4 text-sm text-stone-500">{t("ag_common_loading")}</div>;
   }
 
   const approvedCount = docs.filter((d) => d.status === "approved").length;
@@ -119,12 +121,11 @@ export function VerificationTab({
         }`}
       >
         {verified ? (
-          <>Votre agence est <strong>v&eacute;rifi&eacute;e</strong> &mdash; le badge est visible par les clients sur le comparateur.</>
+          <>{t("ag_verif_is_verified")}</>
         ) : (
           <>
-            Envoyez vos documents ci-dessous pour obtenir le badge
-            &laquo;&nbsp;agence v&eacute;rifi&eacute;e&nbsp;&raquo;. ({approvedCount}/{DOC_ORDER.length}{" "}
-            document{approvedCount > 1 ? "s" : ""} valid&eacute;{approvedCount > 1 ? "s" : ""})
+            {t("ag_verif_send_docs")} ({approvedCount}/{DOC_ORDER.length}{" "}
+            {t("ag_verif_validated")})
           </>
         )}
       </div>
@@ -140,35 +141,34 @@ export function VerificationTab({
               className="flex items-center justify-between gap-4 rounded-lg border border-stone-200 bg-white p-4"
             >
               <div>
-                <div
-                  className="text-sm font-medium text-stone-900"
-                  dangerouslySetInnerHTML={{ __html: DOC_LABELS[docType] }}
-                />
+                <div className="text-sm font-medium text-stone-900">
+                  {t(DOC_LABEL_KEYS[docType])}
+                </div>
                 {doc ? (
                   <div className="mt-1 text-xs">
                     {doc.status === "approved" && (
-                      <span className="text-green-600">&#10003; Valid&eacute;</span>
+                      <span className="text-green-600">&#10003; {t("ag_verif_status_approved")}</span>
                     )}
                     {doc.status === "pending" && (
-                      <span className="text-amber-600">En attente de validation</span>
+                      <span className="text-amber-600">{t("ag_verif_status_pending")}</span>
                     )}
                     {doc.status === "rejected" && (
                       <span className="text-red-600">
-                        Refus&eacute;{doc.reject_reason ? ` : ${doc.reject_reason}` : ""} &mdash; merci de renvoyer
+                        {t("ag_verif_status_rejected")}{doc.reject_reason ? ` : ${doc.reject_reason}` : ""} &mdash; {t("ag_verif_please_resend")}
                       </span>
                     )}
                   </div>
                 ) : (
-                  <div className="mt-1 text-xs text-stone-400">Aucun fichier envoy&eacute;</div>
+                  <div className="mt-1 text-xs text-stone-400">{t("ag_verif_no_file")}</div>
                 )}
               </div>
 
               <label className="shrink-0 cursor-pointer rounded border border-stone-300 px-3 py-1.5 text-xs hover:bg-stone-50">
                 {uploadingType === docType
-                  ? "Envoi..."
+                  ? t("ag_common_sending")
                   : doc
-                  ? "Remplacer"
-                  : "Choisir un fichier"}
+                  ? t("ag_verif_replace")
+                  : t("ag_verif_choose_file")}
                 <input
                   type="file"
                   accept="application/pdf,image/*"
