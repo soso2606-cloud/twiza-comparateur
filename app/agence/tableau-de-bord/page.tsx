@@ -23,6 +23,9 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
+import { Document, Page, Text, View, StyleSheet, pdf } from "@react-pdf/renderer";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { VerificationTab } from "./components/VerificationTab";
 import {
   Car,
@@ -135,6 +138,7 @@ const TRANSMISSIONS = ["manuelle", "automatique"];
 const FUELS = ["diesel", "essence", "hybride", "électrique"];
 
 export default function TableauDeBordPage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [agency, setAgency] = useState<Agency | null>(null);
@@ -173,7 +177,7 @@ export default function TableauDeBordPage() {
         className="flex min-h-screen items-center justify-center"
         style={{ backgroundColor: "#0f172a" }}
       >
-        <p className="text-white/70">Chargement…</p>
+        <p className="text-white/70">{t("ag_common_loading")}</p>
       </div>
     );
   }
@@ -294,6 +298,7 @@ function Dashboard({
 }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const { t } = useLanguage();
   const [tab, setTab] = useState("mon-compte");
   const [activeGroup, setActiveGroup] = useState<string | null>(null);
 
@@ -376,62 +381,62 @@ function Dashboard({
   const GROUPS: NavGroup[] = [
     {
       key: "flotte",
-      label: "Ma flotte",
+      label: t("ag_nav_flotte"),
       icon: Car,
       hiddenForAdmin: true,
       items: [
-        { value: "flotte", label: "Ma flotte", icon: Car },
-        { value: "reservations", label: "R\u00e9servations", icon: ClipboardList },
-        { value: "calendrier", label: "Calendrier", icon: CalendarDays },
-        { value: "narsa", label: "Amendes NARSA", icon: FileWarning },
+        { value: "flotte", label: t("ag_item_flotte"), icon: Car },
+        { value: "reservations", label: t("ag_item_reservations"), icon: ClipboardList },
+        { value: "calendrier", label: t("ag_item_calendrier"), icon: CalendarDays },
+        { value: "narsa", label: t("ag_item_narsa"), icon: FileWarning },
       ],
     },
     {
       key: "vehicule",
-      label: "V\u00e9hicule",
+      label: t("ag_nav_vehicule"),
       icon: Wrench,
       items: [
-        { value: "maintenance", label: "Maintenance", icon: Wrench, hiddenForAdmin: true },
-        { value: "gps", label: "Suivi GPS", icon: MapPin, hiddenForAdmin: true },
-        { value: "documents", label: "Documents v\u00e9hicule", icon: FolderOpen },
-        { value: "rentabilite", label: "Rentabilit\u00e9 v\u00e9hicule", icon: TrendingUp },
+        { value: "maintenance", label: t("ag_item_maintenance"), icon: Wrench, hiddenForAdmin: true },
+        { value: "gps", label: t("ag_item_gps"), icon: MapPin, hiddenForAdmin: true },
+        { value: "documents", label: t("ag_item_documents"), icon: FolderOpen },
+        { value: "rentabilite", label: t("ag_item_rentabilite"), icon: TrendingUp },
       ],
     },
     {
       key: "client",
-      label: "Client",
+      label: t("ag_nav_client"),
       icon: Users,
       items: [
-        { value: "avis", label: "Avis clients", icon: Star },
-        { value: "reservations", label: "R\u00e9servation client", icon: ClipboardList, hiddenForAdmin: true },
-        { value: "facturation", label: "Facture client", icon: Receipt },
-        { value: "identite", label: "V\u00e9rification client", icon: IdCard },
-        { value: "fidelite", label: "Programme de fid\u00e9lit\u00e9", icon: Gift },
-        { value: "alerte-double", label: "Alerte double r\u00e9servation", icon: AlertTriangle },
-        { value: "liste-noire", label: "Liste noire client", icon: ShieldAlert },
+        { value: "avis", label: t("ag_item_avis"), icon: Star },
+        { value: "reservations", label: t("ag_item_reservation_client"), icon: ClipboardList, hiddenForAdmin: true },
+        { value: "facturation", label: t("ag_item_facturation"), icon: Receipt },
+        { value: "identite", label: t("ag_item_identite"), icon: IdCard },
+        { value: "fidelite", label: t("ag_item_fidelite"), icon: Gift },
+        { value: "alerte-double", label: t("ag_item_alerte_double"), icon: AlertTriangle },
+        { value: "liste-noire", label: t("ag_item_liste_noire"), icon: ShieldAlert },
       ],
     },
     {
       key: "admin",
-      label: "Administratif / Mon compte",
+      label: t("ag_nav_admin"),
       icon: UserCircle,
       items: [
-        { value: "mon-compte", label: "Mon compte", icon: UserCircle },
-        { value: "verification", label: "V\u00e9rification soci\u00e9t\u00e9", icon: BadgeCheck },
-        { value: "planning", label: "Planning employ\u00e9s", icon: Users },
-        { value: "export-compta", label: "Export comptable", icon: FileSpreadsheet },
-        { value: "revenus-prive", label: "Revenus confirm\u00e9s", icon: Receipt },
-        { value: "succursales", label: "Multi-succursales", icon: Building2, hiddenForAdmin: true },
+        { value: "mon-compte", label: t("ag_item_mon_compte"), icon: UserCircle },
+        { value: "verification", label: t("ag_item_verification"), icon: BadgeCheck },
+        { value: "planning", label: t("ag_item_planning"), icon: Users },
+        { value: "export-compta", label: t("ag_item_export_compta"), icon: FileSpreadsheet },
+        { value: "revenus-prive", label: t("ag_item_revenus_prive"), icon: Receipt },
+        { value: "succursales", label: t("ag_item_succursales"), icon: Building2, hiddenForAdmin: true },
       ],
     },
     {
       key: "reseau",
-      label: "Le r\u00e9seau",
+      label: t("ag_nav_reseau"),
       icon: Handshake,
       items: [
-        { value: "stats", label: "Statistiques r\u00e9seau", icon: BarChart3 },
-        { value: "marketplace", label: "Opportunit\u00e9 achat", icon: TrendingUp },
-        { value: "entraide", label: "Entraide", icon: Handshake, hiddenForAdmin: true },
+        { value: "stats", label: t("ag_item_stats"), icon: BarChart3 },
+        { value: "marketplace", label: t("ag_item_marketplace"), icon: TrendingUp },
+        { value: "entraide", label: t("ag_item_entraide"), icon: Handshake, hiddenForAdmin: true },
       ],
     },
   ];
@@ -476,19 +481,20 @@ function Dashboard({
             </nav>
 
             <div className="flex shrink-0 items-center gap-3">
+              <LanguageSwitcher languages={["fr", "ar"]} />
               <Link
                 href="/agence/support"
                 className="flex flex-col items-center rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-center hover:bg-amber-500/20"
               >
-                <span className="text-sm font-medium text-amber-300">Support</span>
-                <span className="text-[10px] text-amber-400/80">7j/7 &middot; 24h/24</span>
+                <span className="text-sm font-medium text-amber-300">{t("ag_support_label")}</span>
+                <span className="text-[10px] text-amber-400/80">{t("ag_support_hours")}</span>
               </Link>
               {isAdmin && (
                 <Link
                   href="/admin"
                   className="hidden rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-sm font-medium text-amber-300 hover:bg-amber-500/20 lg:block"
                 >
-                  &#9733; Administrateur
+                  {t("ag_administrateur")}
                 </Link>
               )}
               <Button
@@ -496,7 +502,7 @@ function Dashboard({
                 onClick={onLogout}
                 className="border-amber-500/20 bg-transparent text-gray-400 hover:bg-white/5 hover:text-amber-300"
               >
-                D&eacute;connexion
+                {t("ag_deconnexion")}
               </Button>
             </div>
           </div>
@@ -504,11 +510,11 @@ function Dashboard({
 
           <main className="flex-1 overflow-y-auto px-6 py-8">
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <StatCard label="V&eacute;hicules" value={vehicles.length.toString()} />
-              <StatCard label="Disponibles" value={availableCount.toString()} />
-              <StatCard label="V&eacute;hicules lou&eacute;s" value={rentedCount.toString()} />
+              <StatCard label={t("ag_stat_vehicules")} value={vehicles.length.toString()} />
+              <StatCard label={t("ag_stat_disponibles")} value={availableCount.toString()} />
+              <StatCard label={t("ag_stat_loues")} value={rentedCount.toString()} />
               <StatCard
-                label="R&eacute;servations en attente"
+                label={t("ag_stat_attente")}
                 value={pendingBookings.length.toString()}
               />
             </div>
@@ -516,7 +522,7 @@ function Dashboard({
             <div className="mt-8">
               {activeGroup === null ? (
                 <div className="rounded-xl border border-dashed border-amber-500/20 p-10 text-center text-gray-500">
-                  Choisissez un module ci-dessus pour commencer.
+                  {t("ag_choisir_module")}
                 </div>
               ) : (
                 <div>
@@ -552,10 +558,10 @@ function Dashboard({
             />
           </TabsContent>
           <TabsContent value="facturation" className="mt-6">
-            <FacturationTab agencyId={agency.id} bookings={bookings} />
+            <FacturationTab agencyId={agency.id} agencyName={agency.name} bookings={bookings} />
           </TabsContent>
           <TabsContent value="calendrier" className="mt-6">
-            <CalendarTab vehicles={vehicles} bookings={bookings} />
+            <CalendarTab agencyId={agency.id} vehicles={vehicles} bookings={bookings} />
           </TabsContent>
           <TabsContent value="maintenance" className="mt-6">
             <MaintenanceTab agencyId={agency.id} vehicles={vehicles} />
@@ -628,11 +634,11 @@ function Dashboard({
 
       <footer className="border-t border-amber-500/10 bg-[#0A0C16] px-6 py-6 text-center text-xs text-gray-500">
         <div className="flex flex-wrap items-center justify-center gap-4">
-          <Link href="/conditions-generales" className="hover:text-amber-300">CGV</Link>
+          <Link href="/conditions-generales" className="hover:text-amber-300">{t("ag_footer_cgv")}</Link>
           <span>&middot;</span>
-          <Link href="/politique-confidentialite" className="hover:text-amber-300">Politique de confidentialit&eacute;</Link>
+          <Link href="/politique-confidentialite" className="hover:text-amber-300">{t("ag_footer_politique")}</Link>
           <span>&middot;</span>
-          <Link href="/agence/support" className="hover:text-amber-300">Support</Link>
+          <Link href="/agence/support" className="hover:text-amber-300">{t("ag_support_label")}</Link>
         </div>
         <p className="mt-2">&copy; {new Date().getFullYear()} Twiza Mobility</p>
       </footer>
@@ -669,6 +675,7 @@ function ComingSoonTab({
 }
 
 function AvisTab({ agencyId }: { agencyId: string }) {
+  const { t } = useLanguage();
   const [reviews, setReviews] = useState<
     {
       id: string;
@@ -693,7 +700,7 @@ function AvisTab({ agencyId }: { agencyId: string }) {
   }, [agencyId]);
 
   if (loading) {
-    return <p className="text-gray-500">Chargement…</p>;
+    return <p className="text-gray-500">{t("ag_common_loading")}</p>;
   }
 
   if (reviews.length === 0) {
@@ -753,6 +760,7 @@ function BlacklistTab({
   agencyId: string;
   agencyName: string;
 }) {
+  const { t } = useLanguage();
   type BlacklistEntry = {
     id: string;
     reporting_agency_id: string;
@@ -838,7 +846,7 @@ function BlacklistTab({
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment ça marche
+          {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
           Cette liste est partagée entre toutes les agences du réseau Twiza.
@@ -912,7 +920,7 @@ function BlacklistTab({
       </div>
 
       {loading ? (
-        <p className="text-gray-500">Chargement…</p>
+        <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : filtered.length === 0 ? (
         <p className="text-gray-500">Aucun signalement pour le moment.</p>
       ) : (
@@ -948,6 +956,7 @@ function BlacklistTab({
 }
 
 function LoyaltyTab({ agencyId }: { agencyId: string }) {
+  const { t } = useLanguage();
   type LoyaltyCustomer = {
     id: string;
     customer_name: string;
@@ -1031,7 +1040,7 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment ça marche
+          {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
           Suivez vos clients réguliers et attribuez-leur des points de
@@ -1106,7 +1115,7 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
       </Dialog>
 
       {loading ? (
-        <p className="text-gray-500">Chargement…</p>
+        <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : customers.length === 0 ? (
         <p className="text-gray-500">Aucun client fidèle ajouté pour le moment.</p>
       ) : (
@@ -1160,6 +1169,7 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
 }
 
 function PlanningTab({ agencyId }: { agencyId: string }) {
+  const { t } = useLanguage();
   type Shift = {
     id: string;
     employee_name: string;
@@ -1245,7 +1255,7 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment ça marche
+          {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
           Planifiez qui est de service, jour par jour, pour la remise et la
@@ -1329,7 +1339,7 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
       </Dialog>
 
       {loading ? (
-        <p className="text-gray-500">Chargement…</p>
+        <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : upcoming.length === 0 ? (
         <p className="text-gray-500">Aucun créneau planifié pour le moment.</p>
       ) : (
@@ -1372,6 +1382,7 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
 }
 
 function BranchesTab({ agencyId }: { agencyId: string }) {
+  const { t } = useLanguage();
   type Branch = {
     id: string;
     name: string;
@@ -1451,7 +1462,7 @@ function BranchesTab({ agencyId }: { agencyId: string }) {
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment ça marche
+          {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
           Ajoutez vos différents points de location dans différentes villes.
@@ -1531,7 +1542,7 @@ function BranchesTab({ agencyId }: { agencyId: string }) {
       </Dialog>
 
       {loading ? (
-        <p className="text-gray-500">Chargement…</p>
+        <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : branches.length === 0 ? (
         <p className="text-gray-500">Aucune succursale ajoutée pour le moment.</p>
       ) : (
@@ -1572,6 +1583,7 @@ function GpsTab({
   vehicles: Vehicle[];
   bookings: Booking[];
 }) {
+  const { t } = useLanguage();
   type Trip = {
     id: string;
     vehicle_id: string;
@@ -1674,7 +1686,7 @@ function GpsTab({
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment ça marche
+          {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
           Enregistrez les trajets de vos véhicules équipés (point de départ,
@@ -1812,7 +1824,7 @@ function GpsTab({
       </div>
 
       {loading ? (
-        <p className="text-gray-500">Chargement…</p>
+        <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : filtered.length === 0 ? (
         <p className="text-gray-500">Aucun trajet enregistré pour le moment.</p>
       ) : (
@@ -1862,6 +1874,7 @@ function IdentityTab({
   agencyId: string;
   bookings: Booking[];
 }) {
+  const { t } = useLanguage();
   type IdentityDoc = {
     id: string;
     booking_id: string;
@@ -1963,7 +1976,7 @@ function IdentityTab({
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment ça marche
+          {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
           Enregistrez la CIN, le permis ou le passeport du client pour
@@ -2043,7 +2056,7 @@ function IdentityTab({
       </Dialog>
 
       {loading ? (
-        <p className="text-gray-500">Chargement…</p>
+        <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : docs.length === 0 ? (
         <p className="text-gray-500">Aucun document enregistré pour le moment.</p>
       ) : (
@@ -2095,6 +2108,7 @@ function EntraideTab({
   agencyId: string;
   agencyName: string;
 }) {
+  const { t } = useLanguage();
   type MutualAidRequest = {
     id: string;
     requesting_agency_id: string;
@@ -2226,7 +2240,7 @@ function EntraideTab({
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment ça marche
+          {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
           En cas de rupture de stock, publiez une demande de dépannage
@@ -2400,7 +2414,7 @@ function EntraideTab({
       </Dialog>
 
       {loading ? (
-        <p className="text-gray-500">Chargement…</p>
+        <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : openRequests.length === 0 ? (
         <p className="text-gray-500">
           Aucune demande de dépannage en cours sur le réseau.
@@ -2541,6 +2555,7 @@ function RentabiliteTab({
   agencyId: string;
   vehicles: Vehicle[];
 }) {
+  const { t } = useLanguage();
   type ProfitRow = {
     vehicle_id: string;
     brand: string;
@@ -2620,7 +2635,7 @@ function RentabiliteTab({
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-gray-900">Comment &ccedil;a marche</h3>
+        <h3 className="text-sm font-semibold text-gray-900">{t("ag_common_how")}</h3>
         <p className="mt-2 text-sm text-gray-600">
           Rentabilit&eacute; = revenus des r&eacute;servations confirm&eacute;es moins vos
           d&eacute;penses enregistr&eacute;es (carburant, r&eacute;parations, assurance...),
@@ -2712,7 +2727,7 @@ function RentabiliteTab({
       </Dialog>
 
       {loading ? (
-        <p className="text-gray-500">Chargement&hellip;</p>
+        <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : rows.length === 0 ? (
         <p className="text-gray-500">Aucun v&eacute;hicule pour le moment.</p>
       ) : (
@@ -2768,6 +2783,7 @@ function MarketplaceTab({
   agencyId: string;
   vehicles: Vehicle[];
 }) {
+  const { t } = useLanguage();
   type Listing = {
     id: string;
     vehicle_id: string;
@@ -2846,7 +2862,7 @@ function MarketplaceTab({
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-gray-900">Comment &ccedil;a marche</h3>
+        <h3 className="text-sm font-semibold text-gray-900">{t("ag_common_how")}</h3>
         <p className="mt-2 text-sm text-gray-600">
           Un v&eacute;hicule arrive en fin de vie ou vous voulez renouveler votre flotte ?
           Mettez-le en vente ici, visible par toutes les agences du r&eacute;seau Twiza.
@@ -2914,7 +2930,7 @@ function MarketplaceTab({
       </Dialog>
 
       {loading ? (
-        <p className="text-gray-500">Chargement&hellip;</p>
+        <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : (
         <>
           {myListings.length > 0 && (
@@ -2988,6 +3004,7 @@ function AccountTab({
   agency: Agency;
   bookings: Booking[];
 }) {
+  const { t } = useLanguage();
   const [name, setName] = useState(agency.name);
   const [city, setCity] = useState(agency.city);
   const [phone, setPhone] = useState(agency.phone ?? "");
@@ -3078,13 +3095,14 @@ function AccountTab({
 
       <div>
         <h3 className="mb-3 text-sm font-semibold text-gray-900">Facturation &amp; paiements</h3>
-        <FacturationTab agencyId={agency.id} bookings={bookings} />
+        <FacturationTab agencyId={agency.id} agencyName={agency.name} bookings={bookings} />
       </div>
     </div>
   );
 }
 
 function DocumentsTab({ agencyId }: { agencyId: string }) {
+  const { t } = useLanguage();
   type Doc = {
     id: string;
     name: string;
@@ -3180,7 +3198,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment ça marche
+          {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
           Stockez vos factures et justificatifs directement ici, classés par
@@ -3240,7 +3258,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
       </Dialog>
 
       {loading ? (
-        <p className="text-gray-500">Chargement…</p>
+        <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : docs.length === 0 ? (
         <p className="text-gray-500">Aucun document pour le moment.</p>
       ) : (
@@ -3301,6 +3319,7 @@ function MaintenanceTab({
   agencyId: string;
   vehicles: Vehicle[];
 }) {
+  const { t } = useLanguage();
   type MaintenanceRecord = {
     id: string;
     vehicle_id: string;
@@ -3421,7 +3440,7 @@ function MaintenanceTab({
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment ça marche
+          {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
           Suivez le kilométrage et les échéances de chaque véhicule. Une
@@ -3431,7 +3450,7 @@ function MaintenanceTab({
       </div>
 
       {loading ? (
-        <p className="text-gray-500">Chargement…</p>
+        <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : vehicles.length === 0 ? (
         <p className="text-gray-500">Aucun véhicule pour le moment.</p>
       ) : (
@@ -3568,14 +3587,33 @@ function MaintenanceTab({
 }
 
 function CalendarTab({
+  agencyId,
   vehicles,
   bookings,
 }: {
+  agencyId: string;
   vehicles: Vehicle[];
   bookings: Booking[];
 }) {
+  const { t } = useLanguage();
   const today = new Date();
   const [monthOffset, setMonthOffset] = useState(0);
+  const [blocks, setBlocks] = useState<{ id: string; vehicle_id: string; start_date: string; end_date: string }[]>([]);
+  const [loadingBlocks, setLoadingBlocks] = useState(true);
+  const [savingKey, setSavingKey] = useState<string | null>(null);
+
+  const loadBlocks = useCallback(async () => {
+    const { data } = await supabase
+      .from("unavailability")
+      .select("id, vehicle_id, start_date, end_date")
+      .eq("agency_id", agencyId);
+    setBlocks((data as typeof blocks) ?? []);
+    setLoadingBlocks(false);
+  }, [agencyId]);
+
+  useEffect(() => {
+    loadBlocks();
+  }, [loadBlocks]);
 
   const viewDate = new Date(today.getFullYear(), today.getMonth() + monthOffset, 1);
   const year = viewDate.getFullYear();
@@ -3583,8 +3621,12 @@ function CalendarTab({
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
+  function dateStrFor(day: number): string {
+    return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  }
+
   function isBooked(vehicleId: string, day: number): boolean {
-    const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const dateStr = dateStrFor(day);
     return bookings.some(
       (b) =>
         b.vehicle_id === vehicleId &&
@@ -3592,6 +3634,39 @@ function CalendarTab({
         b.start_date <= dateStr &&
         b.end_date >= dateStr
     );
+  }
+
+  function blockFor(vehicleId: string, day: number) {
+    const dateStr = dateStrFor(day);
+    return blocks.find(
+      (bl) => bl.vehicle_id === vehicleId && bl.start_date <= dateStr && bl.end_date >= dateStr
+    );
+  }
+
+  async function handleDayClick(vehicleId: string, day: number) {
+    if (isBooked(vehicleId, day)) {
+      alert("Ce véhicule est déjà réservé ce jour-là. Gérez cette réservation depuis l'onglet Réservations.");
+      return;
+    }
+    const dateStr = dateStrFor(day);
+    const key = `${vehicleId}-${dateStr}`;
+    const existing = blockFor(vehicleId, day);
+    setSavingKey(key);
+
+    if (existing) {
+      await supabase.from("unavailability").delete().eq("id", existing.id);
+    } else {
+      await supabase.from("unavailability").insert({
+        agency_id: agencyId,
+        vehicle_id: vehicleId,
+        start_date: dateStr,
+        end_date: dateStr,
+        reason: "Bloqu\u00e9 manuellement par l'agence",
+      });
+    }
+
+    await loadBlocks();
+    setSavingKey(null);
   }
 
   const monthLabel = viewDate.toLocaleDateString("fr-FR", {
@@ -3603,12 +3678,14 @@ function CalendarTab({
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment ça marche
+          {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
           Vue d'ensemble de toute votre flotte : les jours en orange sont
-          réservés, les jours en vert sont libres. Naviguez entre les mois
-          pour anticiper vos disponibilités.
+          réservés (par un client), les jours en vert sont libres. Cliquez sur
+          une case verte pour bloquer manuellement un véhicule ce jour-là (panne,
+          entretien, réservation prise ailleurs) — il apparaît alors indisponible
+          gris. Cliquez à nouveau pour débloquer.
         </p>
       </div>
 
@@ -3653,19 +3730,35 @@ function CalendarTab({
                   <td className="sticky left-0 whitespace-nowrap bg-white px-3 py-2 font-medium text-gray-900">
                     {v.brand} {v.model}
                   </td>
-                  {days.map((d) => (
-                    <td key={d} className="px-1 py-2 text-center">
-                      <span
-                        className="inline-block h-4 w-4 rounded-sm"
-                        style={{
-                          backgroundColor: isBooked(v.id, d)
-                            ? "#D97706"
-                            : "#86EFAC",
-                        }}
-                        title={isBooked(v.id, d) ? "Réservé" : "Disponible"}
-                      />
-                    </td>
-                  ))}
+                  {days.map((d) => {
+                    const booked = isBooked(v.id, d);
+                    const blocked = !booked && !!blockFor(v.id, d);
+                    const key = `${v.id}-${dateStrFor(d)}`;
+                    return (
+                      <td key={d} className="px-1 py-2 text-center">
+                        <button
+                          type="button"
+                          onClick={() => handleDayClick(v.id, d)}
+                          disabled={savingKey === key || loadingBlocks}
+                          className="inline-block h-4 w-4 rounded-sm disabled:opacity-50"
+                          style={{
+                            backgroundColor: booked
+                              ? "#D97706"
+                              : blocked
+                              ? "#9CA3AF"
+                              : "#86EFAC",
+                          }}
+                          title={
+                            booked
+                              ? "Réservé par un client"
+                              : blocked
+                              ? "Bloqué manuellement — cliquer pour débloquer"
+                              : "Disponible — cliquer pour bloquer"
+                          }
+                        />
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
@@ -3688,6 +3781,13 @@ function CalendarTab({
           />
           Réservé
         </div>
+        <div className="flex items-center gap-2">
+          <span
+            className="inline-block h-4 w-4 rounded-sm"
+            style={{ backgroundColor: "#9CA3AF" }}
+          />
+          Bloqué manuellement
+        </div>
       </div>
     </div>
   );
@@ -3702,6 +3802,7 @@ function NarsaTab({
   vehicles: Vehicle[];
   bookings: Booking[];
 }) {
+  const { t } = useLanguage();
   type Fine = {
     id: string;
     vehicle_id: string;
@@ -3813,7 +3914,7 @@ function NarsaTab({
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Comment ça marche
+          {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
           Copiez la plaque d'un véhicule pour vérifier ses amendes sur le site
@@ -3929,7 +4030,7 @@ function NarsaTab({
       </div>
 
       {loading ? (
-        <p className="text-gray-500">Chargement…</p>
+        <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : fines.length === 0 ? (
         <p className="text-gray-500">Aucune amende enregistrée pour le moment.</p>
       ) : (
@@ -3985,6 +4086,7 @@ function FleetTab({
   vehicles: Vehicle[];
   onChanged: () => void;
 }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
 
   async function toggleStatus(v: Vehicle) {
@@ -4013,7 +4115,7 @@ function FleetTab({
       </div>
 
       {vehicles.length === 0 ? (
-        <p className="text-gray-500">Aucun véhicule pour le moment.</p>
+        <p className="text-gray-500">{t("ag_fleet_empty")}</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {vehicles.map((v) => (
@@ -4029,7 +4131,7 @@ function FleetTab({
                 />
               ) : (
                 <div className="mb-4 flex h-40 w-full items-center justify-center rounded-lg bg-gray-100 text-sm text-gray-400">
-                  Aucune photo
+                  {t("ag_fleet_no_photo")}
                 </div>
               )}
               <div className="flex items-start justify-between">
@@ -4047,32 +4149,32 @@ function FleetTab({
                         : "bg-gray-200 text-gray-600 hover:bg-gray-300"
                     }
                   >
-                    {v.status === "available" ? "Disponible" : "Indisponible"}
+                    {v.status === "available" ? t("ag_fleet_available") : t("ag_fleet_unavailable")}
                   </Badge>
                 </button>
               </div>
               <div className="mt-4 space-y-1 text-sm text-gray-600">
                 <p>
-                  {v.category} · {v.transmission} · {v.fuel} · {v.seats} places
+                  {v.category} &middot; {v.transmission} &middot; {v.fuel} &middot; {v.seats} {t("ag_fleet_seats")}
                 </p>
-                <p>Immatriculation : {v.plate}</p>
+                <p>{t("ag_fleet_plate")} : {v.plate}</p>
               </div>
               <div className="mt-4 flex items-center justify-between">
                 <div>
                   <span className="text-xl font-bold text-gray-900">
                     {Number(v.price_per_day).toLocaleString("fr-FR")}
                   </span>
-                  <span className="text-sm text-gray-500"> MAD/jour</span>
+                  <span className="text-sm text-gray-500"> MAD/{t("ag_fleet_per_day")}</span>
                 </div>
                 <button
                   onClick={() => deleteVehicle(v.id)}
                   className="text-sm font-medium text-red-600 hover:text-red-700"
                 >
-                  Supprimer
+                  {t("ag_common_delete")}
                 </button>
               </div>
               <p className="mt-2 text-xs text-gray-400">
-                Caution : {Number(v.deposit).toLocaleString("fr-FR")} MAD
+                {t("ag_fleet_deposit")} : {Number(v.deposit).toLocaleString("fr-FR")} MAD
               </p>
             </div>
           ))}
@@ -4093,6 +4195,7 @@ function AddVehicleDialog({
   setOpen: (v: boolean) => void;
   onAdded: () => void;
 }) {
+  const { t } = useLanguage();
   const [form, setForm] = useState({
     brand: "",
     model: "",
@@ -4429,6 +4532,7 @@ function BookingsTab({
   bookings: Booking[];
   onChanged: () => void;
 }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
 
   const statusLabel: Record<string, string> = {
@@ -4630,6 +4734,7 @@ function AddBookingDialog({
   setOpen: (v: boolean) => void;
   onAdded: () => void;
 }) {
+  const { t } = useLanguage();
   const emptyForm = {
     customer_name: "",
     customer_phone: "",
@@ -4867,13 +4972,96 @@ function AddBookingDialog({
   );
 }
 
+const invoicePdfStyles = StyleSheet.create({
+  page: { padding: 40, fontSize: 11, fontFamily: "Helvetica" },
+  title: { fontSize: 20, marginBottom: 4, color: "#D97706" },
+  subtitle: { fontSize: 10, color: "#666", marginBottom: 24 },
+  row: { flexDirection: "row", justifyContent: "space-between", marginBottom: 6 },
+  label: { color: "#666" },
+  value: { fontWeight: 700 },
+  table: { marginTop: 20, borderTop: "1px solid #ddd", borderBottom: "1px solid #ddd", paddingVertical: 10 },
+  totalRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 16, fontSize: 14 },
+  footer: { marginTop: 40, fontSize: 9, color: "#999" },
+});
+
+function InvoicePDF({
+  agencyName,
+  periodLabel,
+  invoiceNumber,
+  subscriptionAmount,
+  commissionAmount,
+  reservationCount,
+  daysBilled,
+  totalAmount,
+}: {
+  agencyName: string;
+  periodLabel: string;
+  invoiceNumber: string;
+  subscriptionAmount: number;
+  commissionAmount: number;
+  reservationCount: number;
+  daysBilled: number;
+  totalAmount: number;
+}) {
+  return (
+    <Document>
+      <Page size="A4" style={invoicePdfStyles.page}>
+        <Text style={invoicePdfStyles.title}>Twiza Mobility</Text>
+        <Text style={invoicePdfStyles.subtitle}>Facture n&deg; {invoiceNumber}</Text>
+
+        <View style={invoicePdfStyles.row}>
+          <Text style={invoicePdfStyles.label}>Facture &agrave;</Text>
+          <Text style={invoicePdfStyles.value}>{agencyName}</Text>
+        </View>
+        <View style={invoicePdfStyles.row}>
+          <Text style={invoicePdfStyles.label}>P&eacute;riode</Text>
+          <Text style={invoicePdfStyles.value}>{periodLabel}</Text>
+        </View>
+
+        <View style={invoicePdfStyles.table}>
+          <View style={invoicePdfStyles.row}>
+            <Text style={invoicePdfStyles.label}>R&eacute;servations Twiza factur&eacute;es</Text>
+            <Text style={invoicePdfStyles.value}>{reservationCount}</Text>
+          </View>
+          <View style={invoicePdfStyles.row}>
+            <Text style={invoicePdfStyles.label}>Jours factur&eacute;s</Text>
+            <Text style={invoicePdfStyles.value}>{daysBilled}</Text>
+          </View>
+          <View style={invoicePdfStyles.row}>
+            <Text style={invoicePdfStyles.label}>Abonnement mensuel</Text>
+            <Text style={invoicePdfStyles.value}>{subscriptionAmount.toLocaleString("fr-FR")} MAD</Text>
+          </View>
+          <View style={invoicePdfStyles.row}>
+            <Text style={invoicePdfStyles.label}>Commission sur r&eacute;servations</Text>
+            <Text style={invoicePdfStyles.value}>{commissionAmount.toLocaleString("fr-FR")} MAD</Text>
+          </View>
+        </View>
+
+        <View style={invoicePdfStyles.totalRow}>
+          <Text>Total &agrave; payer</Text>
+          <Text>{totalAmount.toLocaleString("fr-FR")} MAD</Text>
+        </View>
+
+        <Text style={invoicePdfStyles.footer}>
+          Twiza Mobility &mdash; plateforme de mise en relation entre agences de location et clients.
+          Cette facture correspond &agrave; l&apos;abonnement et &agrave; la commission dus au titre des
+          r&eacute;servations effectu&eacute;es via le comparateur Twiza durant la p&eacute;riode indiqu&eacute;e.
+        </Text>
+      </Page>
+    </Document>
+  );
+}
+
 function FacturationTab({
   agencyId,
+  agencyName,
   bookings,
 }: {
   agencyId: string;
+  agencyName: string;
   bookings: Booking[];
 }) {
+  const { t } = useLanguage();
   const SUBSCRIPTION_FEE = 150;
   const COMMISSION_PER_DAY = 30;
 
@@ -4901,20 +5089,51 @@ function FacturationTab({
 
   const months = Array.from(byMonth.entries()).sort((a, b) => b[0].localeCompare(a[0]));
 
-  async function generateInvoice(monthKey: string, commission: number) {
+  const [downloadingMonth, setDownloadingMonth] = useState<string | null>(null);
+
+  async function generateInvoice(monthKey: string, data: { count: number; days: number; commission: number }) {
+    setDownloadingMonth(monthKey);
     const periodMonth = `${monthKey}-01`;
-    const total = SUBSCRIPTION_FEE + commission;
+    const total = SUBSCRIPTION_FEE + data.commission;
+
+    // On garde une trace de la facture en base (statut "pending" tant que non payée)
     await supabase.from("invoices").upsert(
       {
         agency_id: agencyId,
         period_month: periodMonth,
         subscription_amount: SUBSCRIPTION_FEE,
-        commission_amount: commission,
+        commission_amount: data.commission,
         total_amount: total,
         status: "pending",
       },
       { onConflict: "agency_id,period_month" }
     );
+
+    const invoiceNumber = `TWZ-${agencyId.slice(0, 8).toUpperCase()}-${monthKey}`;
+
+    const blob = await pdf(
+      <InvoicePDF
+        agencyName={agencyName}
+        periodLabel={formatMonth(monthKey)}
+        invoiceNumber={invoiceNumber}
+        subscriptionAmount={SUBSCRIPTION_FEE}
+        commissionAmount={data.commission}
+        reservationCount={data.count}
+        daysBilled={data.days}
+        totalAmount={total}
+      />
+    ).toBlob();
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `facture-twiza-${monthKey}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    setDownloadingMonth(null);
   }
 
   function formatMonth(monthKey: string): string {
@@ -4928,7 +5147,7 @@ function FacturationTab({
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-gray-900">Comment ça marche</h3>
+        <h3 className="text-sm font-semibold text-gray-900">{t("ag_common_how")}</h3>
         <p className="mt-2 text-sm text-gray-600">
           Chaque mois : un abonnement fixe de {SUBSCRIPTION_FEE} DH, plus une
           commission de {COMMISSION_PER_DAY} DH par jour de location, uniquement
@@ -4973,11 +5192,12 @@ function FacturationTab({
                   </td>
                   <td className="px-4 py-3">
                     <button
-                      onClick={() => generateInvoice(monthKey, data.commission)}
-                      className="text-sm font-medium hover:underline"
+                      onClick={() => generateInvoice(monthKey, data)}
+                      disabled={downloadingMonth === monthKey}
+                      className="text-sm font-medium hover:underline disabled:opacity-50"
                       style={{ color: "#D97706" }}
                     >
-                      Générer la facture
+                      {downloadingMonth === monthKey ? "G&eacute;n&eacute;ration&hellip;" : "T&eacute;l&eacute;charger la facture"}
                     </button>
                   </td>
                 </tr>
@@ -4996,6 +5216,7 @@ function RevenusPriveTab({
   confirmedRevenue: number;
   bookings: Booking[];
 }) {
+  const { t } = useLanguage();
   const confirmed = bookings.filter((b) => b.status === "confirmed");
   const thisMonthKey = new Date().toISOString().slice(0, 7);
   const thisMonthRevenue = confirmed
