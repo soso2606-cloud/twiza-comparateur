@@ -618,10 +618,7 @@ function Dashboard({
             <MarketplaceTab agencyId={agency.id} vehicles={vehicles} />
           </TabsContent>
           <TabsContent value="export-compta" className="mt-6">
-            <ComingSoonTab
-              title="Export comptable"
-              description="Générez des fichiers compatibles avec votre logiciel de comptabilité pour simplifier votre gestion."
-            />
+            <ExportComptaTab agencyId={agency.id} vehicles={vehicles} bookings={bookings} />
           </TabsContent>
           <TabsContent value="revenus-prive" className="mt-6">
             <RevenusPriveTab confirmedRevenue={confirmedRevenue} bookings={bookings} />
@@ -706,8 +703,7 @@ function AvisTab({ agencyId }: { agencyId: string }) {
   if (reviews.length === 0) {
     return (
       <p className="text-gray-500">
-        Aucun avis pour le moment. Le lien d'avis est visible pour chaque
-        réservation dans l'onglet "Réservations".
+        {t("ag_avis_empty")}
       </p>
     );
   }
@@ -718,11 +714,11 @@ function AvisTab({ agencyId }: { agencyId: string }) {
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-        <p className="text-sm text-gray-500">Note moyenne</p>
+        <p className="text-sm text-gray-500">{t("ag_avis_average")}</p>
         <p className="mt-1 text-2xl font-bold text-gray-900">
           {average.toFixed(1)} / 5{" "}
           <span className="text-sm font-normal text-gray-500">
-            ({reviews.length} avis)
+            ({reviews.length} {t("ag_avis_count")})
           </span>
         </p>
       </div>
@@ -806,7 +802,7 @@ function BlacklistTab({
     setError("");
 
     if (!form.customer_name || !form.reason) {
-      setError("Merci de remplir au moins le nom et le motif.");
+      setError(t("ag_bl_fill_required"));
       return;
     }
 
@@ -825,7 +821,7 @@ function BlacklistTab({
     setSubmitting(false);
 
     if (insertError) {
-      setError("Une erreur est survenue. Merci de réessayer.");
+      setError(t("ag_common_generic_error"));
       return;
     }
 
@@ -849,10 +845,7 @@ function BlacklistTab({
           {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          Cette liste est partagée entre toutes les agences du réseau Twiza.
-          Signalez un client à problème (impayé, dégâts) pour protéger les
-          autres agences, et consultez les signalements existants avant
-          d'accepter une réservation.
+          {t("ag_bl_explain")}
         </p>
       </div>
 
@@ -860,22 +853,22 @@ function BlacklistTab({
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Rechercher par nom ou téléphone…"
+          placeholder={t("ag_bl_search_placeholder")}
           className="sm:max-w-xs"
         />
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
-              + Signaler un client
+              + {t("ag_bl_report")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-lg">
             <DialogHeader>
-              <DialogTitle>Signaler un client</DialogTitle>
+              <DialogTitle>{t("ag_bl_report")}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="bl-name">Nom du client</Label>
+                <Label htmlFor="bl-name">{t("ag_addbook_customer_name")}</Label>
                 <Input
                   id="bl-name"
                   value={form.customer_name}
@@ -884,7 +877,7 @@ function BlacklistTab({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="bl-phone">Téléphone (facultatif)</Label>
+                <Label htmlFor="bl-phone">{t("ag_bl_phone_optional")}</Label>
                 <Input
                   id="bl-phone"
                   value={form.customer_phone}
@@ -893,7 +886,7 @@ function BlacklistTab({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="bl-reason">Motif du signalement</Label>
+                <Label htmlFor="bl-reason">{t("ag_bl_reason")}</Label>
                 <Input
                   id="bl-reason"
                   value={form.reason}
@@ -912,7 +905,7 @@ function BlacklistTab({
                 className="w-full text-white"
                 style={{ backgroundColor: "#D97706" }}
               >
-                {submitting ? "Envoi…" : "Signaler"}
+                {submitting ? t("ag_common_sending") : t("ag_bl_report")}
               </Button>
             </form>
           </DialogContent>
@@ -922,17 +915,17 @@ function BlacklistTab({
       {loading ? (
         <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : filtered.length === 0 ? (
-        <p className="text-gray-500">Aucun signalement pour le moment.</p>
+        <p className="text-gray-500">{t("ag_bl_empty")}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
-                <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">Téléphone</th>
-                <th className="px-4 py-3 font-medium">Motif</th>
-                <th className="px-4 py-3 font-medium">Signalé par</th>
-                <th className="px-4 py-3 font-medium">Date</th>
+                <th className="px-4 py-3 font-medium">{t("ag_addbook_customer_name")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_addbook_phone")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_bl_reason")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_bl_reported_by")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_common_date")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -1001,7 +994,7 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
     setError("");
 
     if (!form.customer_name) {
-      setError("Merci de remplir au moins le nom du client.");
+      setError(t("ag_loyalty_fill_required"));
       return;
     }
 
@@ -1018,7 +1011,7 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
     setSubmitting(false);
 
     if (insertError) {
-      setError("Une erreur est survenue. Merci de réessayer.");
+      setError(t("ag_common_generic_error"));
       return;
     }
 
@@ -1043,25 +1036,23 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
           {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          Suivez vos clients réguliers et attribuez-leur des points de
-          fidélité à chaque location, pour les remercier avec des
-          réductions.
+          {t("ag_loyalty_explain")}
         </p>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
-            + Ajouter un client fidèle
+            + {t("ag_loyalty_add")}
           </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Ajouter un client fidèle</DialogTitle>
+            <DialogTitle>{t("ag_loyalty_add")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="ly-name">Nom du client</Label>
+              <Label htmlFor="ly-name">{t("ag_addbook_customer_name")}</Label>
               <Input
                 id="ly-name"
                 value={form.customer_name}
@@ -1070,7 +1061,7 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ly-phone">Téléphone (facultatif)</Label>
+              <Label htmlFor="ly-phone">{t("ag_bl_phone_optional")}</Label>
               <Input
                 id="ly-phone"
                 value={form.customer_phone}
@@ -1079,7 +1070,7 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ly-points">Points de départ</Label>
+              <Label htmlFor="ly-points">{t("ag_loyalty_starting_points")}</Label>
               <Input
                 id="ly-points"
                 type="number"
@@ -1089,7 +1080,7 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ly-notes">Notes (facultatif)</Label>
+              <Label htmlFor="ly-notes">{t("ag_common_notes_optional")}</Label>
               <Input
                 id="ly-notes"
                 value={form.notes}
@@ -1108,7 +1099,7 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
               className="w-full text-white"
               style={{ backgroundColor: "#D97706" }}
             >
-              {submitting ? "Ajout…" : "Ajouter"}
+              {submitting ? t("ag_addveh_adding") : t("ag_docs_add_short")}
             </Button>
           </form>
         </DialogContent>
@@ -1117,16 +1108,16 @@ function LoyaltyTab({ agencyId }: { agencyId: string }) {
       {loading ? (
         <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : customers.length === 0 ? (
-        <p className="text-gray-500">Aucun client fidèle ajouté pour le moment.</p>
+        <p className="text-gray-500">{t("ag_loyalty_empty")}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
-                <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">Téléphone</th>
-                <th className="px-4 py-3 font-medium">Points</th>
-                <th className="px-4 py-3 font-medium">Notes</th>
+                <th className="px-4 py-3 font-medium">{t("ag_addbook_customer_name")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_addbook_phone")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_loyalty_points")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_common_notes_optional")}</th>
                 <th className="px-4 py-3 font-medium"></th>
               </tr>
             </thead>
@@ -1216,7 +1207,7 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
     setError("");
 
     if (!form.employee_name || !form.shift_date || !form.start_time || !form.end_time) {
-      setError("Merci de remplir tous les champs.");
+      setError(t("ag_addveh_fill_all"));
       return;
     }
 
@@ -1234,7 +1225,7 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
     setSubmitting(false);
 
     if (insertError) {
-      setError("Une erreur est survenue. Merci de réessayer.");
+      setError(t("ag_common_generic_error"));
       return;
     }
 
@@ -1258,24 +1249,23 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
           {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          Planifiez qui est de service, jour par jour, pour la remise et la
-          récupération des véhicules.
+          {t("ag_planning_explain")}
         </p>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
-            + Ajouter un créneau
+            + {t("ag_planning_add")}
           </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Ajouter un créneau</DialogTitle>
+            <DialogTitle>{t("ag_planning_add")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="pl-name">Nom de l'employé</Label>
+              <Label htmlFor="pl-name">{t("ag_planning_employee_name")}</Label>
               <Input
                 id="pl-name"
                 value={form.employee_name}
@@ -1284,7 +1274,7 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="pl-date">Date</Label>
+              <Label htmlFor="pl-date">{t("ag_common_date")}</Label>
               <Input
                 id="pl-date"
                 type="date"
@@ -1294,7 +1284,7 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="pl-start">Heure de début</Label>
+                <Label htmlFor="pl-start">{t("ag_planning_start_time")}</Label>
                 <Input
                   id="pl-start"
                   type="time"
@@ -1303,7 +1293,7 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="pl-end">Heure de fin</Label>
+                <Label htmlFor="pl-end">{t("ag_planning_end_time")}</Label>
                 <Input
                   id="pl-end"
                   type="time"
@@ -1313,7 +1303,7 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="pl-notes">Notes (facultatif)</Label>
+              <Label htmlFor="pl-notes">{t("ag_common_notes_optional")}</Label>
               <Input
                 id="pl-notes"
                 value={form.notes}
@@ -1332,7 +1322,7 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
               className="w-full text-white"
               style={{ backgroundColor: "#D97706" }}
             >
-              {submitting ? "Ajout…" : "Ajouter"}
+              {submitting ? t("ag_addveh_adding") : t("ag_docs_add_short")}
             </Button>
           </form>
         </DialogContent>
@@ -1341,16 +1331,16 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
       {loading ? (
         <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : upcoming.length === 0 ? (
-        <p className="text-gray-500">Aucun créneau planifié pour le moment.</p>
+        <p className="text-gray-500">{t("ag_planning_empty")}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
-                <th className="px-4 py-3 font-medium">Employé</th>
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium">Horaire</th>
-                <th className="px-4 py-3 font-medium">Notes</th>
+                <th className="px-4 py-3 font-medium">{t("ag_planning_employee")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_common_date")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_planning_schedule")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_common_notes_optional")}</th>
                 <th className="px-4 py-3 font-medium"></th>
               </tr>
             </thead>
@@ -1368,7 +1358,7 @@ function PlanningTab({ agencyId }: { agencyId: string }) {
                       onClick={() => deleteShift(s.id)}
                       className="text-sm font-medium text-red-600 hover:text-red-700"
                     >
-                      Supprimer
+                      {t("ag_common_delete")}
                     </button>
                   </td>
                 </tr>
@@ -1427,7 +1417,7 @@ function BranchesTab({ agencyId }: { agencyId: string }) {
     setError("");
 
     if (!form.name || !form.city) {
-      setError("Merci de remplir au moins le nom et la ville.");
+      setError(t("ag_branches_fill_required"));
       return;
     }
 
@@ -1444,7 +1434,7 @@ function BranchesTab({ agencyId }: { agencyId: string }) {
     setSubmitting(false);
 
     if (insertError) {
-      setError("Une erreur est survenue. Merci de réessayer.");
+      setError(t("ag_common_generic_error"));
       return;
     }
 
@@ -1465,25 +1455,23 @@ function BranchesTab({ agencyId }: { agencyId: string }) {
           {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          Ajoutez vos différents points de location dans différentes villes.
-          Elles apparaissent ici pour votre suivi interne (la répartition
-          de la flotte par succursale arrivera dans une prochaine étape).
+          {t("ag_branches_explain")}
         </p>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
-            + Ajouter une succursale
+            + {t("ag_branches_add")}
           </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Ajouter une succursale</DialogTitle>
+            <DialogTitle>{t("ag_branches_add")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="br-name">Nom de la succursale</Label>
+              <Label htmlFor="br-name">{t("ag_branches_name")}</Label>
               <Input
                 id="br-name"
                 value={form.name}
@@ -1492,10 +1480,10 @@ function BranchesTab({ agencyId }: { agencyId: string }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Ville</Label>
+              <Label>{t("ag_branches_city")}</Label>
               <Select value={form.city} onValueChange={(v) => update("city", v)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Choisir une ville" />
+                  <SelectValue placeholder={t("ag_branches_choose_city")} />
                 </SelectTrigger>
                 <SelectContent>
                   {CITIES.map((c) => (
@@ -1507,7 +1495,7 @@ function BranchesTab({ agencyId }: { agencyId: string }) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="br-address">Adresse (facultatif)</Label>
+              <Label htmlFor="br-address">{t("ag_branches_address")}</Label>
               <Input
                 id="br-address"
                 value={form.address}
@@ -1516,7 +1504,7 @@ function BranchesTab({ agencyId }: { agencyId: string }) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="br-phone">Téléphone (facultatif)</Label>
+              <Label htmlFor="br-phone">{t("ag_bl_phone_optional")}</Label>
               <Input
                 id="br-phone"
                 value={form.phone}
@@ -1535,7 +1523,7 @@ function BranchesTab({ agencyId }: { agencyId: string }) {
               className="w-full text-white"
               style={{ backgroundColor: "#D97706" }}
             >
-              {submitting ? "Ajout…" : "Ajouter"}
+              {submitting ? t("ag_addveh_adding") : t("ag_docs_add_short")}
             </Button>
           </form>
         </DialogContent>
@@ -1544,7 +1532,7 @@ function BranchesTab({ agencyId }: { agencyId: string }) {
       {loading ? (
         <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : branches.length === 0 ? (
-        <p className="text-gray-500">Aucune succursale ajoutée pour le moment.</p>
+        <p className="text-gray-500">{t("ag_branches_empty")}</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {branches.map((b) => (
@@ -1564,7 +1552,7 @@ function BranchesTab({ agencyId }: { agencyId: string }) {
                 onClick={() => deleteBranch(b.id)}
                 className="mt-4 text-sm font-medium text-red-600 hover:text-red-700"
               >
-                Supprimer
+                {t("ag_common_delete")}
               </button>
             </div>
           ))}
@@ -1635,7 +1623,7 @@ function GpsTab({
     setError("");
 
     if (!form.vehicle_id || !form.trip_date) {
-      setError("Merci de choisir un véhicule et une date.");
+      setError(t("ag_gps_fill_required"));
       return;
     }
 
@@ -1655,7 +1643,7 @@ function GpsTab({
     setSubmitting(false);
 
     if (insertError) {
-      setError("Une erreur est survenue. Merci de réessayer.");
+      setError(t("ag_common_generic_error"));
       return;
     }
 
@@ -1674,7 +1662,7 @@ function GpsTab({
 
   function vehicleLabel(vehicleId: string): string {
     const v = vehicles.find((v) => v.id === vehicleId);
-    return v ? `${v.brand} ${v.model} — ${v.plate}` : "Véhicule inconnu";
+    return v ? `${v.brand} ${v.model} — ${v.plate}` : t("ag_narsa_unknown_vehicle");
   }
 
   const filtered =
@@ -1689,9 +1677,7 @@ function GpsTab({
           {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          Enregistrez les trajets de vos véhicules équipés (point de départ,
-          d'arrivée, distance) pour garder un historique utile en cas de
-          litige avec un client.
+          {t("ag_gps_explain")}
         </p>
       </div>
 
@@ -1701,7 +1687,7 @@ function GpsTab({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tous les véhicules</SelectItem>
+            <SelectItem value="all">{t("ag_gps_all_vehicles")}</SelectItem>
             {vehicles.map((v) => (
               <SelectItem key={v.id} value={v.id}>
                 {v.brand} {v.model} — {v.plate}
@@ -1713,22 +1699,22 @@ function GpsTab({
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
-              + Enregistrer un trajet
+              + {t("ag_gps_add_trip")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-lg">
             <DialogHeader>
-              <DialogTitle>Enregistrer un trajet</DialogTitle>
+              <DialogTitle>{t("ag_gps_add_trip")}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label>Véhicule</Label>
+                <Label>{t("ag_addbook_vehicle")}</Label>
                 <Select
                   value={form.vehicle_id}
                   onValueChange={(v) => update("vehicle_id", v)}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Choisir un véhicule" />
+                    <SelectValue placeholder={t("ag_addbook_choose_vehicle")} />
                   </SelectTrigger>
                   <SelectContent>
                     {vehicles.map((v) => (
@@ -1740,13 +1726,13 @@ function GpsTab({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Réservation liée (facultatif)</Label>
+                <Label>{t("ag_gps_linked_booking")}</Label>
                 <Select
                   value={form.booking_id}
                   onValueChange={(v) => update("booking_id", v)}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Choisir" />
+                    <SelectValue placeholder={t("ag_common_choose")} />
                   </SelectTrigger>
                   <SelectContent>
                     {bookings.map((b) => (
@@ -1758,7 +1744,7 @@ function GpsTab({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="gps-date">Date du trajet</Label>
+                <Label htmlFor="gps-date">{t("ag_gps_trip_date")}</Label>
                 <Input
                   id="gps-date"
                   type="date"
@@ -1768,7 +1754,7 @@ function GpsTab({
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="gps-start">Départ</Label>
+                  <Label htmlFor="gps-start">{t("ag_gps_departure")}</Label>
                   <Input
                     id="gps-start"
                     value={form.start_location}
@@ -1777,7 +1763,7 @@ function GpsTab({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="gps-end">Arrivée</Label>
+                  <Label htmlFor="gps-end">{t("ag_gps_arrival")}</Label>
                   <Input
                     id="gps-end"
                     value={form.end_location}
@@ -1787,7 +1773,7 @@ function GpsTab({
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="gps-distance">Distance (km)</Label>
+                <Label htmlFor="gps-distance">{t("ag_gps_distance")}</Label>
                 <Input
                   id="gps-distance"
                   type="number"
@@ -1797,7 +1783,7 @@ function GpsTab({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="gps-notes">Notes (facultatif)</Label>
+                <Label htmlFor="gps-notes">{t("ag_common_notes_optional")}</Label>
                 <Input
                   id="gps-notes"
                   value={form.notes}
@@ -1816,7 +1802,7 @@ function GpsTab({
                 className="w-full text-white"
                 style={{ backgroundColor: "#D97706" }}
               >
-                {submitting ? "Enregistrement…" : "Enregistrer"}
+                {submitting ? t("ag_common_saving") : t("ag_common_save")}
               </Button>
             </form>
           </DialogContent>
@@ -1826,17 +1812,17 @@ function GpsTab({
       {loading ? (
         <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : filtered.length === 0 ? (
-        <p className="text-gray-500">Aucun trajet enregistré pour le moment.</p>
+        <p className="text-gray-500">{t("ag_gps_empty")}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
-                <th className="px-4 py-3 font-medium">Véhicule</th>
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium">Trajet</th>
-                <th className="px-4 py-3 font-medium">Distance</th>
-                <th className="px-4 py-3 font-medium">Notes</th>
+                <th className="px-4 py-3 font-medium">{t("ag_addbook_vehicle")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_common_date")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_gps_trip")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_gps_distance")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_common_notes_optional")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -2175,7 +2161,7 @@ function EntraideTab({
     setError("");
 
     if (!form.city || !form.category || !form.start_date || !form.end_date) {
-      setError("Merci de remplir la ville, la catégorie et les dates.");
+      setError(t("ag_entraide_fill_required"));
       return;
     }
 
@@ -2197,7 +2183,7 @@ function EntraideTab({
     setSubmitting(false);
 
     if (insertError) {
-      setError("Une erreur est survenue. Merci de réessayer.");
+      setError(t("ag_common_generic_error"));
       return;
     }
 
@@ -2243,25 +2229,20 @@ function EntraideTab({
           {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          En cas de rupture de stock, publiez une demande de dépannage
-          visible par toutes les agences du réseau Twiza. Contactez
-          directement l'agence qui publie une demande pour proposer un
-          v&eacute;hicule.
+          {t("ag_entraide_explain")}
         </p>
       </div>
 
       <div className="rounded-xl border border-amber-500/30 bg-amber-50 p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">
-          Recherche automatique par proximit&eacute;
+          {t("ag_entraide_proximity_title")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          V&eacute;hicule en panne ou en maintenance ? Cherchez imm&eacute;diatement les
-          v&eacute;hicules disponibles chez les autres agences du r&eacute;seau, class&eacute;s
-          par distance.
+          {t("ag_entraide_proximity_explain")}
         </p>
         <div className="mt-4 flex flex-wrap items-end gap-3">
           <div>
-            <Label htmlFor="radius">Rayon de recherche (km)</Label>
+            <Label htmlFor="radius">{t("ag_entraide_radius")}</Label>
             <Input
               id="radius"
               type="number"
@@ -2276,7 +2257,7 @@ function EntraideTab({
             className="text-white"
             style={{ backgroundColor: "#D97706" }}
           >
-            {nearbyLoading ? "Recherche&hellip;" : "Chercher un v&eacute;hicule proche"}
+            {nearbyLoading ? t("ag_entraide_searching") : t("ag_entraide_search_button")}
           </Button>
         </div>
 
@@ -2284,7 +2265,7 @@ function EntraideTab({
           <div className="mt-3">
             <p className="text-sm font-medium text-red-600">
               {nearbyError.includes("position GPS")
-                ? "Votre agence n'a pas encore de position GPS enregistr&eacute;e."
+                ? t("ag_entraide_no_gps")
                 : nearbyError}
             </p>
             {nearbyError.includes("position GPS") && (
@@ -2297,7 +2278,7 @@ function EntraideTab({
           <div className="mt-4">
             {nearbyVehicles.length === 0 ? (
               <p className="text-sm text-gray-500">
-                Aucun v&eacute;hicule disponible dans ce rayon pour le moment.
+                {t("ag_entraide_no_nearby")}
               </p>
             ) : (
               <div className="space-y-2">
@@ -2326,19 +2307,19 @@ function EntraideTab({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
-            + Publier une demande
+            + {t("ag_entraide_publish")}
           </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Publier une demande de dépannage</DialogTitle>
+            <DialogTitle>{t("ag_entraide_publish_title")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label>Ville</Label>
+              <Label>{t("ag_branches_city")}</Label>
               <Select value={form.city} onValueChange={(v) => update("city", v)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Choisir une ville" />
+                  <SelectValue placeholder={t("ag_branches_choose_city")} />
                 </SelectTrigger>
                 <SelectContent>
                   {CITIES.map((c) => (
@@ -2350,13 +2331,13 @@ function EntraideTab({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Catégorie recherchée</Label>
+              <Label>{t("ag_entraide_category")}</Label>
               <Select
                 value={form.category}
                 onValueChange={(v) => update("category", v)}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Choisir" />
+                  <SelectValue placeholder={t("ag_common_choose")} />
                 </SelectTrigger>
                 <SelectContent>
                   {CATEGORIES.map((c) => (
@@ -2369,7 +2350,7 @@ function EntraideTab({
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="ea-start">Date de début</Label>
+                <Label htmlFor="ea-start">{t("ag_addbook_start_date")}</Label>
                 <Input
                   id="ea-start"
                   type="date"
@@ -2378,7 +2359,7 @@ function EntraideTab({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="ea-end">Date de fin</Label>
+                <Label htmlFor="ea-end">{t("ag_addbook_end_date")}</Label>
                 <Input
                   id="ea-end"
                   type="date"
@@ -2388,7 +2369,7 @@ function EntraideTab({
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ea-notes">Notes (facultatif)</Label>
+              <Label htmlFor="ea-notes">{t("ag_common_notes_optional")}</Label>
               <Input
                 id="ea-notes"
                 value={form.notes}
@@ -2407,7 +2388,7 @@ function EntraideTab({
               className="w-full text-white"
               style={{ backgroundColor: "#D97706" }}
             >
-              {submitting ? "Publication…" : "Publier"}
+              {submitting ? t("ag_entraide_publishing") : t("ag_entraide_publish_button")}
             </Button>
           </form>
         </DialogContent>
@@ -2417,7 +2398,7 @@ function EntraideTab({
         <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : openRequests.length === 0 ? (
         <p className="text-gray-500">
-          Aucune demande de dépannage en cours sur le réseau.
+          {t("ag_entraide_no_requests")}
         </p>
       ) : (
         <div className="space-y-4">
@@ -2429,13 +2410,13 @@ function EntraideTab({
               <div className="flex items-start justify-between">
                 <div>
                   <p className="font-semibold text-gray-900">
-                    {r.category} à {r.city}
+                    {r.category} {t("ag_entraide_at")} {r.city}
                   </p>
                   <p className="text-sm text-gray-500">
-                    Du {r.start_date} au {r.end_date}
+                    {t("ag_entraide_from")} {r.start_date} {t("ag_entraide_to")} {r.end_date}
                   </p>
                   <p className="mt-1 text-sm text-gray-600">
-                    Demandé par {r.requesting_agency_name}
+                    {t("ag_entraide_requested_by")} {r.requesting_agency_name}
                   </p>
                   {r.notes && (
                     <p className="mt-1 text-sm text-gray-500">{r.notes}</p>
@@ -2447,7 +2428,7 @@ function EntraideTab({
                     className="text-sm font-medium hover:underline"
                     style={{ color: "#D97706" }}
                   >
-                    Marquer résolu
+                    {t("ag_entraide_mark_resolved")}
                   </button>
                 )}
               </div>
@@ -2466,6 +2447,7 @@ function GpsSetupInline({
   agencyId: string;
   onSaved: () => void;
 }) {
+  const { t } = useLanguage();
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
   const [saving, setSaving] = useState(false);
@@ -2473,7 +2455,7 @@ function GpsSetupInline({
 
   function useMyLocation() {
     if (!navigator.geolocation) {
-      setError("La g&eacute;olocalisation n'est pas disponible sur cet appareil.");
+      setError(t("ag_gpsset_no_geoloc"));
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -2481,13 +2463,13 @@ function GpsSetupInline({
         setLatitude(pos.coords.latitude.toString());
         setLongitude(pos.coords.longitude.toString());
       },
-      () => setError("Impossible de r&eacute;cup&eacute;rer votre position.")
+      () => setError(t("ag_gpsset_fail_position"))
     );
   }
 
   async function handleSave() {
     if (!latitude || !longitude) {
-      setError("Merci de renseigner la latitude et la longitude.");
+      setError(t("ag_gpsset_fill_required"));
       return;
     }
     setSaving(true);
@@ -2512,11 +2494,11 @@ function GpsSetupInline({
         onClick={useMyLocation}
         className="mb-3"
       >
-        Utiliser ma position actuelle
+        {t("ag_gpsset_use_current")}
       </Button>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label htmlFor="gps-lat">Latitude</Label>
+          <Label htmlFor="gps-lat">{t("ag_gpsset_latitude")}</Label>
           <Input
             id="gps-lat"
             value={latitude}
@@ -2525,7 +2507,7 @@ function GpsSetupInline({
           />
         </div>
         <div>
-          <Label htmlFor="gps-lon">Longitude</Label>
+          <Label htmlFor="gps-lon">{t("ag_gpsset_longitude")}</Label>
           <Input
             id="gps-lon"
             value={longitude}
@@ -2542,7 +2524,7 @@ function GpsSetupInline({
         className="mt-3 text-white"
         style={{ backgroundColor: "#D97706" }}
       >
-        {saving ? "Enregistrement&hellip;" : "Enregistrer ma position"}
+        {saving ? t("ag_common_saving") : t("ag_gpsset_save")}
       </Button>
     </div>
   );
@@ -2601,7 +2583,7 @@ function RentabiliteTab({
   async function handleAddExpense(e: React.FormEvent) {
     e.preventDefault();
     if (!expenseVehicleId || !expenseCategory || !expenseAmount || !expenseDate) {
-      setError("Merci de remplir tous les champs.");
+      setError(t("ag_addveh_fill_all"));
       return;
     }
     setSubmitting(true);
@@ -2637,29 +2619,26 @@ function RentabiliteTab({
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">{t("ag_common_how")}</h3>
         <p className="mt-2 text-sm text-gray-600">
-          Rentabilit&eacute; = revenus des r&eacute;servations confirm&eacute;es moins vos
-          d&eacute;penses enregistr&eacute;es (carburant, r&eacute;parations, assurance...),
-          rapport&eacute;e au kilom&eacute;trage du v&eacute;hicule. Utile pour d&eacute;cider
-          quels v&eacute;hicules garder, revendre, ou remplacer.
+          {t("ag_rent_explain")}
         </p>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
-            + Enregistrer une d&eacute;pense
+            + {t("ag_rent_add_expense")}
           </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Enregistrer une d&eacute;pense</DialogTitle>
+            <DialogTitle>{t("ag_rent_add_expense")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleAddExpense} className="space-y-4">
             <div className="space-y-2">
-              <Label>V&eacute;hicule</Label>
+              <Label>{t("ag_addbook_vehicle")}</Label>
               <Select value={expenseVehicleId} onValueChange={setExpenseVehicleId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Choisir un v&eacute;hicule" />
+                  <SelectValue placeholder={t("ag_addbook_choose_vehicle")} />
                 </SelectTrigger>
                 <SelectContent>
                   {vehicles.map((v) => (
@@ -2671,10 +2650,10 @@ function RentabiliteTab({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Cat&eacute;gorie</Label>
+              <Label>{t("ag_addveh_category")}</Label>
               <Select value={expenseCategory} onValueChange={setExpenseCategory}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Choisir" />
+                  <SelectValue placeholder={t("ag_common_choose")} />
                 </SelectTrigger>
                 <SelectContent>
                   {EXPENSE_CATEGORIES.map((c) => (
@@ -2686,7 +2665,7 @@ function RentabiliteTab({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="exp-amount">Montant (MAD)</Label>
+              <Label htmlFor="exp-amount">{t("ag_narsa_amount")}</Label>
               <Input
                 id="exp-amount"
                 type="number"
@@ -2696,7 +2675,7 @@ function RentabiliteTab({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="exp-date">Date</Label>
+              <Label htmlFor="exp-date">{t("ag_common_date")}</Label>
               <Input
                 id="exp-date"
                 type="date"
@@ -2705,7 +2684,7 @@ function RentabiliteTab({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="exp-notes">Notes (facultatif)</Label>
+              <Label htmlFor="exp-notes">{t("ag_common_notes_optional")}</Label>
               <Input
                 id="exp-notes"
                 value={expenseNotes}
@@ -2720,7 +2699,7 @@ function RentabiliteTab({
               className="w-full text-white"
               style={{ backgroundColor: "#D97706" }}
             >
-              {submitting ? "Enregistrement&hellip;" : "Enregistrer"}
+              {submitting ? t("ag_common_saving") : t("ag_common_save")}
             </Button>
           </form>
         </DialogContent>
@@ -2729,18 +2708,18 @@ function RentabiliteTab({
       {loading ? (
         <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="text-gray-500">Aucun v&eacute;hicule pour le moment.</p>
+        <p className="text-gray-500">{t("ag_fleet_empty")}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
-                <th className="px-4 py-3 font-medium">V&eacute;hicule</th>
-                <th className="px-4 py-3 font-medium">Kilom&eacute;trage</th>
-                <th className="px-4 py-3 font-medium">Revenus</th>
-                <th className="px-4 py-3 font-medium">D&eacute;penses</th>
-                <th className="px-4 py-3 font-medium">B&eacute;n&eacute;fice net</th>
-                <th className="px-4 py-3 font-medium">Par 1000 km</th>
+                <th className="px-4 py-3 font-medium">{t("ag_addbook_vehicle")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_maint_mileage")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_rent_revenue")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_rent_expenses")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_rent_net_profit")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_rent_per_1000km")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -2821,7 +2800,7 @@ function MarketplaceTab({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!listVehicleId || !askingPrice) {
-      setError("Merci de choisir un v&eacute;hicule et un prix.");
+      setError(t("ag_market_fill_required"));
       return;
     }
     setSubmitting(true);
@@ -2864,29 +2843,26 @@ function MarketplaceTab({
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">{t("ag_common_how")}</h3>
         <p className="mt-2 text-sm text-gray-600">
-          Un v&eacute;hicule arrive en fin de vie ou vous voulez renouveler votre flotte ?
-          Mettez-le en vente ici, visible par toutes les agences du r&eacute;seau Twiza.
-          Une commission de 15% revient &agrave; Twiza sur le prix de vente (indicative
-          pour l'instant, le paiement en ligne n'&eacute;tant pas encore actif).
+          {t("ag_market_explain")}
         </p>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
-            + Mettre un v&eacute;hicule en vente
+            + {t("ag_market_sell")}
           </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Mettre un v&eacute;hicule en vente</DialogTitle>
+            <DialogTitle>{t("ag_market_sell")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label>V&eacute;hicule</Label>
+              <Label>{t("ag_addbook_vehicle")}</Label>
               <Select value={listVehicleId} onValueChange={setListVehicleId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Choisir un v&eacute;hicule" />
+                  <SelectValue placeholder={t("ag_addbook_choose_vehicle")} />
                 </SelectTrigger>
                 <SelectContent>
                   {vehicles.map((v) => (
@@ -2898,7 +2874,7 @@ function MarketplaceTab({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="mk-price">Prix demand&eacute; (MAD)</Label>
+              <Label htmlFor="mk-price">{t("ag_market_price")}</Label>
               <Input
                 id="mk-price"
                 type="number"
@@ -2908,7 +2884,7 @@ function MarketplaceTab({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="mk-reason">Motif (facultatif)</Label>
+              <Label htmlFor="mk-reason">{t("ag_market_reason")}</Label>
               <Input
                 id="mk-reason"
                 value={reason}
@@ -2923,7 +2899,7 @@ function MarketplaceTab({
               className="w-full text-white"
               style={{ backgroundColor: "#D97706" }}
             >
-              {submitting ? "Publication&hellip;" : "Publier l'annonce"}
+              {submitting ? t("ag_entraide_publishing") : t("ag_market_publish")}
             </Button>
           </form>
         </DialogContent>
@@ -2935,7 +2911,7 @@ function MarketplaceTab({
         <>
           {myListings.length > 0 && (
             <div>
-              <h3 className="mb-3 text-sm font-semibold text-gray-900">Mes annonces</h3>
+              <h3 className="mb-3 text-sm font-semibold text-gray-900">{t("ag_market_my_listings")}</h3>
               <div className="space-y-3">
                 {myListings.map((l) => {
                   const v = vehicles.find((veh) => veh.id === l.vehicle_id);
@@ -2946,18 +2922,18 @@ function MarketplaceTab({
                     >
                       <div>
                         <p className="font-medium text-gray-900">
-                          {v ? `${v.brand} ${v.model}` : "V&eacute;hicule"}
+                          {v ? `${v.brand} ${v.model}` : t("ag_narsa_unknown_vehicle")}
                         </p>
                         <p className="text-sm text-gray-500">
-                          {l.asking_price.toLocaleString("fr-FR")} MAD &middot; commission Twiza
-                          estim&eacute;e : {(l.asking_price * 0.15).toLocaleString("fr-FR")} MAD
+                          {l.asking_price.toLocaleString("fr-FR")} MAD &middot; {t("ag_market_commission_estimate")}
+                          {" "}: {(l.asking_price * 0.2).toLocaleString("fr-FR")} MAD
                         </p>
                       </div>
                       <button
                         onClick={() => withdrawListing(l.id)}
                         className="text-sm font-medium text-red-600 hover:text-red-700"
                       >
-                        Retirer
+                        {t("ag_market_withdraw")}
                       </button>
                     </div>
                   );
@@ -2968,10 +2944,10 @@ function MarketplaceTab({
 
           <div>
             <h3 className="mb-3 text-sm font-semibold text-gray-900">
-              V&eacute;hicules propos&eacute;s par le r&eacute;seau
+              {t("ag_market_network_listings")}
             </h3>
             {otherListings.length === 0 ? (
-              <p className="text-gray-500">Aucune annonce d'une autre agence pour le moment.</p>
+              <p className="text-gray-500">{t("ag_market_no_other_listings")}</p>
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {otherListings.map((l) => (
@@ -2980,7 +2956,7 @@ function MarketplaceTab({
                     className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
                   >
                     <p className="font-semibold text-gray-900">
-                      V&eacute;hicule ID {l.vehicle_id.slice(0, 8)}
+                      {t("ag_market_vehicle_id")} {l.vehicle_id.slice(0, 8)}
                     </p>
                     <p className="mt-2 text-xl font-bold text-amber-700">
                       {l.asking_price.toLocaleString("fr-FR")} MAD
@@ -3036,25 +3012,24 @@ function AccountTab({
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-xl font-semibold text-gray-900">Mon compte</h2>
+        <h2 className="text-xl font-semibold text-gray-900">{t("ag_item_mon_compte")}</h2>
         <p className="mt-1 text-sm text-gray-500">
-          Les informations de votre soci&eacute;t&eacute;, vos documents, votre position et
-          votre facturation, regroup&eacute;s ici.
+          {t("ag_account_intro")}
         </p>
       </div>
 
       <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h3 className="text-sm font-semibold text-gray-900">Profil de l'agence</h3>
+        <h3 className="text-sm font-semibold text-gray-900">{t("ag_account_profile_title")}</h3>
         <form onSubmit={handleSaveProfile} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="acc-name">Nom de l'agence</Label>
+            <Label htmlFor="acc-name">{t("ag_account_agency_name")}</Label>
             <Input id="acc-name" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Ville</Label>
+            <Label>{t("ag_branches_city")}</Label>
             <Select value={city} onValueChange={setCity}>
               <SelectTrigger id="acc-city">
-                <SelectValue placeholder="Choisir une ville" />
+                <SelectValue placeholder={t("ag_branches_choose_city")} />
               </SelectTrigger>
               <SelectContent>
                 {CITIES.map((c) => (
@@ -3066,35 +3041,35 @@ function AccountTab({
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="acc-phone">T&eacute;l&eacute;phone</Label>
+            <Label htmlFor="acc-phone">{t("ag_addbook_phone")}</Label>
             <Input id="acc-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
           </div>
           <div className="flex items-end">
             <Button type="submit" disabled={saving} className="text-white" style={{ backgroundColor: "#D97706" }}>
-              {saving ? "Enregistrement&hellip;" : "Enregistrer"}
+              {saving ? t("ag_common_saving") : t("ag_common_save")}
             </Button>
           </div>
         </form>
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         {success && (
           <p className="mt-3 text-sm text-green-700">
-            Profil mis &agrave; jour (visible dans le menu apr&egrave;s actualisation de la page).
+            {t("ag_account_updated")}
           </p>
         )}
       </div>
 
       <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h3 className="mb-4 text-sm font-semibold text-gray-900">Position GPS (pour l'entraide)</h3>
+        <h3 className="mb-4 text-sm font-semibold text-gray-900">{t("ag_account_gps_title")}</h3>
         <GpsSetupInline agencyId={agency.id} onSaved={() => setSuccess(true)} />
       </div>
 
       <div>
-        <h3 className="mb-3 text-sm font-semibold text-gray-900">Documents de la soci&eacute;t&eacute;</h3>
+        <h3 className="mb-3 text-sm font-semibold text-gray-900">{t("ag_account_docs_title")}</h3>
         <DocumentsTab agencyId={agency.id} />
       </div>
 
       <div>
-        <h3 className="mb-3 text-sm font-semibold text-gray-900">Facturation &amp; paiements</h3>
+        <h3 className="mb-3 text-sm font-semibold text-gray-900">{t("ag_account_billing_title")}</h3>
         <FacturationTab agencyId={agency.id} agencyName={agency.name} bookings={bookings} />
       </div>
     </div>
@@ -3146,7 +3121,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
     setError("");
 
     if (!file || !category) {
-      setError("Merci de choisir une catégorie et un fichier.");
+      setError(t("ag_docs_fill_required"));
       return;
     }
 
@@ -3159,7 +3134,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
 
     if (uploadError) {
       setSubmitting(false);
-      setError("Échec de l'envoi du fichier. Merci de réessayer.");
+      setError(t("ag_docs_upload_fail"));
       return;
     }
 
@@ -3179,7 +3154,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
     setSubmitting(false);
 
     if (insertError) {
-      setError("Fichier envoyé, mais échec de l'enregistrement.");
+      setError(t("ag_docs_save_fail"));
       return;
     }
 
@@ -3201,27 +3176,26 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
           {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          Stockez vos factures et justificatifs directement ici, classés par
-          catégorie, pour une gestion administrative plus simple.
+          {t("ag_docs_explain")}
         </p>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
-            + Ajouter un document
+            + {t("ag_docs_add")}
           </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Ajouter un document</DialogTitle>
+            <DialogTitle>{t("ag_docs_add")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label>Catégorie</Label>
+              <Label>{t("ag_addveh_category")}</Label>
               <Select value={category} onValueChange={setCategory}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Choisir" />
+                  <SelectValue placeholder={t("ag_common_choose")} />
                 </SelectTrigger>
                 <SelectContent>
                   {CATEGORIES_DOC.map((c) => (
@@ -3233,7 +3207,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="doc-file">Fichier</Label>
+              <Label htmlFor="doc-file">{t("ag_docs_file")}</Label>
               <Input
                 id="doc-file"
                 type="file"
@@ -3251,7 +3225,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
               className="w-full text-white"
               style={{ backgroundColor: "#D97706" }}
             >
-              {submitting ? "Envoi…" : "Ajouter"}
+              {submitting ? t("ag_common_sending") : t("ag_docs_add_short")}
             </Button>
           </form>
         </DialogContent>
@@ -3260,15 +3234,15 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
       {loading ? (
         <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : docs.length === 0 ? (
-        <p className="text-gray-500">Aucun document pour le moment.</p>
+        <p className="text-gray-500">{t("ag_docs_empty")}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
-                <th className="px-4 py-3 font-medium">Nom</th>
-                <th className="px-4 py-3 font-medium">Catégorie</th>
-                <th className="px-4 py-3 font-medium">Date</th>
+                <th className="px-4 py-3 font-medium">{t("ag_docs_name")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_addveh_category")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_common_date")}</th>
                 <th className="px-4 py-3 font-medium"></th>
               </tr>
             </thead>
@@ -3299,7 +3273,7 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
                       onClick={() => deleteDoc(d.id)}
                       className="text-sm font-medium text-red-600 hover:text-red-700"
                     >
-                      Supprimer
+                      {t("ag_common_delete")}
                     </button>
                   </td>
                 </tr>
@@ -3403,7 +3377,7 @@ function MaintenanceTab({
     setSubmitting(false);
 
     if (upsertError) {
-      setError("Une erreur est survenue. Merci de réessayer.");
+      setError(t("ag_common_generic_error"));
       return;
     }
 
@@ -3421,15 +3395,15 @@ function MaintenanceTab({
   function expiryBadge(dateStr: string | null) {
     const d = daysUntil(dateStr);
     if (d === null) {
-      return <Badge className="bg-gray-100 text-gray-500">Non renseigné</Badge>;
+      return <Badge className="bg-gray-100 text-gray-500">{t("ag_maint_not_set")}</Badge>;
     }
     if (d < 0) {
-      return <Badge className="bg-red-100 text-red-700">Expiré</Badge>;
+      return <Badge className="bg-red-100 text-red-700">{t("ag_maint_expired")}</Badge>;
     }
     if (d <= 30) {
       return (
         <Badge className="bg-amber-100 text-amber-700">
-          Dans {d} jour{d > 1 ? "s" : ""}
+          {t("ag_maint_in")} {d} {t("ag_maint_days")}
         </Badge>
       );
     }
@@ -3443,16 +3417,14 @@ function MaintenanceTab({
           {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          Suivez le kilométrage et les échéances de chaque véhicule. Une
-          alerte orange apparaît 30 jours avant l'expiration de l'assurance,
-          de la visite technique ou de la vignette.
+          {t("ag_maint_explain")}
         </p>
       </div>
 
       {loading ? (
         <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : vehicles.length === 0 ? (
-        <p className="text-gray-500">Aucun véhicule pour le moment.</p>
+        <p className="text-gray-500">{t("ag_fleet_empty")}</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {vehicles.map((v) => {
@@ -3469,7 +3441,7 @@ function MaintenanceTab({
 
                 <div className="mt-4 space-y-2 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-gray-500">Kilométrage</span>
+                    <span className="text-gray-500">{t("ag_maint_mileage")}</span>
                     <span className="font-medium text-gray-900">
                       {record?.mileage
                         ? `${record.mileage.toLocaleString("fr-FR")} km`
@@ -3477,15 +3449,15 @@ function MaintenanceTab({
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-gray-500">Assurance</span>
+                    <span className="text-gray-500">{t("ag_maint_insurance")}</span>
                     {expiryBadge(record?.insurance_expiry ?? null)}
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-gray-500">Visite technique</span>
+                    <span className="text-gray-500">{t("ag_maint_technical_visit")}</span>
                     {expiryBadge(record?.technical_visit_expiry ?? null)}
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-gray-500">Vignette</span>
+                    <span className="text-gray-500">{t("ag_maint_vignette")}</span>
                     {expiryBadge(record?.vignette_expiry ?? null)}
                   </div>
                 </div>
@@ -3495,7 +3467,7 @@ function MaintenanceTab({
                   onClick={() => openFor(v.id)}
                   className="mt-4 w-full"
                 >
-                  Mettre à jour
+                  {t("ag_maint_update")}
                 </Button>
               </div>
             );
@@ -3506,11 +3478,11 @@ function MaintenanceTab({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Mise à jour maintenance</DialogTitle>
+            <DialogTitle>{t("ag_maint_dialog_title")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="m-mileage">Kilométrage actuel</Label>
+              <Label htmlFor="m-mileage">{t("ag_maint_current_mileage")}</Label>
               <Input
                 id="m-mileage"
                 type="number"
@@ -3520,7 +3492,7 @@ function MaintenanceTab({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="m-insurance">Expiration assurance</Label>
+              <Label htmlFor="m-insurance">{t("ag_maint_insurance_expiry")}</Label>
               <Input
                 id="m-insurance"
                 type="date"
@@ -3529,7 +3501,7 @@ function MaintenanceTab({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="m-visite">Expiration visite technique</Label>
+              <Label htmlFor="m-visite">{t("ag_maint_technical_expiry")}</Label>
               <Input
                 id="m-visite"
                 type="date"
@@ -3540,7 +3512,7 @@ function MaintenanceTab({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="m-vignette">Expiration vignette</Label>
+              <Label htmlFor="m-vignette">{t("ag_maint_vignette_expiry")}</Label>
               <Input
                 id="m-vignette"
                 type="date"
@@ -3549,7 +3521,7 @@ function MaintenanceTab({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="m-oil">Dernière vidange</Label>
+              <Label htmlFor="m-oil">{t("ag_maint_oil_change")}</Label>
               <Input
                 id="m-oil"
                 type="date"
@@ -3558,7 +3530,7 @@ function MaintenanceTab({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="m-notes">Notes (facultatif)</Label>
+              <Label htmlFor="m-notes">{t("ag_common_notes_optional")}</Label>
               <Input
                 id="m-notes"
                 value={form.notes}
@@ -3645,7 +3617,7 @@ function CalendarTab({
 
   async function handleDayClick(vehicleId: string, day: number) {
     if (isBooked(vehicleId, day)) {
-      alert("Ce véhicule est déjà réservé ce jour-là. Gérez cette réservation depuis l'onglet Réservations.");
+      alert(t("ag_calendar_already_booked_alert"));
       return;
     }
     const dateStr = dateStrFor(day);
@@ -3681,11 +3653,7 @@ function CalendarTab({
           {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          Vue d'ensemble de toute votre flotte : les jours en orange sont
-          réservés (par un client), les jours en vert sont libres. Cliquez sur
-          une case verte pour bloquer manuellement un véhicule ce jour-là (panne,
-          entretien, réservation prise ailleurs) — il apparaît alors indisponible
-          gris. Cliquez à nouveau pour débloquer.
+          {t("ag_calendar_explain")}
         </p>
       </div>
 
@@ -3694,7 +3662,7 @@ function CalendarTab({
           variant="outline"
           onClick={() => setMonthOffset((m) => m - 1)}
         >
-          ← Mois précédent
+          ← {t("ag_calendar_prev_month")}
         </Button>
         <p className="text-lg font-semibold capitalize text-gray-900">
           {monthLabel}
@@ -3703,19 +3671,19 @@ function CalendarTab({
           variant="outline"
           onClick={() => setMonthOffset((m) => m + 1)}
         >
-          Mois suivant →
+          {t("ag_calendar_next_month")} →
         </Button>
       </div>
 
       {vehicles.length === 0 ? (
-        <p className="text-gray-500">Aucun véhicule pour le moment.</p>
+        <p className="text-gray-500">{t("ag_fleet_empty")}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           <table className="w-full text-xs">
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
                 <th className="sticky left-0 bg-gray-50 px-3 py-2 font-medium">
-                  Véhicule
+                  {t("ag_addbook_vehicle")}
                 </th>
                 {days.map((d) => (
                   <th key={d} className="px-1 py-2 text-center font-medium">
@@ -3750,10 +3718,10 @@ function CalendarTab({
                           }}
                           title={
                             booked
-                              ? "Réservé par un client"
+                              ? t("ag_calendar_tooltip_booked")
                               : blocked
-                              ? "Bloqué manuellement — cliquer pour débloquer"
-                              : "Disponible — cliquer pour bloquer"
+                              ? t("ag_calendar_tooltip_blocked")
+                              : t("ag_calendar_tooltip_available")
                           }
                         />
                       </td>
@@ -3772,21 +3740,21 @@ function CalendarTab({
             className="inline-block h-4 w-4 rounded-sm"
             style={{ backgroundColor: "#86EFAC" }}
           />
-          Disponible
+          {t("ag_calendar_legend_available")}
         </div>
         <div className="flex items-center gap-2">
           <span
             className="inline-block h-4 w-4 rounded-sm"
             style={{ backgroundColor: "#D97706" }}
           />
-          Réservé
+          {t("ag_calendar_legend_booked")}
         </div>
         <div className="flex items-center gap-2">
           <span
             className="inline-block h-4 w-4 rounded-sm"
             style={{ backgroundColor: "#9CA3AF" }}
           />
-          Bloqué manuellement
+          {t("ag_calendar_legend_blocked")}
         </div>
       </div>
     </div>
@@ -3869,7 +3837,7 @@ function NarsaTab({
     setError("");
 
     if (!selectedVehicleId || !form.fine_date || !form.amount) {
-      setError("Merci de remplir le véhicule, la date et le montant.");
+      setError(t("ag_narsa_fill_required"));
       return;
     }
 
@@ -3889,7 +3857,7 @@ function NarsaTab({
     setSubmitting(false);
 
     if (insertError) {
-      setError("Une erreur est survenue. Merci de réessayer.");
+      setError(t("ag_common_generic_error"));
       return;
     }
 
@@ -3901,11 +3869,11 @@ function NarsaTab({
 
   function vehicleLabel(vehicleId: string): string {
     const v = vehicles.find((v) => v.id === vehicleId);
-    return v ? `${v.brand} ${v.model} — ${v.plate}` : "Véhicule inconnu";
+    return v ? `${v.brand} ${v.model} — ${v.plate}` : t("ag_narsa_unknown_vehicle");
   }
 
   function bookingLabel(bookingId: string | null): string {
-    if (!bookingId) return "Aucune réservation correspondante";
+    if (!bookingId) return t("ag_narsa_no_matching_booking");
     const b = bookings.find((b) => b.id === bookingId);
     return b ? `${b.customer_name} (${b.start_date} → ${b.end_date})` : "—";
   }
@@ -3917,17 +3885,13 @@ function NarsaTab({
           {t("ag_common_how")}
         </h3>
         <p className="mt-2 text-sm text-gray-600">
-          Copiez la plaque d'un véhicule pour vérifier ses amendes sur le site
-          NARSA (aucune API officielle n'existe, la vérification se fait
-          manuellement). Enregistrez ensuite l'amende trouvée : elle sera
-          automatiquement rapprochée de la réservation correspondante selon
-          la date.
+          {t("ag_narsa_explain")}
         </p>
       </div>
 
       <div>
         <h3 className="mb-3 text-sm font-semibold text-gray-900">
-          Vos véhicules
+          {t("ag_narsa_your_vehicles")}
         </h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {vehicles.map((v) => (
@@ -3946,7 +3910,7 @@ function NarsaTab({
                 onClick={() => copyPlate(v.plate)}
                 className="text-sm"
               >
-                {copiedPlate === v.plate ? "Copié !" : "Copier"}
+                {copiedPlate === v.plate ? t("ag_narsa_copied") : t("ag_narsa_copy")}
               </Button>
             </div>
           ))}
@@ -3957,22 +3921,22 @@ function NarsaTab({
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
-              + Enregistrer une amende trouvée
+              + {t("ag_narsa_add_fine")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-lg">
             <DialogHeader>
-              <DialogTitle>Enregistrer une amende</DialogTitle>
+              <DialogTitle>{t("ag_narsa_add_fine")}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label>Véhicule</Label>
+                <Label>{t("ag_addbook_vehicle")}</Label>
                 <Select
                   value={selectedVehicleId}
                   onValueChange={setSelectedVehicleId}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Choisir un véhicule" />
+                    <SelectValue placeholder={t("ag_addbook_choose_vehicle")} />
                   </SelectTrigger>
                   <SelectContent>
                     {vehicles.map((v) => (
@@ -3984,7 +3948,7 @@ function NarsaTab({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="f-date">Date de l'amende</Label>
+                <Label htmlFor="f-date">{t("ag_narsa_fine_date")}</Label>
                 <Input
                   id="f-date"
                   type="date"
@@ -3993,7 +3957,7 @@ function NarsaTab({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="f-amount">Montant (MAD)</Label>
+                <Label htmlFor="f-amount">{t("ag_narsa_amount")}</Label>
                 <Input
                   id="f-amount"
                   type="number"
@@ -4003,7 +3967,7 @@ function NarsaTab({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="f-desc">Description (facultatif)</Label>
+                <Label htmlFor="f-desc">{t("ag_common_description_optional")}</Label>
                 <Input
                   id="f-desc"
                   value={form.description}
@@ -4022,7 +3986,7 @@ function NarsaTab({
                 className="w-full text-white"
                 style={{ backgroundColor: "#D97706" }}
               >
-                {submitting ? "Enregistrement…" : "Enregistrer"}
+                {submitting ? t("ag_common_saving") : t("ag_common_save")}
               </Button>
             </form>
           </DialogContent>
@@ -4032,17 +3996,17 @@ function NarsaTab({
       {loading ? (
         <p className="text-gray-500">{t("ag_common_loading")}</p>
       ) : fines.length === 0 ? (
-        <p className="text-gray-500">Aucune amende enregistrée pour le moment.</p>
+        <p className="text-gray-500">{t("ag_narsa_empty")}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
-                <th className="px-4 py-3 font-medium">Véhicule</th>
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium">Montant</th>
-                <th className="px-4 py-3 font-medium">Description</th>
-                <th className="px-4 py-3 font-medium">Réservation liée</th>
+                <th className="px-4 py-3 font-medium">{t("ag_addbook_vehicle")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_common_date")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_narsa_amount")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_common_description")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_narsa_linked_booking")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -4233,7 +4197,7 @@ function AddVehicleDialog({
       !form.price_per_day ||
       !form.deposit
     ) {
-      setError("Veuillez remplir tous les champs.");
+      setError(t("ag_addveh_fill_all"));
       return;
     }
     setSubmitting(true);
@@ -4293,7 +4257,7 @@ function AddVehicleDialog({
 
         if (photoUpdateError) {
           setError(
-            `Véhicule créé, mais échec de l'enregistrement des photos : ${photoUpdateError.message}`
+            `${t("ag_addveh_photo_upload_fail")} ${photoUpdateError.message}`
           );
         }
       }
@@ -4324,17 +4288,17 @@ function AddVehicleDialog({
           className="text-white"
           style={{ backgroundColor: "#D97706" }}
         >
-          + Ajouter un véhicule
+          + {t("ag_addveh_add_button")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Ajouter un véhicule</DialogTitle>
+          <DialogTitle>{t("ag_addveh_title")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="v-brand">Marque</Label>
+              <Label htmlFor="v-brand">{t("ag_addveh_brand")}</Label>
               <Input
                 id="v-brand"
                 value={form.brand}
@@ -4343,7 +4307,7 @@ function AddVehicleDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="v-model">Modèle</Label>
+              <Label htmlFor="v-model">{t("ag_addveh_model")}</Label>
               <Input
                 id="v-model"
                 value={form.model}
@@ -4354,7 +4318,7 @@ function AddVehicleDialog({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="v-year">Année</Label>
+              <Label htmlFor="v-year">{t("ag_addveh_year")}</Label>
               <Input
                 id="v-year"
                 type="number"
@@ -4364,7 +4328,7 @@ function AddVehicleDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="v-plate">Immatriculation</Label>
+              <Label htmlFor="v-plate">{t("ag_addveh_plate")}</Label>
               <Input
                 id="v-plate"
                 value={form.plate}
@@ -4374,13 +4338,13 @@ function AddVehicleDialog({
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Catégorie</Label>
+            <Label>{t("ag_addveh_category")}</Label>
             <Select
               value={form.category}
               onValueChange={(v) => update("category", v)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Choisir" />
+                <SelectValue placeholder={t("ag_common_choose")} />
               </SelectTrigger>
               <SelectContent>
                 {CATEGORIES.map((c) => (
@@ -4393,31 +4357,31 @@ function AddVehicleDialog({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Boîte</Label>
+              <Label>{t("ag_addveh_transmission")}</Label>
               <Select
                 value={form.transmission}
                 onValueChange={(v) => update("transmission", v)}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Choisir" />
+                  <SelectValue placeholder={t("ag_common_choose")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {TRANSMISSIONS.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t}
+                  {TRANSMISSIONS.map((tr) => (
+                    <SelectItem key={tr} value={tr}>
+                      {tr}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Carburant</Label>
+              <Label>{t("ag_addveh_fuel")}</Label>
               <Select
                 value={form.fuel}
                 onValueChange={(v) => update("fuel", v)}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Choisir" />
+                  <SelectValue placeholder={t("ag_common_choose")} />
                 </SelectTrigger>
                 <SelectContent>
                   {FUELS.map((f) => (
@@ -4431,7 +4395,7 @@ function AddVehicleDialog({
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="v-seats">Places</Label>
+              <Label htmlFor="v-seats">{t("ag_addveh_seats")}</Label>
               <Input
                 id="v-seats"
                 type="number"
@@ -4441,7 +4405,7 @@ function AddVehicleDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="v-price">Prix/jour (MAD)</Label>
+              <Label htmlFor="v-price">{t("ag_addveh_price")}</Label>
               <Input
                 id="v-price"
                 type="number"
@@ -4451,7 +4415,7 @@ function AddVehicleDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="v-deposit">Caution (MAD)</Label>
+              <Label htmlFor="v-deposit">{t("ag_addveh_deposit")}</Label>
               <Input
                 id="v-deposit"
                 type="number"
@@ -4469,11 +4433,11 @@ function AddVehicleDialog({
                 onChange={(e) => setChauffeurAvailable(e.target.checked)}
                 className="h-4 w-4 rounded border-gray-300"
               />
-              Ce v&eacute;hicule est disponible avec chauffeur
+              {t("ag_addveh_chauffeur_checkbox")}
             </label>
             {chauffeurAvailable && (
               <div className="space-y-2 pt-2">
-                <Label htmlFor="v-chauffeur-price">Suppl&eacute;ment chauffeur (MAD/jour)</Label>
+                <Label htmlFor="v-chauffeur-price">{t("ag_addveh_chauffeur_price")}</Label>
                 <Input
                   id="v-chauffeur-price"
                   type="number"
@@ -4485,7 +4449,7 @@ function AddVehicleDialog({
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="v-photos">Photos de l'annonce</Label>
+            <Label htmlFor="v-photos">{t("ag_addveh_photos")}</Label>
             <Input
               id="v-photos"
               type="file"
@@ -4498,7 +4462,7 @@ function AddVehicleDialog({
             />
             {photoFiles.length > 0 && (
               <p className="text-xs text-gray-500">
-                {photoFiles.length} photo(s) sélectionnée(s) — la première sera la photo principale.
+                {photoFiles.length} {t("ag_addveh_photos_selected")}
               </p>
             )}
           </div>
@@ -4513,7 +4477,7 @@ function AddVehicleDialog({
             style={{ backgroundColor: "#D97706" }}
             disabled={submitting}
           >
-            {submitting ? "Ajout…" : "Ajouter le véhicule"}
+            {submitting ? t("ag_addveh_adding") : t("ag_addveh_submit")}
           </Button>
         </form>
       </DialogContent>
@@ -4536,9 +4500,9 @@ function BookingsTab({
   const [open, setOpen] = useState(false);
 
   const statusLabel: Record<string, string> = {
-    pending: "En attente",
-    confirmed: "Confirmée",
-    cancelled: "Annulée",
+    pending: t("ag_status_pending"),
+    confirmed: t("ag_status_confirmed"),
+    cancelled: t("ag_status_cancelled"),
   };
   const statusColor: Record<string, string> = {
     pending: "bg-amber-100 text-amber-700",
@@ -4551,8 +4515,8 @@ function BookingsTab({
     cancelled: <XCircle className="h-3.5 w-3.5" />,
   };
   const sourceLabel: Record<string, string> = {
-    comparateur: "Comparateur Twiza",
-    direct: "Client direct",
+    comparateur: t("ag_source_comparateur"),
+    direct: t("ag_source_direct"),
   };
   const sourceColor: Record<string, string> = {
     comparateur: "bg-blue-100 text-blue-700",
@@ -4571,7 +4535,7 @@ function BookingsTab({
       .update({ status: newStatus })
       .eq("id", bookingId);
     if (error) {
-      alert("Erreur : " + error.message);
+      alert(t("ag_common_error") + " : " + error.message);
       return;
     }
     onChanged();
@@ -4582,10 +4546,7 @@ function BookingsTab({
       {countByStatus.pending >= 3 && (
         <div className="mb-6 rounded-xl border border-red-500/40 bg-red-500/10 p-4 shadow-[0_0_15px_rgba(239,68,68,0.15)] backdrop-blur-md">
           <p className="text-sm font-semibold text-red-300">
-            &#9888; Vous avez {countByStatus.pending} r&eacute;servations en attente non
-            confirm&eacute;es. Votre agence est actuellement en examen par
-            l'&eacute;quipe Twiza. Merci de confirmer ou refuser ces demandes
-            rapidement.
+            &#9888; {t("ag_booking_review_warning_1")} {countByStatus.pending} {t("ag_booking_review_warning_2")}
           </p>
         </div>
       )}
@@ -4594,21 +4555,21 @@ function BookingsTab({
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 shadow-[0_0_15px_rgba(245,158,11,0.15)] backdrop-blur-md">
           <div className="flex items-center gap-2 text-amber-300">
             <Clock className="h-4 w-4" />
-            <span className="text-xs font-medium">En attente</span>
+            <span className="text-xs font-medium">{t("ag_status_pending")}</span>
           </div>
           <p className="mt-1 text-2xl font-bold text-amber-200">{countByStatus.pending}</p>
         </div>
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 shadow-[0_0_15px_rgba(16,185,129,0.15)] backdrop-blur-md">
           <div className="flex items-center gap-2 text-emerald-300">
             <CheckCircle2 className="h-4 w-4" />
-            <span className="text-xs font-medium">Confirm&eacute;es</span>
+            <span className="text-xs font-medium">{t("ag_status_confirmed")}</span>
           </div>
           <p className="mt-1 text-2xl font-bold text-emerald-200">{countByStatus.confirmed}</p>
         </div>
         <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 shadow-[0_0_15px_rgba(239,68,68,0.15)] backdrop-blur-md">
           <div className="flex items-center gap-2 text-red-300">
             <XCircle className="h-4 w-4" />
-            <span className="text-xs font-medium">Annul&eacute;es</span>
+            <span className="text-xs font-medium">{t("ag_status_cancelled")}</span>
           </div>
           <p className="mt-1 text-2xl font-bold text-red-200">{countByStatus.cancelled}</p>
         </div>
@@ -4625,22 +4586,22 @@ function BookingsTab({
       </div>
 
       {bookings.length === 0 ? (
-        <p className="text-gray-500">Aucune réservation pour le moment.</p>
+        <p className="text-gray-500">{t("ag_booking_empty")}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
-                <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">Téléphone</th>
-                <th className="px-4 py-3 font-medium">Du</th>
-                <th className="px-4 py-3 font-medium">Au</th>
-                <th className="px-4 py-3 font-medium">Prix total</th>
-                <th className="px-4 py-3 font-medium">Origine</th>
-                <th className="px-4 py-3 font-medium">Statut</th>
-                <th className="px-4 py-3 font-medium">Contrat</th>
-                <th className="px-4 py-3 font-medium">&Eacute;tat des lieux</th>
-                <th className="px-4 py-3 font-medium">Action</th>
+                <th className="px-4 py-3 font-medium">{t("ag_booking_col_client")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_booking_col_phone")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_booking_col_from")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_booking_col_to")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_booking_col_price")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_booking_col_source")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_booking_col_status")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_booking_col_contract")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_booking_col_handover")}</th>
+                <th className="px-4 py-3 font-medium">{t("ag_booking_col_action")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -4649,8 +4610,8 @@ function BookingsTab({
                   <td className="px-4 py-3 font-medium">{b.customer_name}</td>
                   <td className="px-4 py-3">
                     {b.source === "comparateur" && b.status !== "confirmed" ? (
-                      <span className="text-gray-400" title="Confirmez la r&eacute;servation pour voir le num&eacute;ro">
-                        &#128274; Masqu&eacute;
+                      <span className="text-gray-400" title={t("ag_booking_phone_hidden_tooltip")}>
+                        &#128274; {t("ag_booking_phone_hidden")}
                       </span>
                     ) : (
                       b.customer_phone ?? "—"
@@ -4679,7 +4640,7 @@ function BookingsTab({
                       className="text-sm font-medium hover:underline"
                       style={{ color: "#D97706" }}
                     >
-                      Contrat
+                      {t("ag_booking_col_contract")}
                     </Link>
                   </td>
                   <td className="px-4 py-3">
@@ -4688,7 +4649,7 @@ function BookingsTab({
                       className="text-sm font-medium hover:underline"
                       style={{ color: "#D97706" }}
                     >
-                      Ouvrir
+                      {t("ag_booking_open")}
                     </Link>
                   </td>
                   <td className="px-4 py-3">
@@ -4698,7 +4659,7 @@ function BookingsTab({
                           onClick={() => handleStatusChange(b.id, "confirmed")}
                           className="rounded border border-green-600 px-2 py-1 text-xs text-green-700 hover:bg-green-50"
                         >
-                          Confirmer
+                          {t("ag_booking_confirm")}
                         </button>
                       )}
                       {b.status !== "cancelled" && (
@@ -4706,7 +4667,7 @@ function BookingsTab({
                           onClick={() => handleStatusChange(b.id, "cancelled")}
                           className="rounded border border-red-600 px-2 py-1 text-xs text-red-700 hover:bg-red-50"
                         >
-                          Annuler
+                          {t("ag_booking_cancel")}
                         </button>
                       )}
                     </div>
@@ -4782,7 +4743,7 @@ function AddBookingDialog({
 
     if (data && data.length > 0) {
       setBlacklistWarning(
-        `Attention : ce client a été signalé par ${data[0].reporting_agency_name} — motif : ${data[0].reason}`
+        `${t("ag_addbook_blacklist_warning")} ${data[0].reporting_agency_name} \u2014 ${t("ag_addbook_blacklist_reason")} : ${data[0].reason}`
       );
     } else {
       setBlacklistWarning(null);
@@ -4807,7 +4768,7 @@ function AddBookingDialog({
       !form.end_date ||
       !form.total_price
     ) {
-      setError("Veuillez remplir au moins le client, les dates et le prix.");
+      setError(t("ag_addbook_fill_required"));
       return;
     }
     setSubmitting(true);
@@ -4837,16 +4798,16 @@ function AddBookingDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
-          + Nouvelle réservation
+          + {t("ag_addbook_new")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Nouvelle réservation</DialogTitle>
+          <DialogTitle>{t("ag_addbook_new")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="b-name">Nom du client</Label>
+            <Label htmlFor="b-name">{t("ag_addbook_customer_name")}</Label>
             <Input
               id="b-name"
               value={form.customer_name}
@@ -4857,7 +4818,7 @@ function AddBookingDialog({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="b-phone">Téléphone</Label>
+              <Label htmlFor="b-phone">{t("ag_addbook_phone")}</Label>
               <Input
                 id="b-phone"
                 value={form.customer_phone}
@@ -4867,7 +4828,7 @@ function AddBookingDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="b-email">Email</Label>
+              <Label htmlFor="b-email">{t("ag_addbook_email")}</Label>
               <Input
                 id="b-email"
                 type="email"
@@ -4878,15 +4839,15 @@ function AddBookingDialog({
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Véhicule</Label>
+            <Label>{t("ag_addbook_vehicle")}</Label>
             <Select value={form.vehicle_id} onValueChange={handleVehicleChange}>
               <SelectTrigger>
-                <SelectValue placeholder="Choisir un véhicule" />
+                <SelectValue placeholder={t("ag_addbook_choose_vehicle")} />
               </SelectTrigger>
               <SelectContent>
                 {vehicles.map((v) => (
                   <SelectItem key={v.id} value={v.id}>
-                    {v.brand} {v.model} — {v.plate}
+                    {v.brand} {v.model} &mdash; {v.plate}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -4894,7 +4855,7 @@ function AddBookingDialog({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="b-start">Date de début</Label>
+              <Label htmlFor="b-start">{t("ag_addbook_start_date")}</Label>
               <Input
                 id="b-start"
                 type="date"
@@ -4905,7 +4866,7 @@ function AddBookingDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="b-end">Date de fin</Label>
+              <Label htmlFor="b-end">{t("ag_addbook_end_date")}</Label>
               <Input
                 id="b-end"
                 type="date"
@@ -4918,7 +4879,7 @@ function AddBookingDialog({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="b-price">Prix total (MAD)</Label>
+              <Label htmlFor="b-price">{t("ag_addbook_total_price")}</Label>
               <Input
                 id="b-price"
                 type="number"
@@ -4928,7 +4889,7 @@ function AddBookingDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label>Origine de la réservation</Label>
+              <Label>{t("ag_addbook_source")}</Label>
               <Select
                 value={form.source}
                 onValueChange={(v) => update("source", v as "direct" | "comparateur")}
@@ -4937,9 +4898,9 @@ function AddBookingDialog({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="direct">Client direct (pas de commission)</SelectItem>
+                  <SelectItem value="direct">{t("ag_addbook_source_direct")}</SelectItem>
                   <SelectItem value="comparateur">
-                    Comparateur Twiza (commission 30 DH/jour)
+                    {t("ag_addbook_source_comparateur")}
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -4950,7 +4911,7 @@ function AddBookingDialog({
               className="rounded-lg p-3 text-sm font-medium"
               style={{ backgroundColor: "#FEF2F2", color: "#B8442B" }}
             >
-              ⚠️ {blacklistWarning}
+              &#9888;&#65039; {blacklistWarning}
             </p>
           )}
           {error && (
@@ -4964,7 +4925,7 @@ function AddBookingDialog({
             style={{ backgroundColor: "#D97706" }}
             disabled={submitting}
           >
-            {submitting ? "Création…" : "Créer la réservation"}
+            {submitting ? t("ag_addbook_creating") : t("ag_addbook_submit")}
           </Button>
         </form>
       </DialogContent>
@@ -5226,21 +5187,21 @@ function RevenusPriveTab({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-gray-900">Revenus confirmés</h2>
+        <h2 className="text-xl font-semibold text-gray-900">{t("ag_item_revenus_prive")}</h2>
         <p className="mt-1 text-sm text-gray-500">
-          Vue privée, visible uniquement par vous — ces chiffres ne sont jamais partagés avec le réseau ou les autres agences.
+          {t("ag_revenus_private_note")}
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-          <p className="text-sm text-gray-500">Total confirmé (tout historique)</p>
+          <p className="text-sm text-gray-500">{t("ag_revenus_total")}</p>
           <p className="mt-2 text-2xl font-semibold text-gray-900">
             {confirmedRevenue.toLocaleString("fr-FR")} MAD
           </p>
         </div>
         <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-          <p className="text-sm text-gray-500">Ce mois-ci</p>
+          <p className="text-sm text-gray-500">{t("ag_revenus_this_month")}</p>
           <p className="mt-2 text-2xl font-semibold text-gray-900">
             {thisMonthRevenue.toLocaleString("fr-FR")} MAD
           </p>
@@ -5249,18 +5210,18 @@ function RevenusPriveTab({
 
       <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
         <h3 className="mb-4 text-sm font-semibold text-gray-900">
-          Réservations confirmées ({confirmed.length})
+          {t("ag_status_confirmed")} ({confirmed.length})
         </h3>
         {confirmed.length === 0 ? (
-          <p className="text-sm text-gray-500">Aucune réservation confirmée pour le moment.</p>
+          <p className="text-sm text-gray-500">{t("ag_revenus_empty")}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-gray-500">
-                  <th className="px-4 py-2">Client</th>
-                  <th className="px-4 py-2">Dates</th>
-                  <th className="px-4 py-2">Montant</th>
+                  <th className="px-4 py-2">{t("ag_addbook_customer_name")}</th>
+                  <th className="px-4 py-2">{t("ag_revenus_dates")}</th>
+                  <th className="px-4 py-2">{t("ag_revenus_amount")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -5273,6 +5234,218 @@ function RevenusPriveTab({
                     <td className="px-4 py-3 font-medium">
                       {Number(b.total_price).toLocaleString("fr-FR")} MAD
                     </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ExportComptaTab({
+  agencyId,
+  vehicles,
+  bookings,
+}: {
+  agencyId: string;
+  vehicles: Vehicle[];
+  bookings: Booking[];
+}) {
+  const { t } = useLanguage();
+  type Expense = {
+    id: string;
+    vehicle_id: string;
+    category: string;
+    amount: number;
+    expense_date: string;
+    notes: string | null;
+  };
+
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadExpenses = useCallback(async () => {
+    const { data } = await supabase
+      .from("vehicle_expenses")
+      .select("id, vehicle_id, category, amount, expense_date, notes")
+      .eq("agency_id", agencyId)
+      .order("expense_date", { ascending: false });
+    setExpenses((data as Expense[]) ?? []);
+    setLoading(false);
+  }, [agencyId]);
+
+  useEffect(() => {
+    loadExpenses();
+  }, [loadExpenses]);
+
+  function vehicleLabel(vehicleId: string): string {
+    const v = vehicles.find((veh) => veh.id === vehicleId);
+    return v ? `${v.brand} ${v.model} (${v.plate})` : t("ag_narsa_unknown_vehicle");
+  }
+
+  const sales = bookings.filter((b) => b.status === "confirmed");
+  const totalSales = sales.reduce((sum, b) => sum + Number(b.total_price), 0);
+  const totalExpenses = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
+
+  function downloadCsv(filename: string, headers: string[], rows: (string | number)[][]) {
+    const escapeCell = (cell: string | number) => {
+      const str = String(cell);
+      return str.includes(",") || str.includes('"') || str.includes("\n")
+        ? `"${str.replace(/"/g, '""')}"`
+        : str;
+    };
+    const csvContent =
+      "\uFEFF" +
+      [headers, ...rows].map((row) => row.map(escapeCell).join(",")).join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function exportSales() {
+    downloadCsv(
+      `ventes-${new Date().toISOString().slice(0, 10)}.csv`,
+      [t("ag_common_date"), t("ag_addbook_customer_name"), t("ag_addbook_vehicle"), t("ag_revenus_amount")],
+      sales.map((b) => [
+        b.start_date,
+        b.customer_name,
+        b.vehicle_id ? vehicleLabel(b.vehicle_id) : "—",
+        Number(b.total_price),
+      ])
+    );
+  }
+
+  function exportExpenses() {
+    downloadCsv(
+      `achats-depenses-${new Date().toISOString().slice(0, 10)}.csv`,
+      [t("ag_common_date"), t("ag_addbook_vehicle"), t("ag_addveh_category"), t("ag_narsa_amount"), t("ag_common_description")],
+      expenses.map((e) => [
+        e.expense_date,
+        vehicleLabel(e.vehicle_id),
+        e.category,
+        Number(e.amount),
+        e.notes ?? "",
+      ])
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900">{t("ag_common_how")}</h3>
+        <p className="mt-2 text-sm text-gray-600">{t("ag_export_explain")}</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+          <p className="text-sm text-gray-500">{t("ag_export_total_sales")}</p>
+          <p className="mt-2 text-2xl font-semibold text-green-700">
+            {totalSales.toLocaleString("fr-FR")} MAD
+          </p>
+        </div>
+        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+          <p className="text-sm text-gray-500">{t("ag_export_total_expenses")}</p>
+          <p className="mt-2 text-2xl font-semibold text-red-700">
+            {totalExpenses.toLocaleString("fr-FR")} MAD
+          </p>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-gray-900">
+            {t("ag_export_sales_title")} ({sales.length})
+          </h3>
+          <Button
+            onClick={exportSales}
+            disabled={sales.length === 0}
+            className="text-white"
+            style={{ backgroundColor: "#D97706" }}
+          >
+            {t("ag_export_button")}
+          </Button>
+        </div>
+        {sales.length === 0 ? (
+          <p className="text-sm text-gray-500">{t("ag_export_sales_empty")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-gray-200 text-gray-500">
+                  <th className="px-4 py-2">{t("ag_common_date")}</th>
+                  <th className="px-4 py-2">{t("ag_addbook_customer_name")}</th>
+                  <th className="px-4 py-2">{t("ag_addbook_vehicle")}</th>
+                  <th className="px-4 py-2">{t("ag_revenus_amount")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {sales.map((b) => (
+                  <tr key={b.id} className="text-gray-700">
+                    <td className="px-4 py-3">{b.start_date}</td>
+                    <td className="px-4 py-3">{b.customer_name}</td>
+                    <td className="px-4 py-3">
+                      {b.vehicle_id ? vehicleLabel(b.vehicle_id) : "—"}
+                    </td>
+                    <td className="px-4 py-3 font-medium text-green-700">
+                      {Number(b.total_price).toLocaleString("fr-FR")} MAD
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-gray-900">
+            {t("ag_export_expenses_title")} ({expenses.length})
+          </h3>
+          <Button
+            onClick={exportExpenses}
+            disabled={expenses.length === 0}
+            className="text-white"
+            style={{ backgroundColor: "#D97706" }}
+          >
+            {t("ag_export_button")}
+          </Button>
+        </div>
+        {loading ? (
+          <p className="text-sm text-gray-500">{t("ag_common_loading")}</p>
+        ) : expenses.length === 0 ? (
+          <p className="text-sm text-gray-500">{t("ag_export_expenses_empty")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-gray-200 text-gray-500">
+                  <th className="px-4 py-2">{t("ag_common_date")}</th>
+                  <th className="px-4 py-2">{t("ag_addbook_vehicle")}</th>
+                  <th className="px-4 py-2">{t("ag_addveh_category")}</th>
+                  <th className="px-4 py-2">{t("ag_narsa_amount")}</th>
+                  <th className="px-4 py-2">{t("ag_common_description")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {expenses.map((e) => (
+                  <tr key={e.id} className="text-gray-700">
+                    <td className="px-4 py-3">{e.expense_date}</td>
+                    <td className="px-4 py-3">{vehicleLabel(e.vehicle_id)}</td>
+                    <td className="px-4 py-3">{e.category}</td>
+                    <td className="px-4 py-3 font-medium text-red-700">
+                      {Number(e.amount).toLocaleString("fr-FR")} MAD
+                    </td>
+                    <td className="px-4 py-3">{e.notes ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
