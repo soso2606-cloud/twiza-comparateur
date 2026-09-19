@@ -1,103 +1,155 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Menu, X } from 'lucide-react';
+import { supabase } from '@/lib/supabaseClient';
+import { Button } from '@/components/ui/button';
+import {
+  LayoutDashboard,
+  ClipboardList,
+  BadgeCheck,
+  ShieldAlert,
+  LifeBuoy,
+  Bot,
+  ShoppingBag,
+} from 'lucide-react';
 import { OverviewTab } from './components/OverviewTab';
 import { AdminBookingsTab } from './components/AdminBookingsTab';
 import { AgencyVerificationTab } from './components/AgencyVerificationTab';
 import { BlacklistValidationTab } from './components/BlacklistValidationTab';
 import { SupportTab } from './components/SupportTab';
 import { AssistantTab } from './components/AssistantTab';
+import { AdminMarketplaceTab } from './components/AdminMarketplaceTab';
 
 export default function AdminDashboard() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        router.push('/agence/connexion');
+        return;
+      }
+
+      const { data: adminRow } = await supabase
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (!adminRow) {
+        router.push('/agence/tableau-de-bord');
+        return;
+      }
+
+      setAuthorized(true);
+      setLoading(false);
+    })();
+  }, [router]);
+
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    router.push('/agence/connexion');
+  }
 
   const tabs = [
-    { id: 'overview', label: "Vue d'ensemble" },
-    { id: 'reservations', label: 'R\u00e9servations' },
-    { id: 'verification', label: 'V\u00e9rification Agences' },
-    { id: 'blacklist', label: 'Validation Blacklist' },
-    { id: 'support', label: 'Support' },
-    { id: 'assistant', label: 'Assistant IA' },
+    { id: 'overview', label: "Vue d'ensemble", icon: LayoutDashboard },
+    { id: 'reservations', label: 'Réservations', icon: ClipboardList },
+    { id: 'verification', label: 'Vérification Agences', icon: BadgeCheck },
+    { id: 'marketplace', label: 'Marketplace', icon: ShoppingBag },
+    { id: 'blacklist', label: 'Validation Blacklist', icon: ShieldAlert },
+    { id: 'support', label: 'Support', icon: LifeBuoy },
+    { id: 'assistant', label: 'Assistant IA', icon: Bot },
   ];
 
-  return (
-    <div className="flex h-screen bg-black text-white">
-      {/* Sidebar */}
-      <div
-        className={`${
-          sidebarOpen ? 'w-64' : 'w-20'
-        } bg-black border-r border-amber-900/30 transition-all duration-300 flex flex-col`}
-      >
-        <div className="p-6 border-b border-amber-900/30">
-          <h1 className="text-2xl font-light text-amber-500">
-            {sidebarOpen ? 'Twiza' : 'T'}
-          </h1>
-        </div>
+  const navTriggerClass = (active: boolean) =>
+    `flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition outline-none whitespace-nowrap ${
+      active
+        ? 'bg-gradient-to-r from-amber-500/20 to-amber-600/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.35)]'
+        : 'text-gray-300 hover:bg-white/5 hover:text-amber-300'
+    }`;
 
-        <nav className="flex-1 p-4">
-          <button className="w-full flex items-center space-x-3 px-4 py-3 rounded bg-amber-900/20 border border-amber-500/50 text-amber-500">
-            <Home size={20} />
-            {sidebarOpen && <span>Dashboard</span>}
-          </button>
-        </nav>
-
-        <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="p-4 border-t border-amber-900/30 hover:bg-amber-900/10 transition"
-        >
-          {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+  if (loading || !authorized) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#05060A]">
+        <p className="text-white/70">Chargement…</p>
       </div>
+    );
+  }
 
-      {/* Main Content */}
-      <div className="flex-1 overflow-auto bg-gradient-to-br from-black to-gray-950">
-        <div className="p-8">
-          <h1 className="text-4xl font-light text-amber-500 mb-8">
-            Dashboard Administrateur
-          </h1>
+  return (
+    <div className="flex min-h-screen flex-col bg-[#05060A]">
+      <header className="sticky top-0 z-40 border-b border-amber-500/10 bg-[#0A0C16]/95 backdrop-blur-xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3">
+          <div className="flex shrink-0 flex-col items-start text-left">
+            <span className="text-base font-bold text-amber-400">Twiza Mobility</span>
+            <span className="text-xs text-gray-500">Administration</span>
+          </div>
 
-          {/* Tabs */}
-          <div className="flex space-x-1 mb-8 border-b border-amber-900/30 overflow-x-auto">
-            {tabs.map((tab) => (
+          <nav className="flex flex-wrap items-center gap-1">
+            {tabs.map((tabItem) => (
               <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-6 py-3 font-light border-b-2 transition whitespace-nowrap ${
-                  activeTab === tab.id
-                    ? 'border-amber-500 text-amber-500'
-                    : 'border-transparent text-gray-400 hover:text-amber-500'
-                }`}
+                key={tabItem.id}
+                onClick={() => setActiveTab(tabItem.id)}
+                className={navTriggerClass(activeTab === tabItem.id)}
               >
-                {tab.label}
+                <tabItem.icon className="h-4 w-4" /> {tabItem.label}
               </button>
             ))}
-          </div>
+          </nav>
 
-          {/* Contenu reel, connecte a Supabase, dans un panneau clair */}
-          <div className="rounded-lg bg-white/5 p-6 text-white">
-            {activeTab === 'overview' && <OverviewTab />}
-            {activeTab === 'reservations' && <AdminBookingsTab />}
-            {activeTab === 'verification' && <AgencyVerificationTab />}
-            {activeTab === 'blacklist' && <BlacklistValidationTab />}
-            {activeTab === 'support' && <SupportTab />}
-            {activeTab === 'assistant' && <AssistantTab />}
+          <div className="flex shrink-0 items-center gap-3">
+            <Link
+              href="/agence/tableau-de-bord"
+              className="hidden rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-sm font-medium text-amber-300 hover:bg-amber-500/20 lg:block"
+            >
+              Mon agence
+            </Link>
+            <Button
+              variant="outline"
+              onClick={handleLogout}
+              className="border-amber-500/20 bg-transparent text-gray-400 hover:bg-white/5 hover:text-amber-300"
+            >
+              Déconnexion
+            </Button>
           </div>
         </div>
+      </header>
 
-        <footer className="border-t border-amber-500/10 px-8 py-6 text-center text-xs text-gray-500">
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link href="/conditions-generales" className="hover:text-amber-300">CGV</Link>
-            <span>&middot;</span>
-            <Link href="/politique-confidentialite" className="hover:text-amber-300">Politique de confidentialit&eacute;</Link>
-            <span>&middot;</span>
-            <Link href="/agence/support" className="hover:text-amber-300">Support</Link>
-          </div>
-          <p className="mt-2">&copy; {new Date().getFullYear()} Twiza Mobility</p>
-        </footer>
-      </div>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-8">
+        <h1 className="mb-6 text-2xl font-light text-amber-400">
+          {tabs.find((t) => t.id === activeTab)?.label}
+        </h1>
+
+        <div className="rounded-xl border border-amber-500/10 bg-gradient-to-br from-gray-900 to-gray-950 p-6">
+          {activeTab === 'overview' && <OverviewTab />}
+          {activeTab === 'reservations' && <AdminBookingsTab />}
+          {activeTab === 'verification' && <AgencyVerificationTab />}
+          {activeTab === 'marketplace' && <AdminMarketplaceTab />}
+          {activeTab === 'blacklist' && <BlacklistValidationTab />}
+          {activeTab === 'support' && <SupportTab />}
+          {activeTab === 'assistant' && <AssistantTab />}
+        </div>
+      </main>
+
+      <footer className="border-t border-amber-500/10 px-8 py-6 text-center text-xs text-gray-500">
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <Link href="/conditions-generales" className="hover:text-amber-300">CGV</Link>
+          <span>&middot;</span>
+          <Link href="/politique-confidentialite" className="hover:text-amber-300">Politique de confidentialité</Link>
+          <span>&middot;</span>
+          <Link href="/agence/support" className="hover:text-amber-300">Support</Link>
+        </div>
+        <p className="mt-2">&copy; {new Date().getFullYear()} Twiza Mobility</p>
+      </footer>
     </div>
   );
 }
