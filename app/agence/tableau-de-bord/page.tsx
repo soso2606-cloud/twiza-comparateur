@@ -697,6 +697,36 @@ function AvisTab({ agencyId }: { agencyId: string }) {
     })();
   }, [agencyId]);
 
+  async function handleReportReview(r: { id: string; customer_name: string; comment: string | null }) {
+    const reason = window.prompt(t("ag_avis_report_prompt"));
+    if (!reason) return;
+
+    const { data: agencyRow } = await supabase
+      .from("agencies")
+      .select("name, phone")
+      .eq("id", agencyId)
+      .maybeSingle();
+
+    const { data: refData } = await supabase.rpc("generate_ticket_reference");
+    const ref = (refData as string) ?? `TWZ-${Date.now()}`;
+
+    const { error } = await supabase.from("support_tickets").insert({
+      reference: ref,
+      source: "agence",
+      category: "avis_signale",
+      contact_name: agencyRow?.name || "Agence",
+      contact_phone: agencyRow?.phone ?? null,
+      subject: `Avis à examiner — ${r.customer_name}`,
+      message: `Avis (${r.id}) : "${r.comment ?? ""}". Motif du signalement : ${reason}`,
+    });
+
+    if (error) {
+      alert(t("ag_common_error") + " : " + error.message);
+      return;
+    }
+    alert(t("ag_booking_report_sent"));
+  }
+
   if (loading) {
     return <p className="text-gray-500">{t("ag_common_loading")}</p>;
   }
@@ -740,9 +770,17 @@ function AvisTab({ agencyId }: { agencyId: string }) {
             {r.comment && (
               <p className="mt-2 text-sm text-gray-600">{r.comment}</p>
             )}
-            <p className="mt-2 text-xs text-gray-400">
-              {new Date(r.created_at).toLocaleDateString("fr-FR")}
-            </p>
+            <div className="mt-2 flex items-center justify-between">
+              <p className="text-xs text-gray-400">
+                {new Date(r.created_at).toLocaleDateString("fr-FR")}
+              </p>
+              <button
+                onClick={() => handleReportReview(r)}
+                className="text-xs font-medium text-gray-400 hover:text-red-600"
+              >
+                {t("ag_avis_report")}
+              </button>
+            </div>
           </div>
         ))}
       </div>
@@ -4747,6 +4785,36 @@ function BookingsTab({
     onChanged();
   }
 
+  async function handleReportDispute(b: Booking) {
+    const reason = window.prompt(t("ag_booking_report_prompt"));
+    if (!reason) return;
+
+    const { data: agencyRow } = await supabase
+      .from("agencies")
+      .select("name, phone")
+      .eq("id", agencyId)
+      .maybeSingle();
+
+    const { data: refData } = await supabase.rpc("generate_ticket_reference");
+    const ref = (refData as string) ?? `TWZ-${Date.now()}`;
+
+    const { error } = await supabase.from("support_tickets").insert({
+      reference: ref,
+      source: "agence",
+      category: "double_reservation",
+      contact_name: agencyRow?.name || "Agence",
+      contact_phone: agencyRow?.phone ?? null,
+      subject: `Litige réservation — ${b.customer_name}`,
+      message: `Réservation du ${b.start_date} au ${b.end_date} (${b.id}). ${reason}`,
+    });
+
+    if (error) {
+      alert(t("ag_common_error") + " : " + error.message);
+      return;
+    }
+    alert(t("ag_booking_report_sent"));
+  }
+
   return (
     <div>
       {countByStatus.pending >= 3 && (
@@ -4876,6 +4944,12 @@ function BookingsTab({
                           {t("ag_booking_cancel")}
                         </button>
                       )}
+                      <button
+                        onClick={() => handleReportDispute(b)}
+                        className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-600 hover:bg-gray-50"
+                      >
+                        {t("ag_booking_report")}
+                      </button>
                     </div>
                   </td>
                 </tr>
