@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
+import { MaitreReplyPanel } from "./MaitreReplyPanel";
 
 interface Ticket {
   id: string;
@@ -14,12 +15,14 @@ interface Ticket {
   message: string;
   status: "ouvert" | "en_cours" | "resolu";
   created_at: string;
+  category?: string;
+  admin_response?: string | null;
 }
 
 const STATUS_LABEL: Record<string, string> = {
   ouvert: "Ouvert",
   en_cours: "En cours",
-  resolu: "R\u00e9solu",
+  resolu: "Résolu",
 };
 
 const STATUS_COLOR: Record<string, string> = {
@@ -34,6 +37,7 @@ export function SupportTab() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<"tous" | "ouvert" | "en_cours" | "resolu">("tous");
   const [busy, setBusy] = useState<string | null>(null);
+  const [openMaitre, setOpenMaitre] = useState<string | null>(null);
 
   const loadTickets = useCallback(async () => {
     setLoading(true);
@@ -75,7 +79,7 @@ export function SupportTab() {
         Erreur : {error}
         <br />
         <span className="text-sm text-gray-500">
-          V&eacute;rifiez que votre compte est bien dans la table admin_users.
+          Vérifiez que votre compte est bien dans la table admin_users.
         </span>
       </div>
     );
@@ -113,13 +117,13 @@ export function SupportTab() {
           onClick={() => setFilter("resolu")}
           className={`rounded-full px-3 py-1 ${filter === "resolu" ? "bg-green-600 text-white" : "bg-green-500/10 text-green-300"}`}
         >
-          R&eacute;solus ({counts.resolu})
+          Résolus ({counts.resolu})
         </button>
       </div>
 
       {filtered.length === 0 ? (
         <div className="rounded-lg border border-amber-500/10 bg-[#0A0C16] p-6 text-center text-gray-500">
-          Aucun ticket dans cette cat&eacute;gorie.
+          Aucun ticket dans cette catégorie.
         </div>
       ) : (
         <div className="space-y-3">
@@ -144,11 +148,16 @@ export function SupportTab() {
                   <p className="mt-1 text-sm text-gray-400">{t.message}</p>
                   <p className="mt-2 text-xs text-gray-500">
                     {t.contact_name}
-                    {t.contact_email ? ` \u00b7 ${t.contact_email}` : ""}
-                    {t.contact_phone ? ` \u00b7 ${t.contact_phone}` : ""}
-                    {" \u00b7 "}
+                    {t.contact_email ? ` · ${t.contact_email}` : ""}
+                    {t.contact_phone ? ` · ${t.contact_phone}` : ""}
+                    {" · "}
                     {new Date(t.created_at).toLocaleDateString("fr-FR")}
                   </p>
+                  {t.admin_response && (
+                    <div className="mt-2 rounded border border-amber-500/10 bg-white/5 p-2 text-xs text-gray-400">
+                      Réponse envoyée : {t.admin_response}
+                    </div>
+                  )}
                 </div>
                 <div className="flex shrink-0 gap-2">
                   {t.status !== "en_cours" && (
@@ -166,11 +175,21 @@ export function SupportTab() {
                       disabled={busy === t.id}
                       className="rounded border border-green-600 px-2 py-1 text-xs text-green-300 hover:bg-green-500/10 disabled:opacity-40"
                     >
-                      Marquer r&eacute;solu
+                      Marquer résolu
                     </button>
                   )}
+                  <button
+                    onClick={() => setOpenMaitre(openMaitre === t.id ? null : t.id)}
+                    className="rounded border border-amber-500/30 px-2 py-1 text-xs text-amber-300 hover:bg-amber-500/10"
+                  >
+                    {openMaitre === t.id ? "Fermer Maitre" : "Répondre avec Maitre"}
+                  </button>
                 </div>
               </div>
+
+              {openMaitre === t.id && (
+                <MaitreReplyPanel ticket={t} onSent={loadTickets} />
+              )}
             </div>
           ))}
         </div>
