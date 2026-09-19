@@ -13,6 +13,7 @@ import {
   LifeBuoy,
   Bot,
   ShoppingBag,
+  Star,
 } from 'lucide-react';
 import { OverviewTab } from './components/OverviewTab';
 import { AdminBookingsTab } from './components/AdminBookingsTab';
@@ -21,11 +22,13 @@ import { BlacklistValidationTab } from './components/BlacklistValidationTab';
 import { SupportTab } from './components/SupportTab';
 import { AssistantTab } from './components/AssistantTab';
 import { AdminMarketplaceTab } from './components/AdminMarketplaceTab';
+import { AdminReviewsTab } from './components/AdminReviewsTab';
 
 export default function AdminDashboard() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
+  const [accessError, setAccessError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
@@ -39,14 +42,25 @@ export default function AdminDashboard() {
         return;
       }
 
-      const { data: adminRow } = await supabase
+      const { data: adminRow, error: adminError } = await supabase
         .from('admin_users')
         .select('user_id')
         .eq('user_id', user.id)
         .maybeSingle();
 
+      if (adminError) {
+        setAccessError(
+          `Erreur technique lors de la vérification admin : ${adminError.message} (compte connecté : ${user.email ?? user.id})`
+        );
+        setLoading(false);
+        return;
+      }
+
       if (!adminRow) {
-        router.push('/agence/tableau-de-bord');
+        setAccessError(
+          `Ce compte (${user.email ?? user.id}) n'est pas reconnu comme administrateur.`
+        );
+        setLoading(false);
         return;
       }
 
@@ -65,6 +79,7 @@ export default function AdminDashboard() {
     { id: 'reservations', label: 'Réservations', icon: ClipboardList },
     { id: 'verification', label: 'Vérification Agences', icon: BadgeCheck },
     { id: 'marketplace', label: 'Marketplace', icon: ShoppingBag },
+    { id: 'avis', label: 'Avis clients', icon: Star },
     { id: 'blacklist', label: 'Validation Blacklist', icon: ShieldAlert },
     { id: 'support', label: 'Support', icon: LifeBuoy },
     { id: 'assistant', label: 'Assistant IA', icon: Bot },
@@ -77,10 +92,25 @@ export default function AdminDashboard() {
         : 'text-gray-300 hover:bg-white/5 hover:text-amber-300'
     }`;
 
-  if (loading || !authorized) {
+  if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#05060A]">
         <p className="text-white/70">Chargement…</p>
+      </div>
+    );
+  }
+
+  if (!authorized) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#05060A] px-6 text-center">
+        <p className="max-w-md text-red-400">{accessError}</p>
+        <Button
+          variant="outline"
+          onClick={() => router.push('/agence/tableau-de-bord')}
+          className="border-amber-500/20 bg-transparent text-gray-300 hover:bg-white/5 hover:text-amber-300"
+        >
+          Retourner à mon dashboard agence
+        </Button>
       </div>
     );
   }
@@ -134,6 +164,7 @@ export default function AdminDashboard() {
           {activeTab === 'reservations' && <AdminBookingsTab />}
           {activeTab === 'verification' && <AgencyVerificationTab />}
           {activeTab === 'marketplace' && <AdminMarketplaceTab />}
+          {activeTab === 'avis' && <AdminReviewsTab />}
           {activeTab === 'blacklist' && <BlacklistValidationTab />}
           {activeTab === 'support' && <SupportTab />}
           {activeTab === 'assistant' && <AssistantTab />}
