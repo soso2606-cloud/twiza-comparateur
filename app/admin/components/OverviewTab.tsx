@@ -24,9 +24,22 @@ interface AgencyRow {
   is_locked: boolean;
 }
 
+interface NetworkRow {
+  agency_id: string;
+  agency_name: string;
+  city: string | null;
+  verified: boolean;
+  total_vehicles: number;
+  available_vehicles: number;
+  rented_vehicles: number;
+  pending_bookings: number;
+  oldest_pending_days: number | null;
+}
+
 export function OverviewTab() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [agencies, setAgencies] = useState<AgencyRow[]>([]);
+  const [network, setNetwork] = useState<NetworkRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,9 +47,10 @@ export function OverviewTab() {
     setLoading(true);
     setError(null);
 
-    const [statsRes, agenciesRes] = await Promise.all([
+    const [statsRes, agenciesRes, networkRes] = await Promise.all([
       supabase.rpc("admin_dashboard_stats").single(),
       supabase.rpc("admin_agencies_overview"),
+      supabase.rpc("admin_network_overview"),
     ]);
 
     if (statsRes.error) {
@@ -49,6 +63,12 @@ export function OverviewTab() {
       setError(agenciesRes.error.message);
     } else {
       setAgencies((agenciesRes.data as AgencyRow[]) ?? []);
+    }
+
+    if (networkRes.error) {
+      setError(networkRes.error.message);
+    } else {
+      setNetwork((networkRes.data as NetworkRow[]) ?? []);
     }
 
     setLoading(false);
@@ -107,7 +127,104 @@ export function OverviewTab() {
   const activeAgencies = agencies.filter((a) => !a.is_locked && a.status === "active");
   const inactiveAgencies = agencies.filter((a) => !a.is_locked && a.status === "inactive");
 
+  const networkTotals = network.reduce(
+    (acc, r) => {
+      acc.vehicles += r.total_vehicles;
+      acc.available += r.available_vehicles;
+      acc.rented += r.rented_vehicles;
+      acc.pending += r.pending_bookings;
+      return acc;
+    },
+    { vehicles: 0, available: 0, rented: 0, pending: 0 }
+  );
+  const slowestAgencies = [...network]
+    .filter((r) => r.pending_bookings > 0)
+    .sort((a, b) => (b.oldest_pending_days ?? 0) - (a.oldest_pending_days ?? 0));
+
   return (
+    <div className="space-y-8">
+      <div>
+        <h3 className="mb-3 text-sm font-semibold text-white">Flotte du réseau</h3>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <StatCard label="Agences dans le réseau" value={network.length} />
+          <StatCard label="Véhicules au total" value={networkTotals.vehicles} />
+          <StatCard label="Disponibles" value={networkTotals.available} color="text-green-400" />
+          <StatCard label="Lou&eacute;s" value={networkTotals.rented} color="text-[#E3A93A]" />
+        </div>
+      </div>
+
+      {slowestAgencies.length > 0 && (
+        <div>
+          <h3 className="mb-3 text-sm font-semibold text-white">
+            R&eacute;servations en attente &mdash; agences &agrave; relancer
+          </h3>
+          <div className="bg-[#0A0C16] rounded-lg border border-amber-500/10 overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-white/5 text-gray-400 text-left">
+                <tr>
+                  <th className="p-3">Agence</th>
+                  <th className="p-3">R&eacute;servations en attente</th>
+                  <th className="p-3">La plus ancienne</th>
+                </tr>
+              </thead>
+              <tbody>
+                {slowestAgencies.map((r) => (
+                  <tr key={r.agency_id} className="border-t border-amber-500/10">
+                    <td className="p-3 font-medium text-white">{r.agency_name}</td>
+                    <td className="p-3 text-amber-300">{r.pending_bookings}</td>
+                    <td className="p-3 text-gray-300">
+                      {r.oldest_pending_days === 0
+                        ? "Aujourd'hui"
+                        : `${r.oldest_pending_days} jour${(r.oldest_pending_days ?? 0) > 1 ? "s" : ""}`}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      <div>
+        <h3 className="mb-3 text-sm font-semibold text-white">D&eacute;tail par agence</h3>
+        <div className="bg-[#0A0C16] rounded-lg border border-amber-500/10 overflow-hidden">
+          <table className="w-full text-sm">
+            <thead className="bg-white/5 text-gray-400 text-left">
+              <tr>
+                <th className="p-3">Agence</th>
+                <th className="p-3">Ville</th>
+                <th className="p-3">V&eacute;rifi&eacute;e</th>
+                <th className="p-3">V&eacute;hicules</th>
+                <th className="p-3">Disponibles</th>
+                <th className="p-3">Lou&eacute;s</th>
+                <th className="p-3">En attente</th>
+              </tr>
+            </thead>
+            <tbody>
+              {network.map((r) => (
+                <tr key={r.agency_id} className="border-t border-amber-500/10">
+                  <td className="p-3 font-medium text-white">{r.agency_name}</td>
+                  <td className="p-3 text-gray-400">{r.city ?? "—"}</td>
+                  <td className="p-3">
+                    {r.verified ? (
+                      <span className="rounded px-2 py-0.5 text-xs bg-green-500/20 text-green-300">
+                        V&eacute;rifi&eacute;e
+                      </span>
+                    ) : (
+                      <span className="text-gray-500">&mdash;</span>
+                    )}
+                  </td>
+                  <td className="p-3 text-gray-300">{r.total_vehicles}</td>
+                  <td className="p-3 text-green-400">{r.available_vehicles}</td>
+                  <td className="p-3 text-[#E3A93A]">{r.rented_vehicles}</td>
+                  <td className="p-3 text-gray-300">{r.pending_bookings}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
     <Tabs defaultValue="active">
       <TabsList>
         <TabsTrigger value="active">
@@ -192,6 +309,7 @@ export function OverviewTab() {
         />
       </TabsContent>
     </Tabs>
+    </div>
   );
 }
 
@@ -223,6 +341,7 @@ function AgencyList({
           <tr>
             <th className="p-3">Agence</th>
             <th className="p-3">Statut</th>
+            {showAmount && <th className="p-3">Paiement</th>}
             {showAmount && <th className="p-3">Total d&ucirc;</th>}
             <th className="p-3">Acc&egrave;s</th>
             <th className="p-3">Action</th>
@@ -231,7 +350,7 @@ function AgencyList({
         <tbody>
           {agencies.map((a) => (
             <tr key={a.agency_id} className="border-t border-amber-500/10">
-              <td className="p-3 font-medium">{a.agency_name}</td>
+              <td className="p-3 font-medium text-white">{a.agency_name}</td>
               <td className="p-3">
                 <span
                   className={`px-2 py-1 rounded text-xs ${
@@ -245,6 +364,19 @@ function AgencyList({
                   {a.status}
                 </span>
               </td>
+              {showAmount && (
+                <td className="p-3">
+                  {a.total_unpaid > 0 ? (
+                    <span className="rounded px-2 py-0.5 text-xs font-semibold bg-red-500/20 text-red-300">
+                      Impay&eacute;
+                    </span>
+                  ) : (
+                    <span className="rounded px-2 py-0.5 text-xs font-semibold bg-green-500/20 text-green-300">
+                      Pay&eacute;
+                    </span>
+                  )}
+                </td>
+              )}
               {showAmount && (
                 <td className={`p-3 ${a.total_unpaid > 0 ? "text-red-400 font-medium" : ""}`}>
                   {a.total_unpaid.toFixed(2)} MAD
@@ -261,7 +393,7 @@ function AgencyList({
                 <div className="flex gap-2">
                   <button
                     onClick={() => onToggleStatus(a.agency_id, a.status)}
-                    className="text-xs px-3 py-1 rounded border border-amber-500/20 hover:bg-white/5"
+                    className="text-xs px-3 py-1 rounded border border-amber-500/20 text-gray-300 hover:bg-white/5 hover:text-amber-300"
                   >
                     {a.status === "active" ? "D\u00e9sactiver" : "Activer"}
                   </button>
@@ -286,7 +418,7 @@ function AgencyList({
 function StatCard({
   label,
   value,
-  color = "text-[#1F3A2E]",
+  color = "text-white",
 }: {
   label: string;
   value: string | number;
