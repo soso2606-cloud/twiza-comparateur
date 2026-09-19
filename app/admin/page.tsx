@@ -14,6 +14,7 @@ import {
   Bot,
   ShoppingBag,
   Star,
+  AlertTriangle,
 } from 'lucide-react';
 import { OverviewTab } from './components/OverviewTab';
 import { AdminBookingsTab } from './components/AdminBookingsTab';
@@ -23,6 +24,7 @@ import { SupportTab } from './components/SupportTab';
 import { AssistantTab } from './components/AssistantTab';
 import { AdminMarketplaceTab } from './components/AdminMarketplaceTab';
 import { AdminReviewsTab } from './components/AdminReviewsTab';
+import { AdminDisputesTab } from './components/AdminDisputesTab';
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -80,6 +82,7 @@ export default function AdminDashboard() {
     { id: 'verification', label: 'Vérification Agences', icon: BadgeCheck },
     { id: 'marketplace', label: 'Marketplace', icon: ShoppingBag },
     { id: 'avis', label: 'Avis clients', icon: Star },
+    { id: 'litiges', label: 'Litiges', icon: AlertTriangle },
     { id: 'blacklist', label: 'Validation Blacklist', icon: ShieldAlert },
     { id: 'support', label: 'Support', icon: LifeBuoy },
     { id: 'assistant', label: 'Assistant IA', icon: Bot },
@@ -165,6 +168,7 @@ export default function AdminDashboard() {
           {activeTab === 'verification' && <AgencyVerificationTab />}
           {activeTab === 'marketplace' && <AdminMarketplaceTab />}
           {activeTab === 'avis' && <AdminReviewsTab />}
+          {activeTab === 'litiges' && <AdminDisputesTab />}
           {activeTab === 'blacklist' && <BlacklistValidationTab />}
           {activeTab === 'support' && <SupportTab />}
           {activeTab === 'assistant' && <AssistantTab />}
