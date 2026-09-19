@@ -690,6 +690,7 @@ function AvisTab({ agencyId }: { agencyId: string }) {
         .from("reviews")
         .select("id, customer_name, rating, comment, created_at")
         .eq("agency_id", agencyId)
+        .eq("status", "approved")
         .order("created_at", { ascending: false });
       setReviews(data ?? []);
       setLoading(false);
