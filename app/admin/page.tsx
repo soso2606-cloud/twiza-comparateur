@@ -16,6 +16,7 @@ import {
   Star,
   AlertTriangle,
   Briefcase,
+  Sparkles,
 } from 'lucide-react';
 import { OverviewTab } from './components/OverviewTab';
 import { AdminBookingsTab } from './components/AdminBookingsTab';
@@ -27,12 +28,14 @@ import { AdminMarketplaceTab } from './components/AdminMarketplaceTab';
 import { AdminReviewsTab } from './components/AdminReviewsTab';
 import { AdminDisputesTab } from './components/AdminDisputesTab';
 import { AdminCareersTab } from './components/AdminCareersTab';
+import { AdminMaitreJournalTab } from './components/AdminMaitreJournalTab';
 
 export default function AdminDashboard() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
   const [accessError, setAccessError] = useState<string | null>(null);
+  const [role, setRole] = useState<'admin' | 'agent_sav'>('admin');
   const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
@@ -68,6 +71,24 @@ export default function AdminDashboard() {
         return;
       }
 
+      // Le rôle (admin / agent_sav) est lu séparément et sans bloquer :
+      // si la colonne "role" n'existe pas encore (SQL pas encore exécuté),
+      // on considère simplement le compte comme admin complet par défaut.
+      try {
+        const { data: roleRow } = await supabase
+          .from('admin_users')
+          .select('role')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        const resolvedRole = roleRow?.role === 'agent_sav' ? 'agent_sav' : 'admin';
+        setRole(resolvedRole);
+        if (resolvedRole === 'agent_sav') {
+          setActiveTab('support');
+        }
+      } catch {
+        setRole('admin');
+      }
+
       setAuthorized(true);
       setLoading(false);
     })();
@@ -78,7 +99,7 @@ export default function AdminDashboard() {
     router.push('/agence/connexion');
   }
 
-  const tabs = [
+  const allTabs = [
     { id: 'overview', label: "Vue d'ensemble", icon: LayoutDashboard },
     { id: 'reservations', label: 'Réservations', icon: ClipboardList },
     { id: 'verification', label: 'Vérification Agences', icon: BadgeCheck },
@@ -88,8 +109,13 @@ export default function AdminDashboard() {
     { id: 'carrieres', label: 'Recrutement', icon: Briefcase },
     { id: 'blacklist', label: 'Validation Blacklist', icon: ShieldAlert },
     { id: 'support', label: 'Support', icon: LifeBuoy },
+    { id: 'maitre', label: 'Journal Maitre', icon: Sparkles },
     { id: 'assistant', label: 'Assistant IA', icon: Bot },
   ];
+
+  // Un agent SAV n'a accès qu'au Support — tout le reste (finances,
+  // vérification, blacklist...) reste réservé aux comptes admin complets.
+  const tabs = role === 'agent_sav' ? allTabs.filter((t) => t.id === 'support') : allTabs;
 
   const navTriggerClass = (active: boolean) =>
     `flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition outline-none whitespace-nowrap ${
@@ -175,6 +201,7 @@ export default function AdminDashboard() {
           {activeTab === 'carrieres' && <AdminCareersTab />}
           {activeTab === 'blacklist' && <BlacklistValidationTab />}
           {activeTab === 'support' && <SupportTab />}
+          {activeTab === 'maitre' && <AdminMaitreJournalTab />}
           {activeTab === 'assistant' && <AssistantTab />}
         </div>
       </main>
