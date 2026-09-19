@@ -2774,6 +2774,7 @@ function MarketplaceTab({
     buyer_agency_id?: string | null;
     sold_price?: number | null;
     sold_at?: string | null;
+    reject_reason?: string | null;
   };
 
   const [listings, setListings] = useState<Listing[]>([]);
@@ -2799,11 +2800,11 @@ function MarketplaceTab({
     const { data } = await supabase
       .from("vehicle_marketplace_listings")
       .select()
-      .eq("status", "available")
+      .or(`status.eq.available,agency_id.eq.${agencyId}`)
       .order("created_at", { ascending: false });
     setListings((data as Listing[]) ?? []);
     setLoading(false);
-  }, []);
+  }, [agencyId]);
 
   const loadHistory = useCallback(async () => {
     const { data: sold } = await supabase
@@ -2891,6 +2892,7 @@ function MarketplaceTab({
       agency_id: agencyId,
       asking_price: parseFloat(askingPrice),
       reason: reason || null,
+      status: "pending",
     });
 
     setSubmitting(false);
@@ -3005,9 +3007,19 @@ function MarketplaceTab({
                           {v ? `${v.brand} ${v.model}` : t("ag_narsa_unknown_vehicle")}
                         </p>
                         <p className="text-sm text-gray-500">
-                          {l.asking_price.toLocaleString("fr-FR")} MAD &middot; {t("ag_market_commission_estimate")}
-                          {" "}: {(l.asking_price * 0.2).toLocaleString("fr-FR")} MAD
+                          {l.asking_price.toLocaleString("fr-FR")} MAD
                         </p>
+                        {l.status === "pending" && (
+                          <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                            {t("ag_market_status_pending")}
+                          </span>
+                        )}
+                        {l.status === "rejected" && (
+                          <span className="mt-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                            {t("ag_market_status_rejected")}
+                            {l.reject_reason ? ` : ${l.reject_reason}` : ""}
+                          </span>
+                        )}
                       </div>
                       <button
                         onClick={() => withdrawListing(l.id)}
