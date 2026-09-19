@@ -2730,7 +2730,7 @@ function RentabiliteTab({
                     {r.brand} {r.model}
                   </td>
                   <td className="px-4 py-3">
-                    {r.mileage ? `${r.mileage.toLocaleString("fr-FR")} km` : "&mdash;"}
+                    {r.mileage ? `${r.mileage.toLocaleString("fr-FR")} km` : "—"}
                   </td>
                   <td className="px-4 py-3">{r.total_revenue.toLocaleString("fr-FR")} MAD</td>
                   <td className="px-4 py-3">{r.total_expenses.toLocaleString("fr-FR")} MAD</td>
@@ -2744,7 +2744,7 @@ function RentabiliteTab({
                   <td className="px-4 py-3">
                     {r.profit_per_1000km !== null
                       ? `${r.profit_per_1000km.toLocaleString("fr-FR")} MAD`
-                      : "&mdash;"}
+                      : "—"}
                   </td>
                 </tr>
               ))}
