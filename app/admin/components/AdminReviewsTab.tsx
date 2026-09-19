@@ -16,11 +16,18 @@ interface ReviewRow {
   created_at: string;
 }
 
+interface AiCheck {
+  verdict: "ok" | "a_verifier";
+  reason: string;
+}
+
 export function AdminReviewsTab() {
   const [rows, setRows] = useState<ReviewRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [aiChecks, setAiChecks] = useState<Record<string, AiCheck>>({});
+  const [checking, setChecking] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -70,6 +77,32 @@ export function AdminReviewsTab() {
     loadData();
   }
 
+  async function handleAiCheck(review: ReviewRow) {
+    setChecking(review.id);
+    try {
+      const res = await fetch("/api/maitre/avis-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ comment: review.comment, rating: review.rating }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Maitre n'a pas pu analyser cet avis.");
+        setChecking(null);
+        return;
+      }
+      setAiChecks((prev) => ({ ...prev, [review.id]: { verdict: data.verdict, reason: data.reason } }));
+      await supabase.rpc("admin_log_review_ai_check", {
+        p_review_id: review.id,
+        p_verdict: data.verdict,
+        p_reason: data.reason,
+      });
+    } catch {
+      alert("Maitre est injoignable pour le moment.");
+    }
+    setChecking(null);
+  }
+
   async function handleReply(reviewId: string, currentReply: string | null) {
     const reply = window.prompt("Réponse publique à cet avis :", currentReply ?? "");
     if (reply === null) return;
@@ -99,6 +132,7 @@ export function AdminReviewsTab() {
   const rejected = rows.filter((r) => r.status === "rejected");
 
   function ReviewCard({ r, showActions }: { r: ReviewRow; showActions: "pending" | "approved" }) {
+    const check = aiChecks[r.id];
     return (
       <div className="rounded-lg border border-amber-500/10 bg-[#0A0C16] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -117,9 +151,28 @@ export function AdminReviewsTab() {
             Réponse Twiza : {r.admin_reply}
           </div>
         )}
+        {check && (
+          <div
+            className={`mt-2 rounded border p-2 text-xs ${
+              check.verdict === "ok"
+                ? "border-green-600/30 bg-green-500/10 text-green-300"
+                : "border-red-600/30 bg-red-500/10 text-red-300"
+            }`}
+          >
+            {check.verdict === "ok" ? "Maitre : rien à signaler" : "Maitre : à vérifier"}
+            {check.reason ? ` — ${check.reason}` : ""}
+          </div>
+        )}
         <div className="mt-3 flex gap-2">
           {showActions === "pending" && (
             <>
+              <button
+                onClick={() => handleAiCheck(r)}
+                disabled={checking === r.id}
+                className="text-xs px-3 py-1 rounded border border-amber-500/30 text-amber-300 hover:bg-amber-500/10 disabled:opacity-40"
+              >
+                {checking === r.id ? "Analyse..." : "Analyser avec Maitre"}
+              </button>
               <button
                 onClick={() => handleReview(r.id, "approved")}
                 disabled={busy === r.id}
