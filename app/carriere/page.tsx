@@ -1,160 +1,220 @@
 'use client';
 
-import { ArrowLeft, Briefcase, TrendingUp, Users, CheckCircle2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 
-const ROLES = [
-  {
-    title: 'Commercial(e) terrain',
-    desc: "D\u00e9marchage d'agences de location partout au Maroc pour rejoindre le r\u00e9seau Twiza.",
-  },
-  {
-    title: 'Charg\u00e9(e) de partenariats',
-    desc: 'D\u00e9veloppement et suivi des relations avec les agences partenaires existantes.',
-  },
-  {
-    title: 'Support client',
-    desc: 'Accompagnement des clients et des agences au quotidien sur la plateforme.',
-  },
-];
+type JobPosting = {
+  id: string;
+  title: string;
+  location: string | null;
+  contract_type: string | null;
+  description: string;
+  created_at: string;
+};
 
-export default function CarrierePage() {
+export default function CarrieresPage() {
   const router = useRouter();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [message, setMessage] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState('');
+  const [jobs, setJobs] = useState<JobPosting[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [openJobId, setOpenJobId] = useState<string | null>(null);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!name.trim() || !email.trim()) {
-      setError('Merci de remplir au moins votre nom et votre email.');
-      return;
-    }
-    setSubmitting(true);
-    setError('');
-
-    const { error: insertError } = await supabase.from('leads').insert({
-      type: 'carriere',
-      name: name.trim(),
-      email: email.trim(),
-      phone: phone.trim() || null,
-      message: message.trim() || null,
-    });
-
-    setSubmitting(false);
-    if (insertError) {
-      setError('Une erreur est survenue. Merci de r&eacute;essayer.');
-    } else {
-      setSuccess(true);
-    }
-  }
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from('job_postings')
+        .select('id, title, location, contract_type, description, created_at')
+        .eq('status', 'open')
+        .order('created_at', { ascending: false });
+      setJobs((data as JobPosting[]) ?? []);
+      setLoading(false);
+    })();
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
       <nav className="border-b border-amber-500/10 py-6 px-6 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
+        <div className="max-w-5xl mx-auto flex items-center justify-between">
           <button
             onClick={() => router.push('/')}
-            className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
+            className="text-2xl font-light text-amber-500 hover:text-amber-400 transition"
           >
-            <ArrowLeft size={20} />
-            <span className="font-light">Retour</span>
+            Twiza Mobility
           </button>
-          <h1 className="text-2xl font-light text-amber-500">Twiza Mobility</h1>
-          <div className="w-20"></div>
+          <button
+            onClick={() => router.push('/')}
+            className="text-gray-400 hover:text-amber-500 transition"
+          >
+            Accueil
+          </button>
         </div>
       </nav>
 
-      <div className="py-16 px-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <Briefcase size={40} className="mx-auto mb-4 text-amber-500" />
-            <h1 className="text-4xl font-light mb-4">Rejoignez l'&eacute;quipe Twiza</h1>
-            <p className="text-gray-400 max-w-xl mx-auto">
-              On construit le premier r&eacute;seau national de location de v&eacute;hicules au
-              Maroc. On cherche des personnes motiv&eacute;es, notamment pour le d&eacute;veloppement
-              commercial.
-            </p>
-          </div>
+      <div className="max-w-5xl mx-auto px-6 py-16">
+        <h1 className="text-4xl font-light mb-3">Rejoignez le r&eacute;seau Twiza</h1>
+        <p className="text-gray-400 mb-12 max-w-2xl">
+          Nous construisons la premi&egrave;re plateforme de location de v&eacute;hicules du Maroc
+          qui connecte des agences ind&eacute;pendantes plut&ocirc;t que de les concurrencer.
+          D&eacute;couvrez nos postes ouverts.
+        </p>
 
-          <div className="grid md:grid-cols-3 gap-6 mb-16">
-            {ROLES.map((role) => (
-              <div
-                key={role.title}
-                className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6"
-              >
-                <TrendingUp className="text-amber-500 mb-3" size={24} />
-                <h3 className="text-lg font-semibold mb-2">{role.title}</h3>
-                <p className="text-gray-400 text-sm">{role.desc}</p>
-              </div>
-            ))}
-          </div>
+        {loading && <p className="text-gray-400">Chargement...</p>}
 
-          <div className="max-w-xl mx-auto">
-            {success ? (
-              <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-8 text-center">
-                <CheckCircle2 size={48} className="text-green-500 mx-auto mb-4" />
-                <p className="text-lg">
-                  Merci ! Votre candidature a bien &eacute;t&eacute; re&ccedil;ue, on vous
-                  recontacte rapidement.
-                </p>
-              </div>
-            ) : (
-              <form
-                onSubmit={handleSubmit}
-                className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-8 space-y-4"
-              >
-                <h2 className="text-xl font-light mb-4 flex items-center gap-2">
-                  <Users size={20} className="text-amber-500" />
-                  Postuler
-                </h2>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Nom complet"
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500"
-                />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email"
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500"
-                />
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="T&eacute;l&eacute;phone (facultatif)"
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500"
-                />
-                <textarea
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Poste souhait&eacute;, exp&eacute;rience..."
-                  rows={4}
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 resize-none"
-                />
-                {error && <p className="text-red-400 text-sm">{error}</p>}
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition disabled:opacity-50"
-                >
-                  {submitting ? 'Envoi...' : 'Envoyer ma candidature'}
-                </button>
-              </form>
-            )}
+        {!loading && jobs.length === 0 && (
+          <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/10 rounded-xl p-12 text-center">
+            <p className="text-gray-400">Aucun poste ouvert pour le moment.</p>
           </div>
+        )}
+
+        <div className="space-y-4">
+          {jobs.map((job) => (
+            <div
+              key={job.id}
+              className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/10 rounded-xl overflow-hidden"
+            >
+              <button
+                onClick={() => setOpenJobId(openJobId === job.id ? null : job.id)}
+                className="w-full text-left p-6 flex items-center justify-between gap-4"
+              >
+                <div>
+                  <h2 className="text-xl font-semibold text-white">{job.title}</h2>
+                  <p className="text-sm text-gray-400 mt-1">
+                    {[job.contract_type, job.location].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+                <span className="shrink-0 text-amber-500 text-sm font-medium">
+                  {openJobId === job.id ? 'Fermer' : 'Voir le poste'}
+                </span>
+              </button>
+
+              {openJobId === job.id && (
+                <div className="px-6 pb-6 border-t border-amber-500/10 pt-4">
+                  <p className="text-gray-300 whitespace-pre-line mb-6">{job.description}</p>
+                  <ApplicationForm jobId={job.id} jobTitle={job.title} />
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </div>
     </div>
+  );
+}
+
+function ApplicationForm({ jobId, jobTitle }: { jobId: string; jobTitle: string }) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [message, setMessage] = useState('');
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError('');
+
+    if (!name.trim() || !email.trim() || !cvFile) {
+      setError('Merci de remplir votre nom, votre email, et de joindre un CV.');
+      return;
+    }
+
+    setSubmitting(true);
+
+    const path = `${jobId}/${Date.now()}-${cvFile.name}`;
+    const { error: uploadError } = await supabase.storage
+      .from('job-applications')
+      .upload(path, cvFile);
+
+    if (uploadError) {
+      setSubmitting(false);
+      setError("Échec de l'envoi du CV. Merci de réessayer.");
+      return;
+    }
+
+    const { error: insertError } = await supabase.from('job_applications').insert({
+      job_posting_id: jobId,
+      candidate_name: name.trim(),
+      candidate_email: email.trim(),
+      candidate_phone: phone.trim() || null,
+      message: message.trim() || null,
+      cv_path: path,
+    });
+
+    setSubmitting(false);
+
+    if (insertError) {
+      setError("Échec de l'envoi de la candidature. Merci de réessayer.");
+      return;
+    }
+
+    setSuccess(true);
+  }
+
+  if (success) {
+    return (
+      <div className="rounded-lg border border-green-600/40 bg-green-500/10 p-4 text-green-300 text-sm">
+        Candidature envoy&eacute;e pour le poste &laquo; {jobTitle} &raquo;. Nous reviendrons vers vous rapidement.
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm text-amber-500 mb-2">Nom complet</label>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+          />
+        </div>
+        <div>
+          <label className="block text-sm text-amber-500 mb-2">Email</label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+          />
+        </div>
+        <div>
+          <label className="block text-sm text-amber-500 mb-2">T&eacute;l&eacute;phone (optionnel)</label>
+          <input
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+          />
+        </div>
+        <div>
+          <label className="block text-sm text-amber-500 mb-2">CV (PDF)</label>
+          <input
+            type="file"
+            accept=".pdf,.doc,.docx"
+            onChange={(e) => setCvFile(e.target.files?.[0] ?? null)}
+            className="w-full text-sm text-gray-300 file:mr-4 file:rounded-lg file:border-0 file:bg-amber-600 file:px-4 file:py-2 file:text-black file:font-medium"
+          />
+        </div>
+      </div>
+      <div>
+        <label className="block text-sm text-amber-500 mb-2">Message (optionnel)</label>
+        <textarea
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          rows={4}
+          className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition"
+        />
+      </div>
+      {error && <p className="text-sm text-red-400">{error}</p>}
+      <button
+        type="submit"
+        disabled={submitting}
+        className="bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold px-6 py-3 rounded-lg transition disabled:opacity-50"
+      >
+        {submitting ? 'Envoi...' : 'Envoyer ma candidature'}
+      </button>
+    </form>
   );
 }
