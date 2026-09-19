@@ -208,10 +208,10 @@ export function AdminBookingsTab() {
                       {b.customer_email ? ` \u00b7 ${b.customer_email}` : ""}
                     </div>
                   </td>
-                  <td className="p-3">{b.agency_name}</td>
-                  <td className="p-3">{b.start_date}</td>
-                  <td className="p-3">{b.end_date}</td>
-                  <td className="p-3 font-medium">{Number(b.total_price).toLocaleString("fr-FR")} MAD</td>
+                  <td className="p-3 text-gray-300">{b.agency_name}</td>
+                  <td className="p-3 text-gray-300">{b.start_date}</td>
+                  <td className="p-3 text-gray-300">{b.end_date}</td>
+                  <td className="p-3 font-medium text-white">{Number(b.total_price).toLocaleString("fr-FR")} MAD</td>
                   <td className="p-3 font-medium text-[#A8552E]">
                     {b.status === "confirmed"
                       ? `${computeCommission(b).toLocaleString("fr-FR")} MAD`
