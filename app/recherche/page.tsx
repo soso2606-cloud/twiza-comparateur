@@ -1,6 +1,6 @@
 'use client';
 
-import { Heart, Star } from 'lucide-react';
+import { Heart, Star, BadgeCheck } from 'lucide-react';
 import { Suspense, useEffect, useState, FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
@@ -26,6 +26,7 @@ type Agency = {
   name: string;
   city: string;
   logo_url?: string | null;
+  verified?: boolean | null;
 };
 
 function daysBetween(start: string, end: string): number {
@@ -120,7 +121,7 @@ function RechercheContent() {
     // 1. Agences actives dans la ville (comparaison insensible a la casse)
     const { data: agencyRows } = await supabase
       .from('agencies_public')
-      .select('id, name, city, logo_url')
+      .select('id, name, city, logo_url, verified')
       .ilike('city', cityValue)
       .eq('status', 'active');
 
@@ -344,8 +345,16 @@ function RechercheContent() {
                               <h3 className="text-xl font-semibold text-white">
                                 {vehicle.brand} {vehicle.model}
                               </h3>
-                              <p className="text-gray-400 text-sm">
+                              <p className="text-gray-400 text-sm flex items-center gap-1">
                                 {agency?.name ?? 'Agence'} &middot; {vehicle.year}
+                                {agency?.verified && (
+                                  <span
+                                    title="Agence v&eacute;rifi&eacute;e par Twiza"
+                                    className="inline-flex items-center gap-0.5 text-amber-400"
+                                  >
+                                    <BadgeCheck size={14} />
+                                  </span>
+                                )}
                               </p>
                             </div>
                           </div>
