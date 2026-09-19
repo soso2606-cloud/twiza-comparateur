@@ -2771,6 +2771,9 @@ function MarketplaceTab({
     reason: string | null;
     status: string;
     created_at: string;
+    buyer_agency_id?: string | null;
+    sold_price?: number | null;
+    sold_at?: string | null;
   };
 
   const [listings, setListings] = useState<Listing[]>([]);
@@ -2783,6 +2786,15 @@ function MarketplaceTab({
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const [salesHistory, setSalesHistory] = useState<Listing[]>([]);
+  const [purchaseHistory, setPurchaseHistory] = useState<Listing[]>([]);
+  const [agencyNames, setAgencyNames] = useState<Record<string, string>>({});
+
+  const [buyingListing, setBuyingListing] = useState<Listing | null>(null);
+  const [buyPrice, setBuyPrice] = useState("");
+  const [buyError, setBuyError] = useState("");
+  const [buySubmitting, setBuySubmitting] = useState(false);
+
   const loadListings = useCallback(async () => {
     const { data } = await supabase
       .from("vehicle_marketplace_listings")
@@ -2793,9 +2805,77 @@ function MarketplaceTab({
     setLoading(false);
   }, []);
 
+  const loadHistory = useCallback(async () => {
+    const { data: sold } = await supabase
+      .from("vehicle_marketplace_listings")
+      .select()
+      .eq("agency_id", agencyId)
+      .eq("status", "sold")
+      .order("sold_at", { ascending: false });
+    const { data: bought } = await supabase
+      .from("vehicle_marketplace_listings")
+      .select()
+      .eq("buyer_agency_id", agencyId)
+      .eq("status", "sold")
+      .order("sold_at", { ascending: false });
+
+    setSalesHistory((sold as Listing[]) ?? []);
+    setPurchaseHistory((bought as Listing[]) ?? []);
+
+    const ids = Array.from(
+      new Set(
+        [...((sold as Listing[]) ?? []), ...((bought as Listing[]) ?? [])]
+          .flatMap((l) => [l.agency_id, l.buyer_agency_id])
+          .filter((v): v is string => Boolean(v))
+      )
+    );
+    if (ids.length > 0) {
+      const { data: ags } = await supabase.from("agencies").select("id,name").in("id", ids);
+      const map: Record<string, string> = {};
+      (ags ?? []).forEach((a: { id: string; name: string }) => {
+        map[a.id] = a.name;
+      });
+      setAgencyNames(map);
+    }
+  }, [agencyId]);
+
   useEffect(() => {
     loadListings();
-  }, [loadListings]);
+    loadHistory();
+  }, [loadListings, loadHistory]);
+
+  async function confirmPurchase() {
+    if (!buyingListing) return;
+    if (!buyPrice) {
+      setBuyError(t("ag_market_fill_required"));
+      return;
+    }
+    setBuySubmitting(true);
+    setBuyError("");
+
+    const { error: buyErr } = await supabase
+      .from("vehicle_marketplace_listings")
+      .update({
+        status: "sold",
+        buyer_agency_id: agencyId,
+        sold_price: parseFloat(buyPrice),
+        sold_at: new Date().toISOString(),
+      })
+      .eq("id", buyingListing.id)
+      .eq("status", "available");
+
+    setBuySubmitting(false);
+
+    if (buyErr) {
+      setBuyError(buyErr.message);
+      return;
+    }
+
+    setBuyingListing(null);
+    setBuyPrice("");
+    loadListings();
+    loadHistory();
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -2962,13 +3042,126 @@ function MarketplaceTab({
                       {l.asking_price.toLocaleString("fr-FR")} MAD
                     </p>
                     {l.reason && <p className="mt-1 text-sm text-gray-500">{l.reason}</p>}
+                    <Button
+                      onClick={() => {
+                        setBuyingListing(l);
+                        setBuyPrice(String(l.asking_price));
+                        setBuyError("");
+                      }}
+                      className="mt-3 w-full text-white"
+                      style={{ backgroundColor: "#D97706" }}
+                    >
+                      {t("ag_market_buy_button")}
+                    </Button>
                   </div>
                 ))}
               </div>
             )}
           </div>
+
+          {salesHistory.length > 0 && (
+            <div>
+              <h3 className="mb-3 text-sm font-semibold text-gray-900">
+                {t("ag_market_sales_history")}
+              </h3>
+              <div className="space-y-3">
+                {salesHistory.map((l) => {
+                  const v = vehicles.find((veh) => veh.id === l.vehicle_id);
+                  return (
+                    <div
+                      key={l.id}
+                      className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+                    >
+                      <div>
+                        <p className="font-medium text-gray-900">
+                          {v ? `${v.brand} ${v.model}` : t("ag_narsa_unknown_vehicle")}
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          {t("ag_market_sold_to")}{" "}
+                          {l.buyer_agency_id
+                            ? agencyNames[l.buyer_agency_id] ?? l.buyer_agency_id.slice(0, 8)
+                            : "—"}
+                          {" "}&middot;{" "}
+                          {(l.sold_price ?? l.asking_price).toLocaleString("fr-FR")} MAD
+                          {l.sold_at && (
+                            <> &middot; {new Date(l.sold_at).toLocaleDateString("fr-FR")}</>
+                          )}
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
+                        {t("ag_market_status_sold")}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {purchaseHistory.length > 0 && (
+            <div>
+              <h3 className="mb-3 text-sm font-semibold text-gray-900">
+                {t("ag_market_purchase_history")}
+              </h3>
+              <div className="space-y-3">
+                {purchaseHistory.map((l) => (
+                  <div
+                    key={l.id}
+                    className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+                  >
+                    <div>
+                      <p className="font-medium text-gray-900">
+                        {t("ag_market_vehicle_id")} {l.vehicle_id.slice(0, 8)}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        {t("ag_market_bought_from")}{" "}
+                        {agencyNames[l.agency_id] ?? l.agency_id.slice(0, 8)}
+                        {" "}&middot;{" "}
+                        {(l.sold_price ?? l.asking_price).toLocaleString("fr-FR")} MAD
+                        {l.sold_at && (
+                          <> &middot; {new Date(l.sold_at).toLocaleDateString("fr-FR")}</>
+                        )}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
+                      {t("ag_market_status_sold")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </>
       )}
+
+      <Dialog open={!!buyingListing} onOpenChange={(o) => !o && setBuyingListing(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("ag_market_buy_title")}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600">{t("ag_market_buy_explain")}</p>
+            <div className="space-y-2">
+              <Label htmlFor="buy-price">{t("ag_market_final_price")}</Label>
+              <Input
+                id="buy-price"
+                type="number"
+                value={buyPrice}
+                onChange={(e) => setBuyPrice(e.target.value)}
+              />
+            </div>
+            {buyError && <p className="text-sm text-red-600">{buyError}</p>}
+            <Button
+              onClick={confirmPurchase}
+              disabled={buySubmitting}
+              className="w-full text-white"
+              style={{ backgroundColor: "#D97706" }}
+            >
+              {buySubmitting ? t("ag_common_saving") : t("ag_market_confirm_purchase")}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
