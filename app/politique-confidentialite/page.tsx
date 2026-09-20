@@ -46,8 +46,10 @@ export default function PolitiqueConfidentialite() {
                 <li>&bull; Les messages &eacute;chang&eacute;s avec notre support</li>
               </ul>
               <p className="text-gray-400 leading-relaxed mt-4">
-                Twiza ne collecte ni ne stocke aucune donn&eacute;e de carte bancaire : tout
-                paiement s'effectue directement aupr&egrave;s de l'Agence, hors de la plateforme.
+                Twiza ne collecte ni ne stocke aucune donn&eacute;e de carte bancaire sur ses propres
+                serveurs : le paiement en ligne est trait&eacute; par un prestataire de paiement
+                s&eacute;curis&eacute; tiers. Les fonds sont conserv&eacute;s jusqu'&agrave; la remise
+                du v&eacute;hicule, puis revers&eacute;s &agrave; l'Agence.
               </p>
             </section>
 
@@ -148,7 +150,7 @@ export default function PolitiqueConfidentialite() {
           </div>
 
           <div className="mt-16 pt-8 border-t border-amber-900/30 text-gray-500 text-sm">
-            <p>Derni&egrave;re mise &agrave; jour : 13 septembre 2026</p>
+            <p>Derni&egrave;re mise &agrave; jour : 20 septembre 2026</p>
           </div>
         </div>
       </div>
