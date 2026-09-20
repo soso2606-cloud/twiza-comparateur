@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { ArrowLeft, MapPin, User as UserIcon, Phone, Mail, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, MapPin, User as UserIcon, Phone, Mail, CheckCircle2, Lock } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 
 interface Vehicle {
@@ -43,6 +43,7 @@ function ReservationContent() {
   const [customerEmail, setCustomerEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [confirmationCode, setConfirmationCode] = useState('');
   const [error, setError] = useState('');
   const days = start && end ? daysBetween(start, end) : 1;
   const totalPrice = vehicle ? vehicle.price_per_day * days : 0;
@@ -111,29 +112,59 @@ function ReservationContent() {
 
     setSubmitting(true);
 
-    const { error: insertError } = await supabase.from('bookings').insert({
-      agency_id: vehicle.agency_id,
-      vehicle_id: vehicle.id,
-      customer_name: customerName,
-      customer_phone: customerPhone,
-      customer_email: customerEmail,
-      start_date: start,
-      end_date: end,
-      pickup_city: agency?.city ?? '',
-      total_price: totalPrice,
-      status: 'pending',
-      source: 'comparateur',
-    });
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-    setSubmitting(false);
+    // 1) On crée la réservation, liée au compte client connecté.
+    const { data: booking, error: insertError } = await supabase
+      .from('bookings')
+      .insert({
+        agency_id: vehicle.agency_id,
+        client_id: user?.id ?? null,
+        vehicle_id: vehicle.id,
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        customer_email: customerEmail,
+        start_date: start,
+        end_date: end,
+        pickup_city: agency?.city ?? '',
+        total_price: totalPrice,
+        status: 'pending',
+        source: 'comparateur',
+      })
+      .select('id')
+      .single();
 
-    if (insertError) {
-      setError(insertError.message);
+    if (insertError || !booking) {
+      setSubmitting(false);
+      setError(insertError?.message ?? 'Erreur lors de la réservation.');
       return;
     }
 
-    // Envoi de l'email de confirmation. On ne bloque jamais la réservation
-    // si l'envoi de l'email échoue (le client a déjà réservé, c'est le principal).
+    // 2) Paiement (simulé pour l'instant, en attendant un prestataire de
+    // paiement agréé). L'argent est "bloqué" dans le portefeuille jusqu'à
+    // la remise du véhicule par l'agence.
+    const { data: paymentResult, error: paymentError } = await supabase.rpc(
+      'simulate_client_payment',
+      { p_booking_id: booking.id }
+    );
+
+    setSubmitting(false);
+
+    if (paymentError) {
+      setError(
+        "La réservation est enregistrée, mais le paiement a échoué : " + paymentError.message
+      );
+      return;
+    }
+
+    const code = (paymentResult as { confirmation_code: string }[])?.[0]?.confirmation_code ?? '';
+    setConfirmationCode(code);
+
+    // Envoi de l'email de confirmation, avec le code. On ne bloque jamais
+    // la réservation si l'envoi de l'email échoue (le client a déjà payé,
+    // c'est le principal).
     fetch('/api/send-booking-confirmation', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -144,6 +175,7 @@ function ReservationContent() {
         startDate: start,
         endDate: end,
         totalPrice,
+        confirmationCode: code,
       }),
     }).catch(() => {});
 
@@ -171,11 +203,29 @@ function ReservationContent() {
       <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center px-6">
         <div className="text-center max-w-md">
           <CheckCircle2 size={64} className="text-green-500 mx-auto mb-6" />
-          <h2 className="text-3xl font-light text-white mb-3">Demande envoy&eacute;e !</h2>
-          <p className="text-gray-400 mb-8">
+          <h2 className="text-3xl font-light text-white mb-3">Paiement confirm&eacute; !</h2>
+          <p className="text-gray-400 mb-6">
             L'agence {agency?.name} va confirmer votre r&eacute;servation tr&egrave;s
             prochainement. Vous serez contact&eacute; au {customerPhone}.
           </p>
+
+          {confirmationCode && (
+            <div className="bg-gray-900/60 border border-amber-500/30 rounded-xl p-6 mb-8">
+              <div className="flex items-center justify-center gap-2 text-amber-500 mb-2">
+                <Lock size={18} />
+                <span className="text-sm font-medium">Votre code de confirmation</span>
+              </div>
+              <p className="text-4xl font-mono tracking-widest text-white mb-2">
+                {confirmationCode}
+              </p>
+              <p className="text-xs text-gray-500">
+                Donnez ce code &agrave; l'agence au moment de la remise du v&eacute;hicule. Il
+                est aussi disponible &agrave; tout moment dans votre espace client, et vous a
+                &eacute;t&eacute; envoy&eacute; par email.
+              </p>
+            </div>
+          )}
+
           <button
             onClick={() => router.push('/client/tableau-de-bord')}
             className="bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold px-6 py-3 rounded-lg transition"
@@ -237,6 +287,16 @@ function ReservationContent() {
                       </p>
                     </div>
                   </div>
+
+                  <div className="flex items-start space-x-3 bg-amber-500/5 border border-amber-500/10 rounded-lg p-3">
+                    <Lock size={18} className="text-amber-500 mt-0.5 shrink-0" />
+                    <p className="text-xs text-gray-400">
+                      Le paiement est s&eacute;curis&eacute; : la somme est bloqu&eacute;e et
+                      revers&eacute;e &agrave; l'agence uniquement &agrave; la remise du
+                      v&eacute;hicule. Vous recevrez un code &agrave; donner &agrave; l'agence ce
+                      jour-l&agrave;.
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -294,7 +354,9 @@ function ReservationContent() {
                     disabled={submitting}
                     className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition mt-6 disabled:opacity-50"
                   >
-                    {submitting ? 'Envoi en cours...' : 'Confirmer la r&eacute;servation'}
+                    {submitting
+                      ? 'Paiement en cours...'
+                      : `Payer ${totalPrice.toLocaleString('fr-FR')} DH et réserver`}
                   </button>
                 </form>
               </div>
