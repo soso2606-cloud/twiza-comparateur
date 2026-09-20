@@ -157,6 +157,8 @@ function HandoverForm({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [confirmationCodeInput, setConfirmationCodeInput] = useState("");
+  const [walletReleased, setWalletReleased] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -171,6 +173,18 @@ function HandoverForm({
     } else {
       setHandover(emptyHandover(bookingId, type));
     }
+
+    // Pour le départ (Attribution), on vérifie si le paiement a déjà été
+    // débloqué (par ex. si la page est rechargée après validation).
+    if (type === "depart") {
+      const { data: walletData } = await supabase
+        .from("wallet_transactions")
+        .select("status")
+        .eq("booking_id", bookingId)
+        .maybeSingle();
+      setWalletReleased(walletData?.status === "debloque");
+    }
+
     setLoading(false);
   }, [bookingId, type]);
 
@@ -235,10 +249,29 @@ function HandoverForm({
 
   const photoCount = handover.photos.filter(Boolean).length;
   const hasBothSignatures = !!handover.signature_agency && !!handover.signature_client;
-  const canComplete = photoCount === 8 && hasBothSignatures && !handover.completed;
+  const codeOk = type === "retour" || confirmationCodeInput.trim().length === 6;
+  const canComplete = photoCount === 8 && hasBothSignatures && codeOk && !handover.completed;
 
   async function markComplete() {
     if (!canComplete) return;
+
+    // Pour le départ (Attribution) : on vérifie le code de confirmation du
+    // client et on débloque le portefeuille avant de finaliser.
+    if (type === "depart" && !walletReleased) {
+      setSaving(true);
+      setError("");
+      const { error: releaseError } = await supabase.rpc("agence_release_wallet_funds", {
+        p_booking_id: bookingId,
+        p_code: confirmationCodeInput.trim(),
+      });
+      setSaving(false);
+      if (releaseError) {
+        setError(releaseError.message);
+        return;
+      }
+      setWalletReleased(true);
+    }
+
     await persist({ ...handover, completed: true });
   }
 
@@ -296,6 +329,34 @@ function HandoverForm({
         />
       </div>
 
+      {type === "depart" && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <p className="mb-2 text-sm font-medium text-gray-900">
+            Code de confirmation du client
+          </p>
+          <p className="mb-3 text-xs text-gray-600">
+            Demandez au client le code à 6 chiffres reçu par email lors de sa réservation.
+            Ce code débloque automatiquement le paiement en votre faveur.
+          </p>
+          {walletReleased ? (
+            <p className="text-sm font-medium text-green-700">
+              Paiement débloqué ✓
+            </p>
+          ) : (
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              value={confirmationCodeInput}
+              onChange={(e) => setConfirmationCodeInput(e.target.value.replace(/\D/g, ""))}
+              disabled={handover.completed}
+              placeholder="123456"
+              className="w-full max-w-[160px] rounded-lg border border-gray-300 px-3 py-2 text-center font-mono text-lg tracking-widest focus:outline-none focus:border-amber-500"
+            />
+          )}
+        </div>
+      )}
+
       {error && (
         <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
           {error}
@@ -312,7 +373,7 @@ function HandoverForm({
           ? "État des lieux validé"
           : canComplete
           ? "Valider l'état des lieux"
-          : `Encore ${8 - photoCount} photo(s) et ${hasBothSignatures ? 0 : 2 - ((handover.signature_agency ? 1 : 0) + (handover.signature_client ? 1 : 0))} signature(s) requise(s)`}
+          : `Encore ${8 - photoCount} photo(s), ${hasBothSignatures ? 0 : 2 - ((handover.signature_agency ? 1 : 0) + (handover.signature_client ? 1 : 0))} signature(s)${type === "depart" && !codeOk ? ", code client" : ""} requis`}
       </Button>
     </div>
   );
