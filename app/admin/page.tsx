@@ -17,6 +17,7 @@ import {
   AlertTriangle,
   Briefcase,
   Sparkles,
+  Wallet,
 } from 'lucide-react';
 import { OverviewTab } from './components/OverviewTab';
 import { AdminBookingsTab } from './components/AdminBookingsTab';
@@ -29,6 +30,7 @@ import { AdminReviewsTab } from './components/AdminReviewsTab';
 import { AdminDisputesTab } from './components/AdminDisputesTab';
 import { AdminCareersTab } from './components/AdminCareersTab';
 import { AdminMaitreJournalTab } from './components/AdminMaitreJournalTab';
+import { AdminWalletTab } from './components/AdminWalletTab';
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -102,6 +104,7 @@ export default function AdminDashboard() {
   const allTabs = [
     { id: 'overview', label: "Vue d'ensemble", icon: LayoutDashboard },
     { id: 'reservations', label: 'Réservations', icon: ClipboardList },
+    { id: 'finances', label: 'Finances', icon: Wallet },
     { id: 'verification', label: 'Vérification Agences', icon: BadgeCheck },
     { id: 'marketplace', label: 'Marketplace', icon: ShoppingBag },
     { id: 'avis', label: 'Avis clients', icon: Star },
@@ -194,6 +197,7 @@ export default function AdminDashboard() {
         <div className="rounded-xl border border-amber-500/10 bg-gradient-to-br from-gray-900 to-gray-950 p-6">
           {activeTab === 'overview' && <OverviewTab />}
           {activeTab === 'reservations' && <AdminBookingsTab />}
+          {activeTab === 'finances' && <AdminWalletTab />}
           {activeTab === 'verification' && <AgencyVerificationTab />}
           {activeTab === 'marketplace' && <AdminMarketplaceTab />}
           {activeTab === 'avis' && <AdminReviewsTab />}
