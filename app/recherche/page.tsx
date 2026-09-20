@@ -25,7 +25,6 @@ type Agency = {
   id: string;
   name: string;
   city: string;
-  logo_url?: string | null;
   verified?: boolean | null;
 };
 
@@ -121,7 +120,7 @@ function RechercheContent() {
     // 1. Agences actives dans la ville (comparaison insensible a la casse)
     const { data: agencyRows } = await supabase
       .from('agencies_public')
-      .select('id, name, city, logo_url, verified')
+      .select('id, name, city, verified')
       .ilike('city', cityValue)
       .eq('status', 'active');
 
@@ -334,13 +333,6 @@ function RechercheContent() {
                       <div className="p-6">
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex items-start gap-3">
-                            {agency?.logo_url && (
-                              <img
-                                src={agency.logo_url}
-                                alt={agency.name}
-                                className="h-10 w-10 rounded-lg object-cover border border-gray-700 shrink-0"
-                              />
-                            )}
                             <div>
                               <h3 className="text-xl font-semibold text-white">
                                 {vehicle.brand} {vehicle.model}
