@@ -32,6 +32,7 @@ import { AdminCareersTab } from './components/AdminCareersTab';
 import { AdminMaitreJournalTab } from './components/AdminMaitreJournalTab';
 import { AdminWalletTab } from './components/AdminWalletTab';
 import { AdminGlobalSearch } from './components/AdminGlobalSearch';
+import { AgencyDetailModal } from './components/AgencyDetailModal';
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -40,6 +41,8 @@ export default function AdminDashboard() {
   const [accessError, setAccessError] = useState<string | null>(null);
   const [role, setRole] = useState<'admin' | 'agent_sav'>('admin');
   const [activeTab, setActiveTab] = useState('overview');
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [detailAgencyId, setDetailAgencyId] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -96,6 +99,32 @@ export default function AdminDashboard() {
       setLoading(false);
     })();
   }, [router]);
+
+  // Badges de notification sur les onglets : combien d'éléments attendent
+  // une action admin (vérifications, avis, litiges, candidatures...).
+  useEffect(() => {
+    if (!authorized || role !== 'admin') return;
+
+    async function loadCounts() {
+      const { data, error } = await supabase.rpc('admin_notification_counts').single();
+      if (!error && data) {
+        const d = data as Record<string, number>;
+        setCounts({
+          verification: d.verification_pending ?? 0,
+          marketplace: d.marketplace_pending ?? 0,
+          avis: d.avis_pending ?? 0,
+          litiges: d.litiges_ouverts ?? 0,
+          carrieres: d.carrieres_nouvelles ?? 0,
+          blacklist: d.blacklist_pending ?? 0,
+          support: d.support_ouverts ?? 0,
+        });
+      }
+    }
+
+    loadCounts();
+    const interval = setInterval(loadCounts, 60000);
+    return () => clearInterval(interval);
+  }, [authorized, role]);
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -161,19 +190,29 @@ export default function AdminDashboard() {
           </div>
 
           <nav className="flex flex-wrap items-center gap-1">
-            {tabs.map((tabItem) => (
-              <button
-                key={tabItem.id}
-                onClick={() => setActiveTab(tabItem.id)}
-                className={navTriggerClass(activeTab === tabItem.id)}
-              >
-                <tabItem.icon className="h-4 w-4" /> {tabItem.label}
-              </button>
-            ))}
+            {tabs.map((tabItem) => {
+              const count = counts[tabItem.id] ?? 0;
+              return (
+                <button
+                  key={tabItem.id}
+                  onClick={() => setActiveTab(tabItem.id)}
+                  className={navTriggerClass(activeTab === tabItem.id)}
+                >
+                  <tabItem.icon className="h-4 w-4" /> {tabItem.label}
+                  {count > 0 && (
+                    <span className="ml-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                      {count > 99 ? '99+' : count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </nav>
 
           <div className="flex shrink-0 items-center gap-3">
-            {role === 'admin' && <AdminGlobalSearch onNavigate={setActiveTab} />}
+            {role === 'admin' && (
+              <AdminGlobalSearch onNavigate={setActiveTab} onOpenAgency={setDetailAgencyId} />
+            )}
             <Link
               href="/agence/tableau-de-bord"
               className="hidden rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-sm font-medium text-amber-300 hover:bg-amber-500/20 lg:block"
@@ -197,7 +236,7 @@ export default function AdminDashboard() {
         </h1>
 
         <div className="rounded-xl border border-amber-500/10 bg-gradient-to-br from-gray-900 to-gray-950 p-6">
-          {activeTab === 'overview' && <OverviewTab />}
+          {activeTab === 'overview' && <OverviewTab onOpenAgency={setDetailAgencyId} />}
           {activeTab === 'reservations' && <AdminBookingsTab />}
           {activeTab === 'finances' && <AdminWalletTab />}
           {activeTab === 'verification' && <AgencyVerificationTab />}
@@ -211,6 +250,10 @@ export default function AdminDashboard() {
           {activeTab === 'assistant' && <AssistantTab />}
         </div>
       </main>
+
+      {detailAgencyId && (
+        <AgencyDetailModal agencyId={detailAgencyId} onClose={() => setDetailAgencyId(null)} />
+      )}
 
       <footer className="border-t border-amber-500/10 px-8 py-6 text-center text-xs text-gray-500">
         <div className="flex flex-wrap items-center justify-center gap-4">
