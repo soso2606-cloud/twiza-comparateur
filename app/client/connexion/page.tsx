@@ -27,18 +27,42 @@ function ConnexionForm() {
       return;
     }
 
-    const { error: authError } = await supabase.auth.signInWithPassword({
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
-    setLoading(false);
-
     if (authError) {
+      setLoading(false);
       setError(authError.message);
       return;
     }
 
+    // Filet de sécurité : si le profil "clients" n'a pas été créé à
+    // l'inscription (cas où la confirmation par email était requise et
+    // qu'aucune session n'existait encore à ce moment-là), on le crée
+    // maintenant, à la première connexion réussie, à partir des informations
+    // enregistrées lors de l'inscription (nom, téléphone).
+    const user = authData.user;
+    if (user) {
+      const { data: existingProfile } = await supabase
+        .from('clients')
+        .select('id')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (!existingProfile) {
+        const metadata = (user.user_metadata || {}) as { name?: string; phone?: string };
+        await supabase.from('clients').insert({
+          id: user.id,
+          name: metadata.name || user.email || 'Client Twiza',
+          phone: metadata.phone || null,
+          email: user.email || email,
+        });
+      }
+    }
+
+    setLoading(false);
     router.push(redirect);
   };
 
