@@ -31,6 +31,7 @@ import { AdminDisputesTab } from './components/AdminDisputesTab';
 import { AdminCareersTab } from './components/AdminCareersTab';
 import { AdminMaitreJournalTab } from './components/AdminMaitreJournalTab';
 import { AdminWalletTab } from './components/AdminWalletTab';
+import { AdminGlobalSearch } from './components/AdminGlobalSearch';
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -172,6 +173,7 @@ export default function AdminDashboard() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-3">
+            {role === 'admin' && <AdminGlobalSearch onNavigate={setActiveTab} />}
             <Link
               href="/agence/tableau-de-bord"
               className="hidden rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-sm font-medium text-amber-300 hover:bg-amber-500/20 lg:block"
