@@ -21,7 +21,7 @@ export default function AidePage() {
       <nav className="border-b border-amber-500/10 py-6 px-6 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <button
-            onClick={() => router.push('/')}
+            onClick={() => router.back()}
             className="flex items-center space-x-2 text-amber-500 hover:text-amber-400 transition"
           >
             <ArrowLeft size={20} />
