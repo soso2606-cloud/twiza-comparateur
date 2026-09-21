@@ -23,6 +23,7 @@ function InscriptionForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [hasSession, setHasSession] = useState(false);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -56,9 +57,21 @@ function InscriptionForm() {
 
     setIsLoading(true);
 
+    const fullName = `${formData.firstName.trim()} ${formData.lastName.trim()}`;
+
+    // On enregistre le nom / téléphone dans les métadonnées du compte : ils
+    // resteront disponibles même si la création du profil "clients" ci-dessous
+    // échoue faute de session (email de confirmation pas encore cliqué). La page
+    // de connexion s'en servira pour créer le profil manquant à la première connexion.
     const { data, error } = await supabase.auth.signUp({
       email: formData.email,
       password: formData.password,
+      options: {
+        data: {
+          name: fullName,
+          phone: formData.phone.trim() || null,
+        },
+      },
     });
 
     if (error) {
@@ -68,9 +81,13 @@ function InscriptionForm() {
     }
 
     if (data.user) {
+      // Tentative de création immédiate du profil. Si la confirmation par email
+      // est activée, aucune session n'existe encore et cet insert échoue
+      // silencieusement (bloqué par la sécurité) : c'est normal, la page de
+      // connexion créera le profil dès la première connexion réussie.
       await supabase.from('clients').insert({
         id: data.user.id,
-        name: `${formData.firstName.trim()} ${formData.lastName.trim()}`,
+        name: fullName,
         phone: formData.phone.trim() || null,
         email: formData.email.trim(),
       });
@@ -78,10 +95,18 @@ function InscriptionForm() {
 
     setIsLoading(false);
     setSuccess(true);
+    setHasSession(!!data.session);
 
     setTimeout(() => {
-      router.push(redirect);
-    }, 2000);
+      if (data.session) {
+        // Confirmation par email désactivée : l'utilisateur est déjà connecté.
+        router.push(redirect);
+      } else {
+        // Confirmation par email requise : on renvoie vers la connexion,
+        // le compte n'est pas encore utilisable tant que l'email n'est pas confirmé.
+        router.push(`/client/connexion?redirect=${encodeURIComponent(redirect)}`);
+      }
+    }, data.session ? 2000 : 4000);
   };
 
   if (success) {
@@ -91,7 +116,9 @@ function InscriptionForm() {
           <CheckCircle2 size={64} className="text-green-500 mx-auto mb-6" />
           <h2 className="text-3xl font-light text-white mb-3">Inscription r&eacute;ussie !</h2>
           <p className="text-gray-400 mb-8">
-            Bienvenue chez Twiza Mobility. Vous allez &ecirc;tre redirig&eacute; vers votre tableau de bord...
+            {hasSession
+              ? 'Bienvenue chez Twiza Mobility. Vous allez être redirigé vers votre tableau de bord...'
+              : 'Bienvenue chez Twiza Mobility. Vérifiez votre boîte mail pour confirmer votre compte, puis connectez-vous.'}
           </p>
           <div className="w-full bg-gray-800 rounded-full h-1 overflow-hidden">
             <div className="bg-amber-500 h-full animate-pulse" style={{ width: '100%' }}></div>
