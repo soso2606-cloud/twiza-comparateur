@@ -24,6 +24,16 @@ interface AgencyRow {
   is_locked: boolean;
 }
 
+interface MonthlyFinancials {
+  period_month: string;
+  agencies_billed: number;
+  total_subscription: number;
+  total_commission: number;
+  total_amount: number;
+  total_paid: number;
+  total_overdue: number;
+}
+
 interface NetworkRow {
   agency_id: string;
   agency_name: string;
@@ -36,10 +46,15 @@ interface NetworkRow {
   oldest_pending_days: number | null;
 }
 
-export function OverviewTab() {
+export function OverviewTab({
+  onOpenAgency,
+}: {
+  onOpenAgency?: (agencyId: string) => void;
+}) {
   const [stats, setStats] = useState<Stats | null>(null);
   const [agencies, setAgencies] = useState<AgencyRow[]>([]);
   const [network, setNetwork] = useState<NetworkRow[]>([]);
+  const [monthly, setMonthly] = useState<MonthlyFinancials[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,10 +62,11 @@ export function OverviewTab() {
     setLoading(true);
     setError(null);
 
-    const [statsRes, agenciesRes, networkRes] = await Promise.all([
+    const [statsRes, agenciesRes, networkRes, monthlyRes] = await Promise.all([
       supabase.rpc("admin_dashboard_stats").single(),
       supabase.rpc("admin_agencies_overview"),
       supabase.rpc("admin_network_overview"),
+      supabase.rpc("admin_monthly_financials"),
     ]);
 
     if (statsRes.error) {
@@ -69,6 +85,13 @@ export function OverviewTab() {
       setError(networkRes.error.message);
     } else {
       setNetwork((networkRes.data as NetworkRow[]) ?? []);
+    }
+
+    // Le tableau financier consolidé n'est pas bloquant : une erreur dessus
+    // (ex: fonction pas encore créée côté Supabase) ne doit pas casser tout
+    // le reste du dashboard admin.
+    if (!monthlyRes.error) {
+      setMonthly((monthlyRes.data as MonthlyFinancials[]) ?? []);
     }
 
     setLoading(false);
@@ -203,7 +226,18 @@ export function OverviewTab() {
             <tbody>
               {network.map((r) => (
                 <tr key={r.agency_id} className="border-t border-amber-500/10">
-                  <td className="p-3 font-medium text-white">{r.agency_name}</td>
+                  <td className="p-3 font-medium text-white">
+                    {onOpenAgency ? (
+                      <button
+                        onClick={() => onOpenAgency(r.agency_id)}
+                        className="hover:text-amber-400 hover:underline"
+                      >
+                        {r.agency_name}
+                      </button>
+                    ) : (
+                      r.agency_name
+                    )}
+                  </td>
                   <td className="p-3 text-gray-400">{r.city ?? "—"}</td>
                   <td className="p-3">
                     {r.verified ? (
@@ -247,6 +281,7 @@ export function OverviewTab() {
           agencies={activeAgencies}
           showAmount={false}
           onToggleStatus={handleToggleStatus}
+          onOpenAgency={onOpenAgency}
           emptyLabel="Aucune agence active pour le moment."
         />
       </TabsContent>
@@ -256,6 +291,7 @@ export function OverviewTab() {
           agencies={inactiveAgencies}
           showAmount={false}
           onToggleStatus={handleToggleStatus}
+          onOpenAgency={onOpenAgency}
           emptyLabel="Aucune agence d&eacute;sactiv&eacute;e."
         />
       </TabsContent>
@@ -265,6 +301,7 @@ export function OverviewTab() {
           agencies={lockedAgencies}
           showAmount={true}
           onToggleStatus={handleToggleStatus}
+          onOpenAgency={onOpenAgency}
           onClearOverdue={handleClearOverdue}
           emptyLabel="Aucune agence bloqu&eacute;e."
         />
@@ -275,6 +312,7 @@ export function OverviewTab() {
           agencies={cancelledAgencies}
           showAmount={false}
           onToggleStatus={handleToggleStatus}
+          onOpenAgency={onOpenAgency}
           emptyLabel="Aucune agence r&eacute;sili&eacute;e."
         />
       </TabsContent>
@@ -300,10 +338,63 @@ export function OverviewTab() {
             color="text-red-400"
           />
         </div>
+
+        {monthly.length > 0 && (
+          <div className="mb-8">
+            <h3 className="mb-3 text-sm font-semibold text-white">
+              Tableau financier consolid&eacute; &mdash; 12 derniers mois factur&eacute;s
+            </h3>
+            <div className="overflow-hidden rounded-lg border border-amber-500/10 bg-[#0A0C16]">
+              <table className="w-full text-sm">
+                <thead className="bg-white/5 text-left text-gray-400">
+                  <tr>
+                    <th className="p-3">Mois</th>
+                    <th className="p-3">Agences factur&eacute;es</th>
+                    <th className="p-3">Abonnements</th>
+                    <th className="p-3">Commissions</th>
+                    <th className="p-3">Total factur&eacute;</th>
+                    <th className="p-3">Encaiss&eacute;</th>
+                    <th className="p-3">Impay&eacute;</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {monthly.map((m) => (
+                    <tr key={m.period_month} className="border-t border-amber-500/10">
+                      <td className="p-3 font-medium text-white">
+                        {new Date(m.period_month).toLocaleDateString("fr-FR", {
+                          month: "long",
+                          year: "numeric",
+                        })}
+                      </td>
+                      <td className="p-3 text-gray-300">{m.agencies_billed}</td>
+                      <td className="p-3 text-gray-300">
+                        {m.total_subscription.toLocaleString("fr-FR")} MAD
+                      </td>
+                      <td className="p-3 text-gray-300">
+                        {m.total_commission.toLocaleString("fr-FR")} MAD
+                      </td>
+                      <td className="p-3 font-medium text-white">
+                        {m.total_amount.toLocaleString("fr-FR")} MAD
+                      </td>
+                      <td className="p-3 text-green-400">
+                        {m.total_paid.toLocaleString("fr-FR")} MAD
+                      </td>
+                      <td className={`p-3 ${m.total_overdue > 0 ? "text-red-400 font-medium" : "text-gray-500"}`}>
+                        {m.total_overdue.toLocaleString("fr-FR")} MAD
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         <AgencyList
           agencies={agencies}
           showAmount={true}
           onToggleStatus={handleToggleStatus}
+          onOpenAgency={onOpenAgency}
           onClearOverdue={handleClearOverdue}
           emptyLabel="Aucune agence."
         />
@@ -318,12 +409,14 @@ function AgencyList({
   showAmount,
   onToggleStatus,
   onClearOverdue,
+  onOpenAgency,
   emptyLabel,
 }: {
   agencies: AgencyRow[];
   showAmount: boolean;
   onToggleStatus: (agencyId: string, currentStatus: string) => void;
   onClearOverdue?: (agencyId: string) => void;
+  onOpenAgency?: (agencyId: string) => void;
   emptyLabel: string;
 }) {
   if (agencies.length === 0) {
@@ -350,7 +443,18 @@ function AgencyList({
         <tbody>
           {agencies.map((a) => (
             <tr key={a.agency_id} className="border-t border-amber-500/10">
-              <td className="p-3 font-medium text-white">{a.agency_name}</td>
+              <td className="p-3 font-medium text-white">
+                {onOpenAgency ? (
+                  <button
+                    onClick={() => onOpenAgency(a.agency_id)}
+                    className="hover:text-amber-400 hover:underline"
+                  >
+                    {a.agency_name}
+                  </button>
+                ) : (
+                  a.agency_name
+                )}
+              </td>
               <td className="p-3">
                 <span
                   className={`px-2 py-1 rounded text-xs ${
