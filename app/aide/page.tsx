@@ -108,6 +108,12 @@ export default function HomePage() {
             >
               {t('nav_career')}
             </button>
+            <button
+              onClick={() => router.push('/aide')}
+              className="text-gray-400 hover:text-amber-500 transition"
+            >
+              {t('nav_help')}
+            </button>
             <LanguageSwitcher />
             <button 
               onClick={() => router.push('/agence/connexion')}
@@ -168,6 +174,12 @@ export default function HomePage() {
               className="text-left text-gray-400 hover:text-amber-500 transition"
             >
               {t('nav_career')}
+            </button>
+            <button
+              onClick={() => router.push('/aide')}
+              className="text-left text-gray-400 hover:text-amber-500 transition"
+            >
+              {t('nav_help')}
             </button>
             <div className="pt-2 border-t border-amber-500/10">
               <LanguageSwitcher mobile />
@@ -585,17 +597,6 @@ export default function HomePage() {
           </button>
         </div>
       </section>
-
-      {/* Chat Widget */}
-      <div className="fixed bottom-8 right-8 z-40">
-        <button
-          onClick={() => router.push('/aide')}
-          className="bg-amber-500 hover:bg-amber-400 text-black font-semibold rounded-full p-4 shadow-lg flex items-center space-x-3 group transition"
-        >
-          <MessageCircle size={24} />
-          <span className="hidden group-hover:inline">Besoin d'aide ?</span>
-        </button>
-      </div>
 
       {/* Footer */}
       <footer className="bg-gray-950 border-t border-amber-900/30 py-12 px-6">
