@@ -197,7 +197,7 @@ function RechercheContent() {
           </button>
           <div className="flex items-center space-x-6">
             <button
-              onClick={() => router.push('/')}
+              onClick={() => router.push(isLoggedIn ? '/client/tableau-de-bord' : '/')}
               className="text-gray-400 hover:text-amber-500 transition"
             >
               Accueil
