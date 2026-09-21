@@ -3345,6 +3345,32 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+
+  // Les anciens documents ont pu être enregistrés avec un lien public complet
+  // (avant que le dossier de stockage soit passé en privé). On récupère juste
+  // le chemin du fichier dans les deux cas pour pouvoir générer un lien
+  // temporaire sécurisé.
+  function toStoragePath(fileUrl: string) {
+    const marker = "/agency-documents/";
+    const idx = fileUrl.indexOf(marker);
+    return idx === -1 ? fileUrl : fileUrl.slice(idx + marker.length);
+  }
+
+  async function viewDoc(fileUrl: string) {
+    const path = toStoragePath(fileUrl);
+    if (signedUrls[path]) {
+      window.open(signedUrls[path], "_blank");
+      return;
+    }
+    const { data } = await supabase.storage
+      .from("agency-documents")
+      .createSignedUrl(path, 300);
+    if (data?.signedUrl) {
+      setSignedUrls((prev) => ({ ...prev, [path]: data.signedUrl }));
+      window.open(data.signedUrl, "_blank");
+    }
+  }
 
   const loadDocs = useCallback(async () => {
     const { data } = await supabase
@@ -3382,17 +3408,13 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
       return;
     }
 
-    const { data: publicUrlData } = supabase.storage
-      .from("agency-documents")
-      .getPublicUrl(path);
-
     const { error: insertError } = await supabase
       .from("agency_documents")
       .insert({
         agency_id: agencyId,
         name: file.name,
         category,
-        file_url: publicUrlData.publicUrl,
+        file_url: path,
       });
 
     setSubmitting(false);
@@ -3494,15 +3516,14 @@ function DocumentsTab({ agencyId }: { agencyId: string }) {
               {docs.map((d) => (
                 <tr key={d.id} className="text-gray-700">
                   <td className="px-4 py-3 font-medium">
-                    <a
-                      href={d.file_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      type="button"
+                      onClick={() => viewDoc(d.file_url)}
                       className="hover:underline"
                       style={{ color: "#D97706" }}
                     >
                       {d.name}
-                    </a>
+                    </button>
                   </td>
                   <td className="px-4 py-3">
                     <Badge className="bg-blue-100 text-blue-700">
