@@ -25,8 +25,10 @@ const TYPE_ICONS: Record<SearchResult["result_type"], typeof Building2> = {
 
 export function AdminGlobalSearch({
   onNavigate,
+  onOpenAgency,
 }: {
   onNavigate: (tabId: string) => void;
+  onOpenAgency: (agencyId: string) => void;
 }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -70,7 +72,7 @@ export function AdminGlobalSearch({
     setOpen(false);
     setQuery("");
     if (result.result_type === "agence") {
-      onNavigate("overview");
+      onOpenAgency(result.id);
     } else if (result.result_type === "reservation") {
       onNavigate("reservations");
     }
