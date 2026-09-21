@@ -506,7 +506,9 @@ export default function HomePage() {
 
           <div className="flex flex-col md:flex-row gap-6 justify-center">
             <button className="bg-black border border-gray-700 hover:border-amber-500/50 px-8 py-4 rounded-lg flex items-center justify-center space-x-3 transition">
-              <div className="text-2xl">🍎</div>
+              <svg viewBox="0 0 384 512" className="w-6 h-6 fill-white" aria-hidden="true">
+                <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141 0 184.5 0 273.4c0 26.3 4.8 53.5 14.4 81.5 12.8 37 59 127.6 107.2 126.1 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-83.1 102.6-120.2-65.2-30.7-57.7-90-57.7-91.9v-.2zM255.7 88.5c26.9-32 24.4-61.2 23.6-71.6-23.7 1.4-51.1 16.4-66.8 34.8-17.3 19.8-27.5 44.3-25.3 71.9 25.9 2 49.5-11.4 68.5-35.1z" />
+              </svg>
               <div className="text-left">
                 <div className="text-xs text-gray-400">Télécharger sur</div>
                 <div className="font-semibold">App Store</div>
@@ -514,7 +516,12 @@ export default function HomePage() {
             </button>
 
             <button className="bg-black border border-gray-700 hover:border-amber-500/50 px-8 py-4 rounded-lg flex items-center justify-center space-x-3 transition">
-              <div className="text-2xl">🤖</div>
+              <svg viewBox="0 0 512 512" className="w-6 h-6" aria-hidden="true">
+                <path fill="#00d9ff" d="M99.6 8.7C91 13.7 85.3 22.6 85.3 34.5v443c0 11.9 5.7 20.8 14.3 25.8l254.7-251.6L99.6 8.7z" />
+                <path fill="#00f076" d="M99.6 503.3c5.9 3.1 13.3 3 19.9-.8l231.6-131.6-91.5-90.1-160 222.5z" />
+                <path fill="#ff3a44" d="M99.6 8.7l160 222.5 91.5-90.1L119.5 9.5c-6.6-3.8-14-3.9-19.9-.8z" />
+                <path fill="#ffbc00" d="M354.4 280.9l60.1-34.1c14.5-8.2 14.5-28.4 0-36.6l-60.1-34.1-91.5 90.1 91.5 90.1z" />
+              </svg>
               <div className="text-left">
                 <div className="text-xs text-gray-400">Télécharger sur</div>
                 <div className="font-semibold">Google Play</div>
