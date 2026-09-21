@@ -5,6 +5,19 @@ import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 
+const CITIES = [
+  'Casablanca',
+  'Rabat',
+  'Salé',
+  'Témara',
+  'Marrakech',
+  'Fès',
+  'Agadir',
+  'Tanger',
+  'Meknès',
+  'Oujda',
+];
+
 export default function AgencyInscriptionPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -234,15 +247,22 @@ export default function AgencyInscriptionPage() {
                   <div>
                     <label className="block text-sm text-amber-500 mb-3">Ville</label>
                     <div className="relative">
-                      <MapPin className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5" />
-                      <input
-                        type="text"
+                      <MapPin className="absolute left-4 top-3.5 text-amber-500/50 w-5 h-5 pointer-events-none" />
+                      <select
                         name="city"
                         value={formData.city}
                         onChange={handleInputChange}
-                        placeholder="Casablanca"
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition"
-                      />
+                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white focus:outline-none focus:border-amber-500 transition appearance-none"
+                      >
+                        <option value="" disabled>
+                          S&eacute;lectionner une ville
+                        </option>
+                        {CITIES.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
 
