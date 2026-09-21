@@ -10,6 +10,7 @@ export default function AgencyInscriptionPage() {
   const [step, setStep] = useState(1);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [awaitingEmailConfirmation, setAwaitingEmailConfirmation] = useState(false);
   const [formData, setFormData] = useState({
     agencyName: '',
     email: '',
@@ -64,11 +65,10 @@ export default function AgencyInscriptionPage() {
     if (!data.session) {
       // Pas de session active : Supabase attend une confirmation par
       // email avant de considerer le compte comme connecte. Impossible
-      // de creer l'agence tant que ce n'est pas fait.
+      // de creer l'agence tant que ce n'est pas fait. On affiche un
+      // ecran de succes dedie plutot que de laisser le formulaire visible.
       setLoading(false);
-      setError(
-        "Compte cree ! Verifiez votre boite mail et cliquez sur le lien de confirmation, puis reconnectez-vous pour terminer la creation de votre agence."
-      );
+      setAwaitingEmailConfirmation(true);
       return;
     }
 
@@ -110,6 +110,23 @@ export default function AgencyInscriptionPage() {
       <div className="flex-1 flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-md">
           <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8 shadow-2xl">
+            {awaitingEmailConfirmation ? (
+              <div className="text-center py-6">
+                <CheckCircle size={56} className="text-amber-500 mx-auto mb-6" />
+                <h2 className="text-2xl font-light text-white mb-3">Compte cr&eacute;&eacute; !</h2>
+                <p className="text-gray-400 mb-8">
+                  V&eacute;rifiez votre bo&icirc;te mail et cliquez sur le lien de confirmation, puis
+                  reconnectez-vous pour terminer la cr&eacute;ation de votre agence.
+                </p>
+                <button
+                  onClick={() => router.push('/agence/connexion')}
+                  className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition shadow-lg"
+                >
+                  Aller &agrave; la connexion
+                </button>
+              </div>
+            ) : (
+              <>
             <div className="text-center mb-8">
               <h2 className="text-3xl font-light text-white mb-2">Rejoindre Twiza</h2>
               <p className="text-gray-400">Inscription agence partenaire</p>
@@ -321,6 +338,8 @@ export default function AgencyInscriptionPage() {
                 </button>
               )}
             </form>
+              </>
+            )}
           </div>
         </div>
       </div>
