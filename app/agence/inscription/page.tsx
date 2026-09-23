@@ -91,6 +91,7 @@ export default function AgencyInscriptionPage() {
         name: formData.agencyName,
         city: formData.city,
         phone: formData.phone,
+        email: formData.email,
       });
 
       if (insertError) {
