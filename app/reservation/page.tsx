@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { ArrowLeft, MapPin, User as UserIcon, Phone, Mail, CheckCircle2, Lock } from 'lucide-react';
+import { ArrowLeft, MapPin, User as UserIcon, Phone, Mail, Lock } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 
 interface Vehicle {
@@ -71,8 +71,6 @@ function ReservationContent() {
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [confirmationCode, setConfirmationCode] = useState('');
   const [error, setError] = useState('');
   const days = start && end ? daysBetween(start, end) : 1;
 
@@ -180,17 +178,11 @@ function ReservationContent() {
       .select('id')
       .single();
 
-    setSubmitting(false);
-
     if (insertError || !booking) {
+      setSubmitting(false);
       setError(insertError?.message ?? 'Erreur lors de la réservation.');
       return;
     }
-
-    // Paiement des frais de reservation : integration Stripe a venir
-    // (etape 3). Pour l'instant, la reservation est enregistree avec le
-    // statut "en attente de paiement".
-    setConfirmationCode(code);
 
     // Envoi de l'email de confirmation, avec le code. On ne bloque jamais
     // la reservation si l'envoi de l'email echoue.
@@ -208,7 +200,41 @@ function ReservationContent() {
       }),
     }).catch(() => {});
 
-    setSuccess(true);
+    // On cree la session de paiement Stripe pour l'acompte de reservation,
+    // puis on redirige le client vers la page de paiement securisee.
+    try {
+      const res = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: booking.id,
+          amountEur: bookingFeeEur,
+          vehicleLabel: `${vehicle.brand} ${vehicle.model}`,
+          agencyName: agency?.name ?? '',
+          customerEmail,
+          vehicleId: vehicle.id,
+          start,
+          end,
+        }),
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.url) {
+        setSubmitting(false);
+        setError(
+          data.error ??
+            "La réservation est enregistrée, mais le paiement n'a pas pu démarrer. Contactez le support."
+        );
+        return;
+      }
+
+      window.location.href = data.url;
+    } catch {
+      setSubmitting(false);
+      setError(
+        "La réservation est enregistrée, mais le paiement n'a pas pu démarrer. Contactez le support."
+      );
+    }
   }
 
   if (loading) {
@@ -223,45 +249,6 @@ function ReservationContent() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center">
         <div className="text-2xl">V&eacute;hicule introuvable</div>
-      </div>
-    );
-  }
-
-  if (success) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center px-6">
-        <div className="text-center max-w-md">
-          <CheckCircle2 size={64} className="text-green-500 mx-auto mb-6" />
-          <h2 className="text-3xl font-light text-white mb-3">R&eacute;servation enregistr&eacute;e !</h2>
-          <p className="text-gray-400 mb-6">
-            L'agence {agency?.name} va confirmer votre r&eacute;servation tr&egrave;s
-            prochainement. Vous serez contact&eacute; au {customerPhone}.
-          </p>
-
-          {confirmationCode && (
-            <div className="bg-gray-900/60 border border-amber-500/30 rounded-xl p-6 mb-8">
-              <div className="flex items-center justify-center gap-2 text-amber-500 mb-2">
-                <Lock size={18} />
-                <span className="text-sm font-medium">Votre code de confirmation</span>
-              </div>
-              <p className="text-4xl font-mono tracking-widest text-white mb-2">
-                {confirmationCode}
-              </p>
-              <p className="text-xs text-gray-500">
-                Donnez ce code &agrave; l'agence au moment de la remise du v&eacute;hicule. Il
-                est aussi disponible &agrave; tout moment dans votre espace client, et vous a
-                &eacute;t&eacute; envoy&eacute; par email.
-              </p>
-            </div>
-          )}
-
-          <button
-            onClick={() => router.push('/client/tableau-de-bord')}
-            className="bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold px-6 py-3 rounded-lg transition"
-          >
-            Voir mes r&eacute;servations
-          </button>
-        </div>
       </div>
     );
   }
