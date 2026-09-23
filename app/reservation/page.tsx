@@ -11,12 +11,41 @@ interface Vehicle {
   brand: string;
   model: string;
   price_per_day: number;
+  category: string;
 }
 
 interface Agency {
   id: string;
   name: string;
   city: string;
+}
+
+// Frais de reservation Twiza (en euros par jour), selon la categorie du
+// vehicule. C'est ce que le client paie a Twiza (via Stripe / UK Ltd) pour
+// reserver. Le prix de la location lui-meme (price_per_day, en DH) est paye
+// directement a l'agence, sur place, et ne transite jamais par Twiza.
+const BOOKING_FEE_PER_DAY_EUR: Record<string, number> = {
+  Citadine: 3,
+  Berline: 6,
+  SUV: 6,
+  Utilitaire: 8,
+  '4x4': 8,
+  Prestige: 15,
+};
+const DEFAULT_BOOKING_FEE_PER_DAY_EUR = 5;
+
+function getBookingFeePerDay(category: string): number {
+  return BOOKING_FEE_PER_DAY_EUR[category] ?? DEFAULT_BOOKING_FEE_PER_DAY_EUR;
+}
+
+// Genere un code de confirmation simple a donner a l'agence (6 caracteres).
+function generateConfirmationCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
 }
 
 function daysBetween(start: string, end: string): number {
@@ -46,7 +75,14 @@ function ReservationContent() {
   const [confirmationCode, setConfirmationCode] = useState('');
   const [error, setError] = useState('');
   const days = start && end ? daysBetween(start, end) : 1;
-  const totalPrice = vehicle ? vehicle.price_per_day * days : 0;
+
+  // Prix de la location : paye par le client directement a l'agence, sur
+  // place au Maroc. Affiche a titre indicatif seulement.
+  const rentalPriceMad = vehicle ? vehicle.price_per_day * days : 0;
+
+  // Frais de reservation Twiza : payes maintenant, en euros, via Stripe.
+  const bookingFeePerDay = vehicle ? getBookingFeePerDay(vehicle.category) : 0;
+  const bookingFeeEur = bookingFeePerDay * days;
 
   useEffect(() => {
     (async () => {
@@ -116,7 +152,12 @@ function ReservationContent() {
       data: { user },
     } = await supabase.auth.getUser();
 
-    // 1) On crée la réservation, liée au compte client connecté.
+    const code = generateConfirmationCode();
+
+    // On cree la reservation, liee au compte client connecte. Le prix de la
+    // location (total_price, en DH) est indicatif : il sera paye a l'agence
+    // sur place. Les frais de reservation (booking_fee_eur, en euros) sont
+    // ce que le client va payer maintenant via Stripe (etape 3, a venir).
     const { data: booking, error: insertError } = await supabase
       .from('bookings')
       .insert({
@@ -129,42 +170,30 @@ function ReservationContent() {
         start_date: start,
         end_date: end,
         pickup_city: agency?.city ?? '',
-        total_price: totalPrice,
+        total_price: rentalPriceMad,
+        booking_fee_eur: bookingFeeEur,
+        confirmation_code: code,
+        payment_status: 'pending',
         status: 'pending',
         source: 'comparateur',
       })
       .select('id')
       .single();
 
+    setSubmitting(false);
+
     if (insertError || !booking) {
-      setSubmitting(false);
       setError(insertError?.message ?? 'Erreur lors de la réservation.');
       return;
     }
 
-    // 2) Paiement (simulé pour l'instant, en attendant un prestataire de
-    // paiement agréé). L'argent est "bloqué" dans le portefeuille jusqu'à
-    // la remise du véhicule par l'agence.
-    const { data: paymentResult, error: paymentError } = await supabase.rpc(
-      'simulate_client_payment',
-      { p_booking_id: booking.id }
-    );
-
-    setSubmitting(false);
-
-    if (paymentError) {
-      setError(
-        "La réservation est enregistrée, mais le paiement a échoué : " + paymentError.message
-      );
-      return;
-    }
-
-    const code = (paymentResult as { confirmation_code: string }[])?.[0]?.confirmation_code ?? '';
+    // Paiement des frais de reservation : integration Stripe a venir
+    // (etape 3). Pour l'instant, la reservation est enregistree avec le
+    // statut "en attente de paiement".
     setConfirmationCode(code);
 
     // Envoi de l'email de confirmation, avec le code. On ne bloque jamais
-    // la réservation si l'envoi de l'email échoue (le client a déjà payé,
-    // c'est le principal).
+    // la reservation si l'envoi de l'email echoue.
     fetch('/api/send-booking-confirmation', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -174,7 +203,7 @@ function ReservationContent() {
         agencyName: agency?.name ?? '',
         startDate: start,
         endDate: end,
-        totalPrice,
+        totalPrice: rentalPriceMad,
         confirmationCode: code,
       }),
     }).catch(() => {});
@@ -203,7 +232,7 @@ function ReservationContent() {
       <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center px-6">
         <div className="text-center max-w-md">
           <CheckCircle2 size={64} className="text-green-500 mx-auto mb-6" />
-          <h2 className="text-3xl font-light text-white mb-3">Paiement confirm&eacute; !</h2>
+          <h2 className="text-3xl font-light text-white mb-3">R&eacute;servation enregistr&eacute;e !</h2>
           <p className="text-gray-400 mb-6">
             L'agence {agency?.name} va confirmer votre r&eacute;servation tr&egrave;s
             prochainement. Vous serez contact&eacute; au {customerPhone}.
@@ -280,22 +309,28 @@ function ReservationContent() {
                         Du {start} au {end} ({days} jour{days > 1 ? 's' : ''})
                       </p>
                       <p className="text-white text-lg font-semibold">
-                        {totalPrice.toLocaleString('fr-FR')} DH au total
+                        {rentalPriceMad.toLocaleString('fr-FR')} DH au total
                       </p>
                       <p className="text-gray-500 text-sm">
-                        {vehicle.price_per_day} DH / jour
+                        {vehicle.price_per_day} DH / jour &middot; pay&eacute; directement &agrave; l'agence, sur place
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-start space-x-3 bg-amber-500/5 border border-amber-500/10 rounded-lg p-3">
                     <Lock size={18} className="text-amber-500 mt-0.5 shrink-0" />
-                    <p className="text-xs text-gray-400">
-                      Le paiement est s&eacute;curis&eacute; : la somme est bloqu&eacute;e et
-                      revers&eacute;e &agrave; l'agence uniquement &agrave; la remise du
-                      v&eacute;hicule. Vous recevrez un code &agrave; donner &agrave; l'agence ce
-                      jour-l&agrave;.
-                    </p>
+                    <div className="text-xs text-gray-400">
+                      <p className="text-white font-semibold mb-1">
+                        Acompte de r&eacute;servation : {bookingFeeEur.toLocaleString('fr-FR')} &euro;
+                      </p>
+                      <p>
+                        ({bookingFeePerDay} &euro;/jour &times; {days} jour{days > 1 ? 's' : ''}) &mdash;
+                        pay&eacute;s maintenant, en s&eacute;curit&eacute;, pour confirmer votre
+                        r&eacute;servation. Le prix de la location ({rentalPriceMad.toLocaleString('fr-FR')} DH)
+                        se paie s&eacute;par&eacute;ment, directement &agrave; l'agence, &agrave; la
+                        remise du v&eacute;hicule.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -355,8 +390,8 @@ function ReservationContent() {
                     className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold py-3 rounded-lg transition mt-6 disabled:opacity-50"
                   >
                     {submitting
-                      ? 'Paiement en cours...'
-                      : `Payer ${totalPrice.toLocaleString('fr-FR')} DH et réserver`}
+                      ? 'Enregistrement...'
+                      : 'Réservez votre véhicule maintenant'}
                   </button>
                 </form>
               </div>
