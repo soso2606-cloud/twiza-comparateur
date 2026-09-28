@@ -184,21 +184,11 @@ function ReservationContent() {
       return;
     }
 
-    // Envoi de l'email de confirmation, avec le code. On ne bloque jamais
-    // la reservation si l'envoi de l'email echoue.
-    fetch('/api/send-booking-confirmation', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        customerEmail,
-        customerName,
-        agencyName: agency?.name ?? '',
-        startDate: start,
-        endDate: end,
-        totalPrice: rentalPriceMad,
-        confirmationCode: code,
-      }),
-    }).catch(() => {});
+    // L'email de confirmation complet (avec le PDF des conditions en
+    // piece jointe) est envoye cote serveur, une fois le paiement Stripe
+    // reellement confirme (voir /api/verify-payment), pas ici : sinon le
+    // client recevrait un email de "confirmation de paiement" avant meme
+    // d'avoir paye.
 
     // On cree la session de paiement Stripe pour l'acompte de reservation,
     // puis on redirige le client vers la page de paiement securisee.
