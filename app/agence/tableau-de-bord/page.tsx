@@ -37,7 +37,6 @@ import {
   Building2,
   Star,
   ShieldAlert,
-  IdCard,
   Gift,
   AlertTriangle,
   Receipt,
@@ -94,6 +93,7 @@ type Vehicle = {
   seats: number;
   price_per_day: number;
   deposit: number;
+  deposit_free?: boolean;
   status: string;
   photos: string[];
 };
@@ -410,7 +410,6 @@ function Dashboard({
         { value: "avis", label: t("ag_item_avis"), icon: Star },
         { value: "reservations", label: t("ag_item_reservation_client"), icon: ClipboardList, hiddenForAdmin: true },
         { value: "facturation", label: t("ag_item_facturation"), icon: Receipt },
-        { value: "identite", label: t("ag_item_identite"), icon: IdCard },
         { value: "fidelite", label: t("ag_item_fidelite"), icon: Gift },
         { value: "alerte-double", label: t("ag_item_alerte_double"), icon: AlertTriangle },
         { value: "liste-noire", label: t("ag_item_liste_noire"), icon: ShieldAlert },
@@ -583,9 +582,6 @@ function Dashboard({
           </TabsContent>
           <TabsContent value="liste-noire" className="mt-6">
             <BlacklistTab agencyId={agency.id} agencyName={agency.name} />
-          </TabsContent>
-          <TabsContent value="identite" className="mt-6">
-            <IdentityTab agencyId={agency.id} bookings={bookings} />
           </TabsContent>
           <TabsContent value="alerte-double" className="mt-6">
             <ComingSoonTab
@@ -1882,240 +1878,6 @@ function GpsTab({
                       : "—"}
                   </td>
                   <td className="px-4 py-3">{t.notes ?? "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function IdentityTab({
-  agencyId,
-  bookings,
-}: {
-  agencyId: string;
-  bookings: Booking[];
-}) {
-  const { t } = useLanguage();
-  type IdentityDoc = {
-    id: string;
-    booking_id: string;
-    customer_name: string;
-    doc_type: string;
-    storage_path: string;
-    created_at: string;
-  };
-
-  const DOC_TYPES = ["CIN", "Permis de conduire", "Passeport"];
-
-  const [docs, setDocs] = useState<IdentityDoc[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [open, setOpen] = useState(false);
-  const [selectedBookingId, setSelectedBookingId] = useState("");
-  const [docType, setDocType] = useState("");
-  const [file, setFile] = useState<File | null>(null);
-  const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
-
-  const loadDocs = useCallback(async () => {
-    const { data } = await supabase
-      .from("customer_identity_docs")
-      .select()
-      .eq("agency_id", agencyId)
-      .order("created_at", { ascending: false });
-    setDocs((data as IdentityDoc[]) ?? []);
-    setLoading(false);
-  }, [agencyId]);
-
-  useEffect(() => {
-    loadDocs();
-  }, [loadDocs]);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-
-    if (!selectedBookingId || !docType || !file) {
-      setError("Merci de choisir la réservation, le type de document et le fichier.");
-      return;
-    }
-
-    setSubmitting(true);
-
-    const booking = bookings.find((b) => b.id === selectedBookingId);
-    const path = `${agencyId}/${Date.now()}-${file.name}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from("customer-ids")
-      .upload(path, file);
-
-    if (uploadError) {
-      setSubmitting(false);
-      setError("Échec de l'envoi du fichier. Merci de réessayer.");
-      return;
-    }
-
-    const { error: insertError } = await supabase
-      .from("customer_identity_docs")
-      .insert({
-        booking_id: selectedBookingId,
-        agency_id: agencyId,
-        customer_name: booking?.customer_name ?? "Inconnu",
-        doc_type: docType,
-        storage_path: path,
-      });
-
-    setSubmitting(false);
-
-    if (insertError) {
-      setError("Fichier envoyé, mais échec de l'enregistrement.");
-      return;
-    }
-
-    setSelectedBookingId("");
-    setDocType("");
-    setFile(null);
-    setOpen(false);
-    loadDocs();
-  }
-
-  async function viewDoc(storagePath: string) {
-    if (signedUrls[storagePath]) {
-      window.open(signedUrls[storagePath], "_blank");
-      return;
-    }
-    const { data } = await supabase.storage
-      .from("customer-ids")
-      .createSignedUrl(storagePath, 300);
-    if (data?.signedUrl) {
-      setSignedUrls((prev) => ({ ...prev, [storagePath]: data.signedUrl }));
-      window.open(data.signedUrl, "_blank");
-    }
-  }
-
-  return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-gray-900">
-          {t("ag_common_how")}
-        </h3>
-        <p className="mt-2 text-sm text-gray-600">
-          Enregistrez la CIN, le permis ou le passeport du client pour
-          chaque réservation. Ces documents sont stockés de façon privée et
-          accessibles uniquement à votre agence.
-        </p>
-      </div>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
-          <Button className="text-white" style={{ backgroundColor: "#D97706" }}>
-            + Ajouter un document
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Ajouter une pièce d'identité</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label>Réservation</Label>
-              <Select
-                value={selectedBookingId}
-                onValueChange={setSelectedBookingId}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Choisir une réservation" />
-                </SelectTrigger>
-                <SelectContent>
-                  {bookings.map((b) => (
-                    <SelectItem key={b.id} value={b.id}>
-                      {b.customer_name} ({b.start_date} → {b.end_date})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Type de document</Label>
-              <Select value={docType} onValueChange={setDocType}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Choisir" />
-                </SelectTrigger>
-                <SelectContent>
-                  {DOC_TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="id-file">Fichier (photo ou scan)</Label>
-              <Input
-                id="id-file"
-                type="file"
-                accept="image/*,.pdf"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              />
-            </div>
-            {error && (
-              <p className="text-sm font-medium" style={{ color: "#B8442B" }}>
-                {error}
-              </p>
-            )}
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="w-full text-white"
-              style={{ backgroundColor: "#D97706" }}
-            >
-              {submitting ? "Envoi…" : "Ajouter"}
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {loading ? (
-        <p className="text-gray-500">{t("ag_common_loading")}</p>
-      ) : docs.length === 0 ? (
-        <p className="text-gray-500">Aucun document enregistré pour le moment.</p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-          <table className="w-full text-sm">
-            <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">Type</th>
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {docs.map((d) => (
-                <tr key={d.id} className="text-gray-700">
-                  <td className="px-4 py-3 font-medium">{d.customer_name}</td>
-                  <td className="px-4 py-3">
-                    <Badge className="bg-blue-100 text-blue-700">
-                      {d.doc_type}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3">
-                    {new Date(d.created_at).toLocaleDateString("fr-FR")}
-                  </td>
-                  <td className="px-4 py-3">
-                    <button
-                      onClick={() => viewDoc(d.storage_path)}
-                      className="text-sm font-medium hover:underline"
-                      style={{ color: "#D97706" }}
-                    >
-                      Voir
-                    </button>
-                  </td>
                 </tr>
               ))}
             </tbody>
@@ -4404,6 +4166,11 @@ function FleetTab({
               </div>
               <p className="mt-2 text-xs text-gray-400">
                 {t("ag_fleet_deposit")} : {Number(v.deposit).toLocaleString("fr-FR")} MAD
+                {v.deposit_free && (
+                  <span className="ml-2 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-700 font-medium">
+                    {t("ag_fleet_deposit_free_badge")}
+                  </span>
+                )}
               </p>
             </div>
           ))}
@@ -4442,6 +4209,7 @@ function AddVehicleDialog({
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
   const [chauffeurAvailable, setChauffeurAvailable] = useState(false);
   const [chauffeurPrice, setChauffeurPrice] = useState("");
+  const [depositFree, setDepositFree] = useState(false);
 
   function update<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -4484,6 +4252,7 @@ function AddVehicleDialog({
         status: "available",
         chauffeur_available: chauffeurAvailable,
         chauffeur_price_per_day: chauffeurAvailable && chauffeurPrice ? parseFloat(chauffeurPrice) : null,
+        deposit_free: depositFree,
       })
       .select()
       .single();
@@ -4542,6 +4311,7 @@ function AddVehicleDialog({
       deposit: "",
     });
     setPhotoFiles([]);
+    setDepositFree(false);
     setOpen(false);
     onAdded();
   }
@@ -4712,6 +4482,17 @@ function AddVehicleDialog({
                 />
               </div>
             )}
+          </div>
+          <div className="space-y-2 rounded-lg border border-gray-200 p-3">
+            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={depositFree}
+                onChange={(e) => setDepositFree(e.target.checked)}
+                className="h-4 w-4 rounded border-gray-300"
+              />
+              {t("ag_addveh_deposit_free_checkbox")}
+            </label>
           </div>
           <div className="space-y-2">
             <Label htmlFor="v-photos">{t("ag_addveh_photos")}</Label>
