@@ -14,6 +14,55 @@ const supabaseAdmin = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
+// Envoie l'email de confirmation complet (avec le PDF des conditions en
+// piece jointe), une fois le paiement confirme. Ne bloque jamais la
+// reponse de cette route si l'envoi echoue.
+async function sendConfirmationEmail(origin: string, bookingId: string) {
+  try {
+    const { data: booking } = await supabaseAdmin
+      .from('bookings')
+      .select(
+        'customer_name, customer_email, agency_id, vehicle_id, start_date, end_date, pickup_city, total_price, booking_fee_eur, confirmation_code'
+      )
+      .eq('id', bookingId)
+      .maybeSingle();
+
+    if (!booking?.customer_email) return;
+
+    const [{ data: vehicle }, { data: agency }] = await Promise.all([
+      supabaseAdmin
+        .from('vehicles_public')
+        .select('brand, model')
+        .eq('id', booking.vehicle_id)
+        .maybeSingle(),
+      supabaseAdmin
+        .from('agencies_public')
+        .select('name, city')
+        .eq('id', booking.agency_id)
+        .maybeSingle(),
+    ]);
+
+    await fetch(`${origin}/api/send-booking-confirmation`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customerEmail: booking.customer_email,
+        customerName: booking.customer_name,
+        agencyName: agency?.name ?? '',
+        agencyCity: agency?.city ?? booking.pickup_city ?? '',
+        vehicleLabel: vehicle ? `${vehicle.brand} ${vehicle.model}` : '',
+        startDate: booking.start_date,
+        endDate: booking.end_date,
+        rentalPriceMad: booking.total_price,
+        bookingFeeEur: booking.booking_fee_eur,
+        confirmationCode: booking.confirmation_code,
+      }),
+    });
+  } catch (err) {
+    console.error("Erreur envoi email de confirmation:", err);
+  }
+}
+
 // Verifie aupres de Stripe qu'une session de paiement a bien ete reglee,
 // puis met a jour la reservation correspondante dans Supabase.
 export async function GET(request: NextRequest) {
@@ -33,6 +82,18 @@ export async function GET(request: NextRequest) {
         : session.payment_intent?.id ?? null;
 
     if (session.payment_status === 'paid' && session.metadata?.booking_id === bookingId) {
+      // On regarde si la reservation etait deja marquee payee avant cet
+      // appel : si oui, l'email de confirmation a deja ete envoye lors du
+      // premier appel, on ne le renvoie pas (ex : si le client rafraichit
+      // la page de confirmation).
+      const { data: existing } = await supabaseAdmin
+        .from('bookings')
+        .select('payment_status')
+        .eq('id', bookingId)
+        .maybeSingle();
+
+      const alreadyPaid = existing?.payment_status === 'paid';
+
       await supabaseAdmin
         .from('bookings')
         .update({
@@ -41,6 +102,10 @@ export async function GET(request: NextRequest) {
           stripe_payment_intent_id: paymentIntentId,
         })
         .eq('id', bookingId);
+
+      if (!alreadyPaid) {
+        await sendConfirmationEmail(request.nextUrl.origin, bookingId);
+      }
 
       // On renvoie directement les infos de la reservation (via la cle
       // service_role, qui contourne les regles de securite), pour que la
