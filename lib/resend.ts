@@ -5,10 +5,15 @@ export async function sendEmail({
   to,
   subject,
   html,
+  attachments,
 }: {
   to: string;
   subject: string;
   html: string;
+  // Pieces jointes optionnelles (ex : PDF des conditions de reservation).
+  // "content" doit etre le fichier encode en base64 (sans le prefixe
+  // "data:...;base64,").
+  attachments?: { filename: string; content: string }[];
 }): Promise<{ success: boolean; error?: string }> {
   const apiKey = process.env.RESEND_API_KEY;
 
@@ -33,6 +38,7 @@ export async function sendEmail({
       to: [to],
       subject,
       html,
+      ...(attachments && attachments.length > 0 ? { attachments } : {}),
     }),
   });
 
