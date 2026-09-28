@@ -1,9 +1,20 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { sendEmail } from '@/lib/resend';
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const body = await request.json();
-  const { customerEmail, customerName, agencyName, startDate, endDate, totalPrice, confirmationCode } = body;
+  const {
+    customerEmail,
+    customerName,
+    agencyName,
+    agencyCity,
+    vehicleLabel,
+    startDate,
+    endDate,
+    rentalPriceMad,
+    bookingFeeEur,
+    confirmationCode,
+  } = body;
 
   if (!customerEmail || !customerName) {
     return NextResponse.json({ error: 'Informations manquantes.' }, { status: 400 });
@@ -23,23 +34,46 @@ export async function POST(request: Request) {
     <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; color: #1a1a1a;">
       <h1 style="color: #D97706; font-weight: 300;">Twiza Mobility</h1>
       <p>Bonjour ${customerName},</p>
-      <p>Votre paiement a bien &eacute;t&eacute; enregistr&eacute; et votre demande de r&eacute;servation transmise &agrave; l'agence.</p>
+      <p>Votre acompte de r&eacute;servation a bien &eacute;t&eacute; re&ccedil;u. Voici le r&eacute;capitulatif complet de votre r&eacute;servation :</p>
       <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
-        <tr><td style="padding: 8px 0; color: #666;">Agence</td><td style="padding: 8px 0; font-weight: bold;">${agencyName ?? ''}</td></tr>
+        <tr><td style="padding: 8px 0; color: #666;">V&eacute;hicule</td><td style="padding: 8px 0; font-weight: bold;">${vehicleLabel ?? ''}</td></tr>
+        <tr><td style="padding: 8px 0; color: #666;">Agence</td><td style="padding: 8px 0; font-weight: bold;">${agencyName ?? ''}${agencyCity ? ' &middot; ' + agencyCity : ''}</td></tr>
         <tr><td style="padding: 8px 0; color: #666;">Du</td><td style="padding: 8px 0; font-weight: bold;">${startDate ?? ''}</td></tr>
         <tr><td style="padding: 8px 0; color: #666;">Au</td><td style="padding: 8px 0; font-weight: bold;">${endDate ?? ''}</td></tr>
-        <tr><td style="padding: 8px 0; color: #666;">Prix total</td><td style="padding: 8px 0; font-weight: bold;">${totalPrice ?? ''} MAD</td></tr>
+        <tr><td style="padding: 8px 0; color: #666;">Acompte pay&eacute; (Twiza)</td><td style="padding: 8px 0; font-weight: bold;">${bookingFeeEur ?? ''} &euro;</td></tr>
+        <tr><td style="padding: 8px 0; color: #666;">Prix de la location (&agrave; l'agence)</td><td style="padding: 8px 0; font-weight: bold;">${rentalPriceMad ?? ''} DH</td></tr>
       </table>
       ${codeBlock}
-      <p>L'agence va confirmer votre r&eacute;servation prochainement. Vous recevrez un message d&egrave;s que ce sera fait. Le montant reste bloqu&eacute; en s&eacute;curit&eacute; jusqu'&agrave; la remise du v&eacute;hicule.</p>
+      <p>L'agence va confirmer votre r&eacute;servation prochainement. Le prix de la location ci-dessus se r&egrave;gle s&eacute;par&eacute;ment, directement &agrave; l'agence, au moment de la remise du v&eacute;hicule.</p>
+      <p>Vous trouverez en pi&egrave;ce jointe les conditions applicables &agrave; votre r&eacute;servation.</p>
       <p style="color: #999; font-size: 12px; margin-top: 30px;">Support Twiza Mobility</p>
     </div>
   `;
+
+  // Recupere le PDF statique des conditions de reservation, deploye avec le
+  // site (public/documents/...), pour le joindre a l'email.
+  let attachments: { filename: string; content: string }[] | undefined;
+  try {
+    const pdfRes = await fetch(`${request.nextUrl.origin}/documents/conditions-de-reservation-twiza.pdf`);
+    if (pdfRes.ok) {
+      const buffer = Buffer.from(await pdfRes.arrayBuffer());
+      attachments = [
+        {
+          filename: 'Conditions-de-reservation-Twiza.pdf',
+          content: buffer.toString('base64'),
+        },
+      ];
+    }
+  } catch {
+    // Si le PDF ne peut pas etre recupere, on envoie quand meme l'email
+    // sans piece jointe plutot que de bloquer la confirmation.
+  }
 
   const result = await sendEmail({
     to: customerEmail,
     subject: 'Confirmation de paiement — Twiza Mobility',
     html,
+    attachments,
   });
 
   if (!result.success) {
