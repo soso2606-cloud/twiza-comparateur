@@ -185,8 +185,8 @@ export default function ConditionsGenerales() {
             <h2 className="text-xl font-light text-amber-500 mb-2">Contact</h2>
             <p className="text-gray-400">
               Pour toute question relative &agrave; ces conditions :{' '}
-              <a href="mailto:contact@twizamobility.ma" className="text-amber-500 hover:text-amber-400 underline">
-                contact@twizamobility.ma
+              <a href="mailto:contact@twizamobility.com" className="text-amber-500 hover:text-amber-400 underline">
+                contact@twizamobility.com
               </a>
             </p>
           </section>
