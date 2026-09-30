@@ -29,12 +29,8 @@ export async function sendEmail({
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      // IMPORTANT : tant que le domaine twizamobility.ma n'est pas verifie
-      // dans Resend (onglet "Domains"), Resend n'autorise l'envoi qu'a
-      // l'adresse email du compte Resend lui-meme (mode test). Une fois
-      // le domaine ajoute et verifie, remplacer par :
-      // 'Support Twiza <support@twizamobility.ma>'
-      from: 'Support Twiza <onboarding@resend.dev>',
+      // Domaine twizamobility.com verifie dans Resend (onglet "Domains").
+      from: 'Twiza Mobility <contact@twizamobility.com>',
       to: [to],
       subject,
       html,
