@@ -109,8 +109,8 @@ export default function PolitiqueConfidentialite() {
               </ul>
               <p className="text-gray-400 leading-relaxed mt-4">
                 Pour exercer ces droits, contactez-nous &agrave;{' '}
-                <a href="mailto:contact@twizamobility.ma" className="text-amber-500 hover:text-amber-400">
-                  contact@twizamobility.ma
+                <a href="mailto:contact@twizamobility.com" className="text-amber-500 hover:text-amber-400">
+                  contact@twizamobility.com
                 </a>
               </p>
             </section>
@@ -142,8 +142,8 @@ export default function PolitiqueConfidentialite() {
               </p>
               <p className="text-gray-400">
                 <strong>Email :</strong>{' '}
-                <a href="mailto:contact@twizamobility.ma" className="text-amber-500 hover:text-amber-400">
-                  contact@twizamobility.ma
+                <a href="mailto:contact@twizamobility.com" className="text-amber-500 hover:text-amber-400">
+                  contact@twizamobility.com
                 </a>
               </p>
             </section>
