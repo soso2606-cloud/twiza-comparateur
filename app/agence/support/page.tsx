@@ -117,12 +117,12 @@ export default function AgenceSupportPage() {
               <div className="text-sm text-gray-500">+212 6XX XXX XXX</div>
             </a>
             <a
-              href="mailto:contact@twizamobility.ma"
+              href="mailto:contact@twizamobility.com"
               className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-xl p-6 text-center hover:border-amber-500/50 transition"
             >
               <Mail className="mx-auto mb-3 text-amber-500" size={28} />
               <div className="font-light mb-1">Email</div>
-              <div className="text-sm text-gray-500">contact@twizamobility.ma</div>
+              <div className="text-sm text-gray-500">contact@twizamobility.com</div>
             </a>
           </div>
 
