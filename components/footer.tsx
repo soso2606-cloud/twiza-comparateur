@@ -28,7 +28,7 @@ export default function Footer() {
             <h3 className="text-lg font-semibold mb-4">Contact</h3>
             <p className="text-gray-400 text-sm">
               WhatsApp: +212 6XX XXX XXX<br />
-              Email: contact@twizamobility.ma
+              Email: contact@twizamobility.com
             </p>
           </div>
         </div>
