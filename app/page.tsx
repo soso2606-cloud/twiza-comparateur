@@ -108,7 +108,7 @@ export default function HomePage() {
             >
               {t('nav_career')}
             </button>
-            <button 
+            <button
               onClick={() => router.push('/aide')}
               className="text-gray-400 hover:text-amber-500 transition"
             >
@@ -598,14 +598,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Chat Widget */}
-      <div className="fixed bottom-8 right-8 z-40">
-        <button className="bg-amber-500 hover:bg-amber-400 text-black font-semibold rounded-full p-4 shadow-lg flex items-center space-x-3 group transition">
-          <MessageCircle size={24} />
-          <span className="hidden group-hover:inline">Besoin d'aide ?</span>
-        </button>
-      </div>
-
       {/* Footer */}
       <footer className="bg-gray-950 border-t border-amber-900/30 py-12 px-6">
         <div className="max-w-6xl mx-auto">
@@ -638,7 +630,7 @@ export default function HomePage() {
                 </div>
                 <div className="text-gray-400">
                   <div className="font-light mb-1">Email</div>
-                  <a href="mailto:contact@twizamobility.ma" className="text-amber-500 hover:text-amber-400 transition">contact@twizamobility.ma</a>
+                  <a href="mailto:contact@twizamobility.com" className="text-amber-500 hover:text-amber-400 transition">contact@twizamobility.com</a>
                 </div>
               </div>
             </div>
