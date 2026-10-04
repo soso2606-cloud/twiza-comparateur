@@ -5,8 +5,9 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2025-02-24.acacia',
 });
 
-// Cree une session de paiement Stripe pour l'acompte de reservation
-// (en euros). Le prix de la location lui-meme n'est jamais envoye a
+// Cree une session de paiement Stripe pour les frais de reservation Twiza
+// (en euros, forfait fixe selon la duree, non deductible du prix de
+// location). Le prix de la location lui-meme n'est jamais envoye a
 // Stripe : il est paye a l'agence, sur place.
 export async function POST(request: NextRequest) {
   try {
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
           price_data: {
             currency: 'eur',
             product_data: {
-              name: `Acompte de réservation — ${vehicleLabel || 'véhicule'}${
+              name: `Frais de réservation Twiza — ${vehicleLabel || 'véhicule'}${
                 agencyName ? ' (' + agencyName + ')' : ''
               }`,
             },
