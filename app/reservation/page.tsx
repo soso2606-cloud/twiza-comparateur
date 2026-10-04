@@ -263,8 +263,8 @@ function ReservationContent() {
 
       <div className="py-12 px-6">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-8 mb-8">
-            <div className="grid grid-cols-2 gap-8">
+          <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-amber-500/20 rounded-2xl p-5 md:p-8 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
                 <h2 className="text-3xl font-light text-amber-500 mb-6">
                   {vehicle.brand} {vehicle.model}
@@ -281,8 +281,8 @@ function ReservationContent() {
                     </div>
                   </div>
 
-                  <div className="flex items-center space-x-3">
-                    <span className="text-amber-500 font-bold text-lg">DH</span>
+                  <div className="flex items-start space-x-3">
+                    <span className="text-amber-500 font-bold text-lg shrink-0">DH</span>
                     <div>
                       <p className="text-sm text-gray-400">
                         Du {start} au {end} ({days} jour{days > 1 ? 's' : ''})
