@@ -20,22 +20,22 @@ interface Agency {
   city: string;
 }
 
-// Frais de reservation Twiza (en euros par jour), selon la categorie du
-// vehicule. C'est ce que le client paie a Twiza (via Stripe / UK Ltd) pour
-// reserver. Le prix de la location lui-meme (price_per_day, en DH) est paye
-// directement a l'agence, sur place, et ne transite jamais par Twiza.
-const BOOKING_FEE_PER_DAY_EUR: Record<string, number> = {
-  Citadine: 3,
-  Berline: 6,
-  SUV: 6,
-  Utilitaire: 8,
-  '4x4': 8,
-  Prestige: 15,
-};
-const DEFAULT_BOOKING_FEE_PER_DAY_EUR = 5;
+// Frais de reservation Twiza (forfait en euros, par palier de duree). C'est
+// ce que le client paie a Twiza (via Stripe / UK Ltd) pour reserver et
+// garantir sa location. Le prix de la location lui-meme (price_per_day, en
+// DH) est paye directement a l'agence, sur place, et ne transite jamais par
+// Twiza. Le forfait ne depend PAS de la categorie du vehicule, uniquement de
+// la duree de la location.
+const BOOKING_FEE_TIERS: { minDays: number; maxDays: number; feeEur: number }[] = [
+  { minDays: 1, maxDays: 3, feeEur: 15 },
+  { minDays: 4, maxDays: 7, feeEur: 20 },
+  { minDays: 8, maxDays: 14, feeEur: 30 },
+  { minDays: 15, maxDays: Infinity, feeEur: 40 },
+];
 
-function getBookingFeePerDay(category: string): number {
-  return BOOKING_FEE_PER_DAY_EUR[category] ?? DEFAULT_BOOKING_FEE_PER_DAY_EUR;
+function getBookingFee(days: number): number {
+  const tier = BOOKING_FEE_TIERS.find((t) => days >= t.minDays && days <= t.maxDays);
+  return tier ? tier.feeEur : BOOKING_FEE_TIERS[BOOKING_FEE_TIERS.length - 1].feeEur;
 }
 
 // Genere un code de confirmation simple a donner a l'agence (6 caracteres).
@@ -78,9 +78,10 @@ function ReservationContent() {
   // place au Maroc. Affiche a titre indicatif seulement.
   const rentalPriceMad = vehicle ? vehicle.price_per_day * days : 0;
 
-  // Frais de reservation Twiza : payes maintenant, en euros, via Stripe.
-  const bookingFeePerDay = vehicle ? getBookingFeePerDay(vehicle.category) : 0;
-  const bookingFeeEur = bookingFeePerDay * days;
+  // Frais de reservation Twiza : forfait fixe selon la duree, paye
+  // maintenant en euros via Stripe. Ne depend pas de la categorie du
+  // vehicule.
+  const bookingFeeEur = vehicle ? getBookingFee(days) : 0;
 
   useEffect(() => {
     (async () => {
@@ -190,7 +191,8 @@ function ReservationContent() {
     // client recevrait un email de "confirmation de paiement" avant meme
     // d'avoir paye.
 
-    // On cree la session de paiement Stripe pour l'acompte de reservation,
+    // On cree la session de paiement Stripe pour les frais de reservation
+    // (pas un acompte : ce montant n'est pas deduit du prix de la location),
     // puis on redirige le client vers la page de paiement securisee.
     try {
       const res = await fetch('/api/create-checkout-session', {
@@ -298,14 +300,16 @@ function ReservationContent() {
                     <Lock size={18} className="text-amber-500 mt-0.5 shrink-0" />
                     <div className="text-xs text-gray-400">
                       <p className="text-white font-semibold mb-1">
-                        Acompte de r&eacute;servation : {bookingFeeEur.toLocaleString('fr-FR')} &euro;
+                        Frais de r&eacute;servation Twiza : {bookingFeeEur.toLocaleString('fr-FR')} &euro;
                       </p>
                       <p>
-                        ({bookingFeePerDay} &euro;/jour &times; {days} jour{days > 1 ? 's' : ''}) &mdash;
-                        pay&eacute;s maintenant, en s&eacute;curit&eacute;, pour confirmer votre
-                        r&eacute;servation. Le prix de la location ({rentalPriceMad.toLocaleString('fr-FR')} DH)
-                        se paie s&eacute;par&eacute;ment, directement &agrave; l'agence, &agrave; la
-                        remise du v&eacute;hicule.
+                        Pour {days} jour{days > 1 ? 's' : ''} de location &mdash; pay&eacute;s
+                        maintenant, en s&eacute;curit&eacute;, pour confirmer votre r&eacute;servation.
+                        Ce montant r&eacute;mun&egrave;re le service de mise en relation Twiza et
+                        n'est <strong>pas d&eacute;ductible</strong> du prix de la location. Le prix
+                        de la location ({rentalPriceMad.toLocaleString('fr-FR')} DH) se paie
+                        s&eacute;par&eacute;ment, directement &agrave; l'agence, &agrave; la remise du
+                        v&eacute;hicule.
                       </p>
                     </div>
                   </div>
