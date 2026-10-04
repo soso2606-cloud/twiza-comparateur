@@ -12,6 +12,7 @@ interface AdminBooking {
   start_date: string;
   end_date: string;
   total_price: number;
+  booking_fee_eur: number | null;
   status: string;
   source: string;
 }
@@ -33,16 +34,14 @@ const SOURCE_LABEL: Record<string, string> = {
   direct: "Client direct",
 };
 
-const COMMISSION_PER_DAY = 30;
-
-function rentalDays(start: string, end: string): number {
-  const ms = new Date(end).getTime() - new Date(start).getTime();
-  return Math.max(1, Math.round(ms / 86400000));
-}
-
-function computeCommission(booking: AdminBooking): number {
+// Revenu reel de Twiza sur une reservation : les frais de reservation payes
+// par le client via Stripe (en euros), stockes directement sur la
+// reservation (booking_fee_eur). Twiza ne prend aucune commission sur le
+// prix de la location (total_price, en MAD) : cet argent va entierement a
+// l'agence, sans jamais transiter par Twiza.
+function bookingRevenueEur(booking: AdminBooking): number {
   if (booking.source !== "comparateur") return 0;
-  return rentalDays(booking.start_date, booking.end_date) * COMMISSION_PER_DAY;
+  return booking.booking_fee_eur ?? 0;
 }
 
 export function AdminBookingsTab() {
@@ -89,14 +88,14 @@ export function AdminBookingsTab() {
     confirmed: bookings.filter((b) => b.status === "confirmed").length,
     cancelled: bookings.filter((b) => b.status === "cancelled").length,
   };
-  const totalCommission = filtered
+  const totalRevenue = filtered
     .filter((b) => b.status === "confirmed")
-    .reduce((sum, b) => sum + computeCommission(b), 0);
+    .reduce((sum, b) => sum + bookingRevenueEur(b), 0);
 
-  const commissionByAgency = filtered
+  const revenueByAgency = filtered
     .filter((b) => b.status === "confirmed")
     .reduce((acc: Record<string, number>, b) => {
-      acc[b.agency_name] = (acc[b.agency_name] ?? 0) + computeCommission(b);
+      acc[b.agency_name] = (acc[b.agency_name] ?? 0) + bookingRevenueEur(b);
       return acc;
     }, {});
 
@@ -155,25 +154,30 @@ export function AdminBookingsTab() {
         </button>
       </div>
 
-      {Object.keys(commissionByAgency).length > 0 && (
+      {Object.keys(revenueByAgency).length > 0 && (
         <div className="mb-4 rounded-lg border border-amber-500/10 bg-[#0A0C16] p-4">
           <h3 className="mb-2 text-sm font-semibold text-gray-300">
-            Commission due par agence (r&eacute;servations confirm&eacute;es)
+            Revenu Twiza par agence (frais de r&eacute;servation, r&eacute;servations confirm&eacute;es)
           </h3>
+          <p className="mb-2 text-xs text-gray-500">
+            Ces frais sont pay&eacute;s par le client via Stripe, pas par l&apos;agence. Le prix de
+            la location (colonne &laquo;&nbsp;Prix&nbsp;&raquo;) revient int&eacute;gralement &agrave;
+            l&apos;agence et n&apos;est pas inclus ici.
+          </p>
           <div className="space-y-1">
-            {Object.entries(commissionByAgency)
+            {Object.entries(revenueByAgency)
               .sort((a, b) => b[1] - a[1])
               .map(([agencyName, amount]) => (
                 <div key={agencyName} className="flex justify-between text-sm">
                   <span className="text-gray-400">{agencyName}</span>
                   <span className="font-medium text-white">
-                    {amount.toLocaleString("fr-FR")} MAD
+                    {amount.toLocaleString("fr-FR")} &euro;
                   </span>
                 </div>
               ))}
             <div className="mt-2 flex justify-between border-t border-amber-500/10 pt-2 text-sm font-semibold">
               <span>Total</span>
-              <span>{totalCommission.toLocaleString("fr-FR")} MAD</span>
+              <span>{totalRevenue.toLocaleString("fr-FR")} &euro;</span>
             </div>
           </div>
         </div>
@@ -192,8 +196,8 @@ export function AdminBookingsTab() {
                 <th className="p-3">Agence</th>
                 <th className="p-3">Du</th>
                 <th className="p-3">Au</th>
-                <th className="p-3">Prix</th>
-                <th className="p-3">Commission</th>
+                <th className="p-3">Prix location (agence)</th>
+                <th className="p-3">Revenu Twiza</th>
                 <th className="p-3">Origine</th>
                 <th className="p-3">Statut</th>
               </tr>
@@ -214,7 +218,7 @@ export function AdminBookingsTab() {
                   <td className="p-3 font-medium text-white">{Number(b.total_price).toLocaleString("fr-FR")} MAD</td>
                   <td className="p-3 font-medium text-[#A8552E]">
                     {b.status === "confirmed"
-                      ? `${computeCommission(b).toLocaleString("fr-FR")} MAD`
+                      ? `${bookingRevenueEur(b).toLocaleString("fr-FR")} €`
                       : b.status === "pending"
                       ? "En attente"
                       : "-"}
