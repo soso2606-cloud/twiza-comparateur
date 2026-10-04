@@ -84,7 +84,7 @@ function ConfirmationContent() {
         <CheckCircle2 size={64} className="text-green-500 mx-auto mb-6" />
         <h2 className="text-3xl font-light text-white mb-3">R&eacute;servation confirm&eacute;e !</h2>
         <p className="text-gray-400 mb-6">
-          Votre acompte de r&eacute;servation a bien &eacute;t&eacute; re&ccedil;u. L'agence va
+          Vos frais de r&eacute;servation ont bien &eacute;t&eacute; re&ccedil;us. L'agence va
           confirmer votre r&eacute;servation tr&egrave;s prochainement.
         </p>
 
