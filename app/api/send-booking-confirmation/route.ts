@@ -34,17 +34,17 @@ export async function POST(request: NextRequest) {
     <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; color: #1a1a1a;">
       <h1 style="color: #D97706; font-weight: 300;">Twiza Mobility</h1>
       <p>Bonjour ${customerName},</p>
-      <p>Votre acompte de r&eacute;servation a bien &eacute;t&eacute; re&ccedil;u. Voici le r&eacute;capitulatif complet de votre r&eacute;servation :</p>
+      <p>Vos frais de r&eacute;servation ont bien &eacute;t&eacute; re&ccedil;us. Voici le r&eacute;capitulatif complet de votre r&eacute;servation :</p>
       <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
         <tr><td style="padding: 8px 0; color: #666;">V&eacute;hicule</td><td style="padding: 8px 0; font-weight: bold;">${vehicleLabel ?? ''}</td></tr>
         <tr><td style="padding: 8px 0; color: #666;">Agence</td><td style="padding: 8px 0; font-weight: bold;">${agencyName ?? ''}${agencyCity ? ' &middot; ' + agencyCity : ''}</td></tr>
         <tr><td style="padding: 8px 0; color: #666;">Du</td><td style="padding: 8px 0; font-weight: bold;">${startDate ?? ''}</td></tr>
         <tr><td style="padding: 8px 0; color: #666;">Au</td><td style="padding: 8px 0; font-weight: bold;">${endDate ?? ''}</td></tr>
-        <tr><td style="padding: 8px 0; color: #666;">Acompte pay&eacute; (Twiza)</td><td style="padding: 8px 0; font-weight: bold;">${bookingFeeEur ?? ''} &euro;</td></tr>
+        <tr><td style="padding: 8px 0; color: #666;">Frais de r&eacute;servation (Twiza)</td><td style="padding: 8px 0; font-weight: bold;">${bookingFeeEur ?? ''} &euro;</td></tr>
         <tr><td style="padding: 8px 0; color: #666;">Prix de la location (&agrave; l'agence)</td><td style="padding: 8px 0; font-weight: bold;">${rentalPriceMad ?? ''} DH</td></tr>
       </table>
       ${codeBlock}
-      <p>L'agence va confirmer votre r&eacute;servation prochainement. Le prix de la location ci-dessus se r&egrave;gle s&eacute;par&eacute;ment, directement &agrave; l'agence, au moment de la remise du v&eacute;hicule.</p>
+      <p>L'agence va confirmer votre r&eacute;servation prochainement. Les frais de r&eacute;servation ci-dessus ne sont pas d&eacute;ductibles du prix de la location : celui-ci se r&egrave;gle int&eacute;gralement et s&eacute;par&eacute;ment, directement &agrave; l'agence, au moment de la remise du v&eacute;hicule.</p>
       <p>Vous trouverez en pi&egrave;ce jointe les conditions applicables &agrave; votre r&eacute;servation.</p>
       <p style="color: #999; font-size: 12px; margin-top: 30px;">Support Twiza Mobility</p>
     </div>
