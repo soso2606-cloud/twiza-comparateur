@@ -14,6 +14,7 @@ type Booking = {
   vehicle_id: string | null;
   start_date: string;
   end_date: string;
+  confirmation_code: string | null;
 };
 
 type Vehicle = {
@@ -135,10 +136,10 @@ export default function EtatDesLieuxPage() {
             <TabsTrigger value="retour">Retour</TabsTrigger>
           </TabsList>
           <TabsContent value="depart" className="mt-6">
-            <HandoverForm bookingId={bookingId} type="depart" />
+            <HandoverForm bookingId={bookingId} type="depart" confirmationCode={booking.confirmation_code} />
           </TabsContent>
           <TabsContent value="retour" className="mt-6">
-            <HandoverForm bookingId={bookingId} type="retour" />
+            <HandoverForm bookingId={bookingId} type="retour" confirmationCode={booking.confirmation_code} />
           </TabsContent>
         </Tabs>
       </main>
@@ -149,16 +150,17 @@ export default function EtatDesLieuxPage() {
 function HandoverForm({
   bookingId,
   type,
+  confirmationCode,
 }: {
   bookingId: string;
   type: "depart" | "retour";
+  confirmationCode: string | null;
 }) {
   const [handover, setHandover] = useState<Handover>(emptyHandover(bookingId, type));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [confirmationCodeInput, setConfirmationCodeInput] = useState("");
-  const [walletReleased, setWalletReleased] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -173,18 +175,6 @@ function HandoverForm({
     } else {
       setHandover(emptyHandover(bookingId, type));
     }
-
-    // Pour le départ (Attribution), on vérifie si le paiement a déjà été
-    // débloqué (par ex. si la page est rechargée après validation).
-    if (type === "depart") {
-      const { data: walletData } = await supabase
-        .from("wallet_transactions")
-        .select("status")
-        .eq("booking_id", bookingId)
-        .maybeSingle();
-      setWalletReleased(walletData?.status === "debloque");
-    }
-
     setLoading(false);
   }, [bookingId, type]);
 
@@ -249,29 +239,23 @@ function HandoverForm({
 
   const photoCount = handover.photos.filter(Boolean).length;
   const hasBothSignatures = !!handover.signature_agency && !!handover.signature_client;
-  const codeOk = type === "retour" || confirmationCodeInput.trim().length === 6;
+  // Au depart (Attribution), le code saisi par l'agence doit correspondre
+  // exactement au code de confirmation du client (6 caracteres
+  // alphanumeriques, voir generateConfirmationCode cote reservation). Ce
+  // controle garantit que le client reel, avec son email de confirmation,
+  // est bien present a la remise du vehicule.
+  const codeOk =
+    type === "retour" ||
+    (!!confirmationCode &&
+      confirmationCodeInput.trim().toUpperCase() === confirmationCode.toUpperCase());
   const canComplete = photoCount === 8 && hasBothSignatures && codeOk && !handover.completed;
 
   async function markComplete() {
     if (!canComplete) return;
-
-    // Pour le départ (Attribution) : on vérifie le code de confirmation du
-    // client et on débloque le portefeuille avant de finaliser.
-    if (type === "depart" && !walletReleased) {
-      setSaving(true);
-      setError("");
-      const { error: releaseError } = await supabase.rpc("agence_release_wallet_funds", {
-        p_booking_id: bookingId,
-        p_code: confirmationCodeInput.trim(),
-      });
-      setSaving(false);
-      if (releaseError) {
-        setError(releaseError.message);
-        return;
-      }
-      setWalletReleased(true);
+    if (type === "depart" && !codeOk) {
+      setError("Le code de confirmation ne correspond pas.");
+      return;
     }
-
     await persist({ ...handover, completed: true });
   }
 
@@ -335,23 +319,24 @@ function HandoverForm({
             Code de confirmation du client
           </p>
           <p className="mb-3 text-xs text-gray-600">
-            Demandez au client le code à 6 chiffres reçu par email lors de sa réservation.
-            Ce code débloque automatiquement le paiement en votre faveur.
+            Demandez au client le code à 6 caractères reçu par email lors de sa réservation.
+            Ce code confirme que vous remettez bien le véhicule au client qui a réservé.
           </p>
-          {walletReleased ? (
+          {handover.completed ? (
             <p className="text-sm font-medium text-green-700">
-              Paiement débloqué ✓
+              Code vérifié ✓
             </p>
           ) : (
             <input
               type="text"
-              inputMode="numeric"
               maxLength={6}
               value={confirmationCodeInput}
-              onChange={(e) => setConfirmationCodeInput(e.target.value.replace(/\D/g, ""))}
+              onChange={(e) =>
+                setConfirmationCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))
+              }
               disabled={handover.completed}
-              placeholder="123456"
-              className="w-full max-w-[160px] rounded-lg border border-gray-300 px-3 py-2 text-center font-mono text-lg tracking-widest focus:outline-none focus:border-amber-500"
+              placeholder="A3B7K9"
+              className="w-full max-w-[160px] rounded-lg border border-gray-300 px-3 py-2 text-center font-mono text-lg tracking-widest uppercase focus:outline-none focus:border-amber-500"
             />
           )}
         </div>
