@@ -24,7 +24,7 @@ export default function ConditionsGenerales() {
 
       <div className="max-w-4xl mx-auto px-6 py-16">
         <h1 className="text-4xl font-light mb-2">Conditions G&eacute;n&eacute;rales d'Utilisation</h1>
-        <p className="text-gray-500 mb-12">Twiza Mobility &mdash; derni&egrave;re mise &agrave; jour : 20 septembre 2026</p>
+        <p className="text-gray-500 mb-12">Twiza Mobility &mdash; derni&egrave;re mise &agrave; jour : 4 octobre 2026</p>
 
         <div className="space-y-8">
           <section className="bg-gray-900/50 border border-amber-500/10 rounded-xl p-8">
@@ -60,7 +60,9 @@ export default function ConditionsGenerales() {
               <li>&bull; Le Client recherche un v&eacute;hicule disponible via le comparateur et soumet une demande de r&eacute;servation.</li>
               <li>&bull; Cette demande est transmise &agrave; l'Agence concern&eacute;e, qui doit la confirmer ou la refuser.</li>
               <li>&bull; La r&eacute;servation n'est d&eacute;finitive qu'apr&egrave;s confirmation explicite par l'Agence.</li>
-              <li>&bull; <strong className="text-white">Le paiement de la location s'effectue en ligne au moment de la r&eacute;servation</strong>, via la plateforme Twiza. Les fonds sont conserv&eacute;s de mani&egrave;re s&eacute;curis&eacute;e et ne sont revers&eacute;s &agrave; l'Agence qu'apr&egrave;s la remise effective du v&eacute;hicule au Client, confirm&eacute;e par un code de v&eacute;rification communiqu&eacute; &agrave; cette occasion.</li>
+              <li>&bull; <strong className="text-white">Au moment de la r&eacute;servation, le Client paie en ligne, via la plateforme Twiza, des frais de r&eacute;servation</strong> dont le montant d&eacute;pend de la dur&eacute;e de la location. Ces frais r&eacute;mun&egrave;rent le service de mise en relation fourni par Twiza ; ils sont <strong className="text-white">distincts et non d&eacute;ductibles</strong> du prix de la location.</li>
+              <li>&bull; <strong className="text-white">Le prix de la location lui-m&ecirc;me est pay&eacute; directement &agrave; l'Agence</strong>, sur place, au moment de la remise du v&eacute;hicule. Il ne transite &agrave; aucun moment par Twiza.</li>
+              <li>&bull; Un code de confirmation, communiqu&eacute; au Client par email d&egrave;s le paiement des frais de r&eacute;servation, doit &ecirc;tre pr&eacute;sent&eacute; &agrave; l'Agence lors de la prise en charge du v&eacute;hicule.</li>
               <li>&bull; Les conditions pr&eacute;cises de la location (&eacute;tat des lieux, caution, kilom&eacute;trage, carburant, assurance) sont fix&eacute;es par l'Agence et accept&eacute;es directement par le Client lors de la prise en charge du v&eacute;hicule.</li>
             </ul>
           </section>
@@ -69,12 +71,13 @@ export default function ConditionsGenerales() {
             <h2 className="text-2xl font-light text-amber-500 mb-4">4. Annulation</h2>
             <p className="text-gray-400 leading-relaxed">
               Une r&eacute;servation en attente peut &ecirc;tre annul&eacute;e par l'Agence &agrave; tout
-              moment avant confirmation ; dans ce cas, le Client est int&eacute;gralement rembours&eacute;.
-              Une fois la r&eacute;servation confirm&eacute;e par l'Agence, les conditions d'annulation et
-              de remboursement sont celles fix&eacute;es par l'Agence et communiqu&eacute;es au Client.
-              Tant que le v&eacute;hicule n'a pas &eacute;t&eacute; remis au Client, les fonds pay&eacute;s
-              restent conserv&eacute;s par Twiza et ne sont vers&eacute;s &agrave; l'Agence qu'apr&egrave;s
-              la remise effective du v&eacute;hicule.
+              moment avant confirmation ; dans ce cas, les frais de r&eacute;servation pay&eacute;s par
+              le Client lui sont int&eacute;gralement rembours&eacute;s. Une fois la r&eacute;servation
+              confirm&eacute;e par l'Agence, les conditions d'annulation et de remboursement de la
+              location sont celles fix&eacute;es par l'Agence et communiqu&eacute;es au Client ; les
+              frais de r&eacute;servation pay&eacute;s &agrave; Twiza, qui r&eacute;mun&egrave;rent un
+              service de mise en relation d&eacute;j&agrave; rendu, ne sont pas remboursables apr&egrave;s
+              confirmation de la r&eacute;servation par l'Agence.
             </p>
           </section>
 
@@ -113,12 +116,16 @@ export default function ConditionsGenerales() {
 
           <section className="bg-gray-900/50 border border-amber-500/10 rounded-xl p-8">
             <h2 className="text-2xl font-light text-amber-500 mb-4">8. R&eacute;mun&eacute;ration de Twiza</h2>
-            <p className="text-gray-400 leading-relaxed">
-              Twiza per&ccedil;oit une commission aupr&egrave;s de l'Agence sur chaque r&eacute;servation
-              confirm&eacute;e issue du comparateur Twiza. Cette commission est factur&eacute;e
-              mensuellement &agrave; l'Agence et ne fait l'objet d'aucun pr&eacute;l&egrave;vement direct
-              aupr&egrave;s du Client. Les r&eacute;servations qu'une Agence conclut directement avec ses
-              propres clients, en dehors du comparateur, ne sont soumises &agrave; aucune commission.
+            <p className="text-gray-400 leading-relaxed mb-4">
+              Twiza se r&eacute;mun&egrave;re de deux mani&egrave;res distinctes :
+            </p>
+            <ul className="space-y-3 text-gray-400 ml-6">
+              <li>&bull; <strong className="text-white">Aupr&egrave;s du Client</strong>, via les frais de r&eacute;servation pay&eacute;s en ligne au moment de chaque r&eacute;servation effectu&eacute;e via le comparateur (voir article 3). Ces frais ne sont pas revers&eacute;s &agrave; l'Agence.</li>
+              <li>&bull; <strong className="text-white">Aupr&egrave;s de l'Agence</strong>, via un abonnement mensuel donnant acc&egrave;s &agrave; l'outil de gestion de flotte et &agrave; la visibilit&eacute; sur le comparateur, factur&eacute; ind&eacute;pendamment du volume de r&eacute;servations.</li>
+            </ul>
+            <p className="text-gray-400 leading-relaxed mt-4">
+              Le prix de la location, pay&eacute; directement par le Client &agrave; l'Agence, n'est
+              soumis &agrave; aucune commission ni aucun pr&eacute;l&egrave;vement de la part de Twiza.
             </p>
           </section>
 
