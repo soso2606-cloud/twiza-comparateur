@@ -299,17 +299,17 @@ function ReservationContent() {
                   <div className="flex items-start space-x-3 bg-amber-500/5 border border-amber-500/10 rounded-lg p-3">
                     <Lock size={18} className="text-amber-500 mt-0.5 shrink-0" />
                     <div className="text-xs text-gray-400">
-                      <p className="text-white font-semibold mb-1">
-                        Frais de r&eacute;servation Twiza : {bookingFeeEur.toLocaleString('fr-FR')} &euro;
+                      <p className="text-white font-semibold text-sm mb-1">
+                        Frais de r&eacute;servation pour la mise &agrave; disposition de votre
+                        v&eacute;hicule : {bookingFeeEur.toLocaleString('fr-FR')} &euro;
                       </p>
                       <p>
-                        Pour {days} jour{days > 1 ? 's' : ''} de location &mdash; pay&eacute;s
-                        maintenant, en s&eacute;curit&eacute;, pour confirmer votre r&eacute;servation.
-                        Ce montant r&eacute;mun&egrave;re le service de mise en relation Twiza et
-                        n'est <strong>pas d&eacute;ductible</strong> du prix de la location. Le prix
-                        de la location ({rentalPriceMad.toLocaleString('fr-FR')} DH) se paie
-                        s&eacute;par&eacute;ment, directement &agrave; l'agence, &agrave; la remise du
-                        v&eacute;hicule.
+                        Ces frais garantissent que votre v&eacute;hicule sera disponible d&egrave;s
+                        votre arriv&eacute;e au Maroc. L&apos;agence vous contactera pour organiser
+                        la remise du v&eacute;hicule. Ils sont encaiss&eacute;s par Twiza, pas par
+                        l&apos;agence, et s&apos;ajoutent au prix de la location
+                        ({rentalPriceMad.toLocaleString('fr-FR')} DH), qui se paie s&eacute;par&eacute;ment,
+                        directement &agrave; l&apos;agence, &agrave; la remise du v&eacute;hicule.
                       </p>
                     </div>
                   </div>
