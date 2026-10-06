@@ -15,6 +15,15 @@ interface AdminBooking {
   booking_fee_eur: number | null;
   status: string;
   source: string;
+  no_show_status: "declared" | "approved" | "rejected" | null;
+}
+
+interface PendingNoShow {
+  booking_id: string;
+  agency_name: string;
+  customer_name: string;
+  start_date: string;
+  no_show_declared_at: string;
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -49,6 +58,9 @@ export function AdminBookingsTab() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<"tous" | "pending" | "confirmed" | "cancelled">("tous");
+  const [pendingNoShows, setPendingNoShows] = useState<PendingNoShow[]>([]);
+  const [noShowBusy, setNoShowBusy] = useState<string | null>(null);
+  const [noShowError, setNoShowError] = useState<string | null>(null);
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -62,9 +74,41 @@ export function AdminBookingsTab() {
     setLoading(false);
   }, []);
 
+  const loadPendingNoShows = useCallback(async () => {
+    const { data } = await supabase.rpc("admin_pending_no_shows");
+    setPendingNoShows((data as PendingNoShow[]) ?? []);
+  }, []);
+
   useEffect(() => {
     loadBookings();
-  }, [loadBookings]);
+    loadPendingNoShows();
+  }, [loadBookings, loadPendingNoShows]);
+
+  async function approveNoShow(bookingId: string) {
+    setNoShowBusy(bookingId);
+    setNoShowError(null);
+    const { error } = await supabase.rpc("admin_approve_no_show", { p_booking_id: bookingId });
+    setNoShowBusy(null);
+    if (error) {
+      setNoShowError(error.message);
+      return;
+    }
+    loadPendingNoShows();
+    loadBookings();
+  }
+
+  async function rejectNoShow(bookingId: string) {
+    setNoShowBusy(bookingId);
+    setNoShowError(null);
+    const { error } = await supabase.rpc("admin_reject_no_show", { p_booking_id: bookingId });
+    setNoShowBusy(null);
+    if (error) {
+      setNoShowError(error.message);
+      return;
+    }
+    loadPendingNoShows();
+    loadBookings();
+  }
 
   if (loading) {
     return <div className="p-8 text-gray-500">Chargement...</div>;
@@ -112,6 +156,44 @@ export function AdminBookingsTab() {
 
   return (
     <div>
+      {pendingNoShows.length > 0 && (
+        <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
+          <h3 className="mb-2 text-sm font-semibold text-amber-300">
+            &#128203; D&eacute;clarations &quot;client non pr&eacute;sent&eacute;&quot; en attente
+          </h3>
+          {noShowError && <p className="mb-2 text-sm text-red-400">{noShowError}</p>}
+          <div className="space-y-2">
+            {pendingNoShows.map((n) => (
+              <div
+                key={n.booking_id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-black/20 p-2 text-sm"
+              >
+                <div>
+                  <span className="font-medium text-white">{n.agency_name}</span>
+                  <span className="text-gray-400"> &mdash; client {n.customer_name}, d&eacute;but pr&eacute;vu le {n.start_date}</span>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => approveNoShow(n.booking_id)}
+                    disabled={noShowBusy === n.booking_id}
+                    className="rounded-md bg-green-600/80 px-2 py-1 text-xs font-medium text-white hover:bg-green-600 disabled:opacity-50"
+                  >
+                    Valider (+7j offerts)
+                  </button>
+                  <button
+                    onClick={() => rejectNoShow(n.booking_id)}
+                    disabled={noShowBusy === n.booking_id}
+                    className="rounded-md bg-red-600/80 px-2 py-1 text-xs font-medium text-white hover:bg-red-600 disabled:opacity-50"
+                  >
+                    Rejeter
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {agenciesUnderReview.length > 0 && (
         <div className="mb-4 rounded-lg border border-red-300 bg-red-500/10 p-4">
           <h3 className="text-sm font-semibold text-red-300">
