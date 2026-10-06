@@ -15,6 +15,7 @@ type Booking = {
   start_date: string;
   end_date: string;
   confirmation_code: string | null;
+  no_show_status: "declared" | "approved" | "rejected" | null;
 };
 
 type Vehicle = {
@@ -67,6 +68,17 @@ export default function EtatDesLieuxPage() {
   const [booking, setBooking] = useState<Booking | null>(null);
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [tab, setTab] = useState<"depart" | "retour">("depart");
+
+  const loadBooking = useCallback(async () => {
+    const { data: bookingData } = await supabase
+      .from("bookings")
+      .select()
+      .eq("id", bookingId)
+      .maybeSingle();
+    if (bookingData) {
+      setBooking(bookingData as Booking);
+    }
+  }, [bookingId]);
 
   useEffect(() => {
     (async () => {
@@ -130,6 +142,12 @@ export default function EtatDesLieuxPage() {
       </header>
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+        <NoShowBlock
+          bookingId={bookingId}
+          noShowStatus={booking.no_show_status}
+          onChanged={loadBooking}
+        />
+
         <Tabs value={tab} onValueChange={(v) => setTab(v as "depart" | "retour")}>
           <TabsList>
             <TabsTrigger value="depart">Départ</TabsTrigger>
@@ -143,6 +161,85 @@ export default function EtatDesLieuxPage() {
           </TabsContent>
         </Tabs>
       </main>
+    </div>
+  );
+}
+
+function NoShowBlock({
+  bookingId,
+  noShowStatus,
+  onChanged,
+}: {
+  bookingId: string;
+  noShowStatus: "declared" | "approved" | "rejected" | null;
+  onChanged: () => void;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function declareNoShow() {
+    const confirmed = window.confirm(
+      "Confirmez-vous que le client ne s'est pas présenté, 3h ou plus après l'heure de remise prévue, sans vous avoir contacté ? Cette déclaration sera vérifiée par Twiza avant toute compensation."
+    );
+    if (!confirmed) return;
+    setSaving(true);
+    setError("");
+    const { error } = await supabase.rpc("agence_declare_no_show", { p_booking_id: bookingId });
+    setSaving(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    onChanged();
+  }
+
+  if (noShowStatus === "declared") {
+    return (
+      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+        <p className="text-sm font-medium text-amber-800">
+          Déclaration envoyée — en attente de vérification par Twiza.
+        </p>
+      </div>
+    );
+  }
+
+  if (noShowStatus === "approved") {
+    return (
+      <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4">
+        <p className="text-sm font-medium text-green-800">
+          No-show validé — 7 jours d&apos;abonnement offerts ont été crédités sur votre compte.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mb-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <p className="mb-2 text-sm font-medium text-gray-900">Le client ne s&apos;est pas présenté ?</p>
+      <p className="mb-3 text-xs text-gray-500">
+        Si le client ne s&apos;est pas présenté 3h ou plus après l&apos;heure de remise prévue, sans
+        vous avoir contacté ni annulé, vous pouvez le déclarer ici. Après vérification par Twiza,
+        vous recevez 7 jours d&apos;abonnement offerts en compensation.
+        {noShowStatus === "rejected" && (
+          <span className="mt-1 block text-red-600">
+            Votre précédente déclaration a été rejetée. Vous pouvez en soumettre une nouvelle si la
+            situation se reproduit.
+          </span>
+        )}
+      </p>
+      {error && (
+        <p className="mb-2 text-sm font-medium" style={{ color: "#B8442B" }}>
+          {error}
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={declareNoShow}
+        disabled={saving}
+        className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+      >
+        {saving ? "Envoi…" : "Déclarer un client non présenté"}
+      </button>
     </div>
   );
 }
