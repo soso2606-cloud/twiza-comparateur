@@ -2,8 +2,9 @@
 // Génère/complète UNE facture par agence par mois (abonnement uniquement —
 // Twiza ne prend AUCUNE commission sur le prix de la location : cet argent
 // va entièrement à l'agence, sans jamais transiter par Twiza).
-// À exécuter chaque jour via pg_cron : met à jour la facture du mois en cours au fil de l'eau,
-// et calcule l'abonnement dégressif dès le 1er du mois.
+// Abonnement fixe : 99 DH/mois, premier mois offert. Pas de réduction par
+// parrainage (compute_subscription_rate n'est plus utilisée).
+// À exécuter chaque jour via pg_cron : met à jour la facture du mois en cours au fil de l'eau.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -14,6 +15,7 @@ const supabase = createClient(
 
 const TVA_RATE = 0.20;
 const DAYS_PER_MONTH = 30;
+const SUBSCRIPTION_AMOUNT = 99;
 
 Deno.serve(async (_req) => {
   const now = new Date();
@@ -31,17 +33,11 @@ Deno.serve(async (_req) => {
   const results = [];
 
   for (const agency of agencies) {
-    // 1) Taux d'abonnement dégressif selon parrainages actifs
-    const { data: subscriptionRate } = await supabase.rpc("compute_subscription_rate", {
-      p_agency_id: agency.id,
-    });
-    const subscriptionAmount = subscriptionRate ?? 150;
+    // 1) Abonnement fixe de 99 DH/mois (pas de réduction par parrainage).
+    const subscriptionAmount = SUBSCRIPTION_AMOUNT;
 
-    // 2) Crédit "client non présenté" : si une facture existe déjà pour ce
-    // mois, on garde le crédit déjà figé dessus (on ne le recalcule pas
-    // chaque jour). Sinon, c'est la création de la facture du mois : on
-    // consomme le crédit accumulé par l'agence (credit_days) et on le
-    // remet à zéro, une seule fois.
+    // 2) Premier mois offert : si l'agence n'a encore aucune facture avant
+    // ce mois, l'abonnement de ce mois est gratuit.
     const { data: existingInvoice } = await supabase
       .from("invoices")
       .select("id, credit_days_applied")
@@ -49,6 +45,21 @@ Deno.serve(async (_req) => {
       .eq("period_month", periodMonth)
       .maybeSingle();
 
+    let isFirstMonth = false;
+    if (!existingInvoice) {
+      const { count: priorInvoicesCount } = await supabase
+        .from("invoices")
+        .select("id", { count: "exact", head: true })
+        .eq("agency_id", agency.id)
+        .lt("period_month", periodMonth);
+      isFirstMonth = (priorInvoicesCount ?? 0) === 0;
+    }
+
+    // 3) Crédit "client non présenté" : si une facture existe déjà pour ce
+    // mois, on garde le crédit déjà figé dessus (on ne le recalcule pas
+    // chaque jour). Sinon, c'est la création de la facture du mois : on
+    // consomme le crédit accumulé par l'agence (credit_days) et on le
+    // remet à zéro, une seule fois.
     let creditDaysApplied = existingInvoice?.credit_days_applied ?? 0;
 
     if (!existingInvoice) {
@@ -66,7 +77,9 @@ Deno.serve(async (_req) => {
     const subscriptionDiscount = round2(
       (subscriptionAmount / DAYS_PER_MONTH) * Math.min(creditDaysApplied, DAYS_PER_MONTH)
     );
-    const subscriptionAmountFinal = Math.max(round2(subscriptionAmount - subscriptionDiscount), 0);
+    const subscriptionAmountFinal = isFirstMonth
+      ? 0
+      : Math.max(round2(subscriptionAmount - subscriptionDiscount), 0);
 
     // 3) Pas de commission : le prix de la location reste entièrement à
     // l'agence. La seule ligne facturée est l'abonnement mensuel.
@@ -105,10 +118,11 @@ Deno.serve(async (_req) => {
     await supabase.from("invoice_line_items").delete().eq("invoice_id", invoice.id);
     const lineItems = [
       {
-        description:
-          creditDaysApplied > 0
-            ? `Abonnement mensuel Twiza (crédit de ${creditDaysApplied} jour(s) appliqué)`
-            : "Abonnement mensuel Twiza",
+        description: isFirstMonth
+          ? "Abonnement mensuel Twiza (1er mois offert)"
+          : creditDaysApplied > 0
+          ? `Abonnement mensuel Twiza (crédit de ${creditDaysApplied} jour(s) appliqué)`
+          : "Abonnement mensuel Twiza",
         booking_id: null,
         quantity: 1,
         unit_price: subscriptionAmountFinal,
