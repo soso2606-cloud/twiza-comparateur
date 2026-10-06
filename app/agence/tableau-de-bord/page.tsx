@@ -38,13 +38,11 @@ import {
   Star,
   ShieldAlert,
   Gift,
-  AlertTriangle,
   Receipt,
   FileWarning,
   FolderOpen,
   BadgeCheck,
   Users,
-  BarChart3,
   TrendingUp,
   FileSpreadsheet,
   Clock,
@@ -411,7 +409,6 @@ function Dashboard({
         { value: "reservations", label: t("ag_item_reservation_client"), icon: ClipboardList, hiddenForAdmin: true },
         { value: "facturation", label: t("ag_item_facturation"), icon: Receipt },
         { value: "fidelite", label: t("ag_item_fidelite"), icon: Gift },
-        { value: "alerte-double", label: t("ag_item_alerte_double"), icon: AlertTriangle },
         { value: "liste-noire", label: t("ag_item_liste_noire"), icon: ShieldAlert },
       ],
     },
@@ -433,7 +430,6 @@ function Dashboard({
       label: t("ag_nav_reseau"),
       icon: Handshake,
       items: [
-        { value: "stats", label: t("ag_item_stats"), icon: BarChart3 },
         { value: "marketplace", label: t("ag_item_marketplace"), icon: TrendingUp },
         { value: "entraide", label: t("ag_item_entraide"), icon: Handshake, hiddenForAdmin: true },
       ],
@@ -583,12 +579,6 @@ function Dashboard({
           <TabsContent value="liste-noire" className="mt-6">
             <BlacklistTab agencyId={agency.id} agencyName={agency.name} />
           </TabsContent>
-          <TabsContent value="alerte-double" className="mt-6">
-            <ComingSoonTab
-              title="Alerte double réservation"
-              description="Cette alerte est maintenant active automatiquement dans le formulaire de nouvelle réservation (onglet Réservations), pas besoin d'un onglet séparé."
-            />
-          </TabsContent>
           <TabsContent value="gps" className="mt-6">
             <GpsTab agencyId={agency.id} vehicles={vehicles} bookings={bookings} />
           </TabsContent>
@@ -600,12 +590,6 @@ function Dashboard({
           </TabsContent>
           <TabsContent value="fidelite" className="mt-6">
             <LoyaltyTab agencyId={agency.id} />
-          </TabsContent>
-          <TabsContent value="stats" className="mt-6">
-            <ComingSoonTab
-              title="Statistiques comparatives réseau"
-              description="Comparez votre taux d'occupation et vos performances à la moyenne du réseau Twiza, de façon anonymisée."
-            />
           </TabsContent>
           <TabsContent value="rentabilite" className="mt-6">
             <RentabiliteTab agencyId={agency.id} vehicles={vehicles} />
@@ -647,26 +631,6 @@ function StatCard({ label, value }: { label: string; value: string }){
     </div>
   );
 }
-function ComingSoonTab({
-  title,
-  description,
-}: {
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center">
-      <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-      <p className="mx-auto mt-2 max-w-md text-sm text-gray-500">
-        {description}
-      </p>
-      <span className="mt-4 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-700">
-        Bientôt disponible
-      </span>
-    </div>
-  );
-}
-
 function AvisTab({ agencyId }: { agencyId: string }) {
   const { t } = useLanguage();
   const [reviews, setReviews] = useState<
@@ -5027,68 +4991,84 @@ const invoicePdfStyles = StyleSheet.create({
   footer: { marginTop: 40, fontSize: 9, color: "#999" },
 });
 
+type InvoiceRow = {
+  id: string;
+  period_month: string;
+  subscription_amount: number | null;
+  commission_amount: number | null;
+  credit_days_applied: number | null;
+  tva_amount: number | null;
+  total_amount: number | null;
+  status: string;
+  invoice_number: number | string | null;
+};
+
 function InvoicePDF({
   agencyName,
   periodLabel,
   invoiceNumber,
   subscriptionAmount,
-  commissionAmount,
-  reservationCount,
-  daysBilled,
+  creditDays,
+  tvaAmount,
   totalAmount,
+  firstMonthFree,
 }: {
   agencyName: string;
   periodLabel: string;
   invoiceNumber: string;
   subscriptionAmount: number;
-  commissionAmount: number;
-  reservationCount: number;
-  daysBilled: number;
+  creditDays: number;
+  tvaAmount: number;
   totalAmount: number;
+  firstMonthFree: boolean;
 }) {
   return (
     <Document>
       <Page size="A4" style={invoicePdfStyles.page}>
         <Text style={invoicePdfStyles.title}>Twiza Mobility</Text>
-        <Text style={invoicePdfStyles.subtitle}>Facture n&deg; {invoiceNumber}</Text>
+        <Text style={invoicePdfStyles.subtitle}>Facture n° {invoiceNumber}</Text>
 
         <View style={invoicePdfStyles.row}>
-          <Text style={invoicePdfStyles.label}>Facture &agrave;</Text>
+          <Text style={invoicePdfStyles.label}>Facture à</Text>
           <Text style={invoicePdfStyles.value}>{agencyName}</Text>
         </View>
         <View style={invoicePdfStyles.row}>
-          <Text style={invoicePdfStyles.label}>P&eacute;riode</Text>
+          <Text style={invoicePdfStyles.label}>Période</Text>
           <Text style={invoicePdfStyles.value}>{periodLabel}</Text>
         </View>
 
         <View style={invoicePdfStyles.table}>
           <View style={invoicePdfStyles.row}>
-            <Text style={invoicePdfStyles.label}>R&eacute;servations Twiza factur&eacute;es</Text>
-            <Text style={invoicePdfStyles.value}>{reservationCount}</Text>
-          </View>
-          <View style={invoicePdfStyles.row}>
-            <Text style={invoicePdfStyles.label}>Jours factur&eacute;s</Text>
-            <Text style={invoicePdfStyles.value}>{daysBilled}</Text>
-          </View>
-          <View style={invoicePdfStyles.row}>
-            <Text style={invoicePdfStyles.label}>Abonnement mensuel</Text>
+            <Text style={invoicePdfStyles.label}>
+              {firstMonthFree
+                ? "Abonnement mensuel Twiza (1er mois offert)"
+                : "Abonnement mensuel Twiza"}
+            </Text>
             <Text style={invoicePdfStyles.value}>{subscriptionAmount.toLocaleString("fr-FR")} MAD</Text>
           </View>
-          <View style={invoicePdfStyles.row}>
-            <Text style={invoicePdfStyles.label}>Commission sur r&eacute;servations</Text>
-            <Text style={invoicePdfStyles.value}>{commissionAmount.toLocaleString("fr-FR")} MAD</Text>
-          </View>
+          {creditDays > 0 && !firstMonthFree && (
+            <View style={invoicePdfStyles.row}>
+              <Text style={invoicePdfStyles.label}>Crédit « client non présenté » appliqué</Text>
+              <Text style={invoicePdfStyles.value}>{creditDays} jour(s)</Text>
+            </View>
+          )}
+          {tvaAmount > 0 && (
+            <View style={invoicePdfStyles.row}>
+              <Text style={invoicePdfStyles.label}>TVA</Text>
+              <Text style={invoicePdfStyles.value}>{tvaAmount.toLocaleString("fr-FR")} MAD</Text>
+            </View>
+          )}
         </View>
 
         <View style={invoicePdfStyles.totalRow}>
-          <Text>Total &agrave; payer</Text>
+          <Text>Total à payer</Text>
           <Text>{totalAmount.toLocaleString("fr-FR")} MAD</Text>
         </View>
 
         <Text style={invoicePdfStyles.footer}>
-          Twiza Mobility &mdash; plateforme de mise en relation entre agences de location et clients.
-          Cette facture correspond &agrave; l&apos;abonnement et &agrave; la commission dus au titre des
-          r&eacute;servations effectu&eacute;es via le comparateur Twiza durant la p&eacute;riode indiqu&eacute;e.
+          Twiza Mobility — plateforme de mise en relation entre agences de location et clients.
+          Cette facture correspond uniquement à l'abonnement mensuel. Twiza ne prélève aucune
+          commission sur le prix de vos locations, qui vous est réglé directement par vos clients.
         </Text>
       </Page>
     </Document>
@@ -5098,72 +5078,69 @@ function InvoicePDF({
 function FacturationTab({
   agencyId,
   agencyName,
-  bookings,
 }: {
   agencyId: string;
   agencyName: string;
-  bookings: Booking[];
+  bookings?: Booking[];
 }) {
   const { t } = useLanguage();
-  const SUBSCRIPTION_FEE = 150;
-  const COMMISSION_PER_DAY = 30;
+  const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
-  function daysBetween(start: string, end: string): number {
-    const s = new Date(start);
-    const e = new Date(end);
-    const diff = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24));
-    return Math.max(diff, 1);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("invoices")
+        .select("*")
+        .eq("agency_id", agencyId)
+        .order("period_month", { ascending: false });
+      if (!cancelled) {
+        setInvoices((data as InvoiceRow[]) ?? []);
+        setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [agencyId]);
+
+  function formatMonth(periodMonth: string): string {
+    const [y, m] = periodMonth.slice(0, 7).split("-");
+    return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("fr-FR", {
+      month: "long",
+      year: "numeric",
+    });
   }
 
-  const byMonth = new Map<string, { count: number; days: number; commission: number }>();
-  bookings
-    .filter((b) => b.source === "comparateur" && b.status !== "cancelled")
-    .forEach((b) => {
-      const monthKey = b.start_date.slice(0, 7);
-      const days = daysBetween(b.start_date, b.end_date);
-      const commission = days * COMMISSION_PER_DAY;
-      const existing = byMonth.get(monthKey) ?? { count: 0, days: 0, commission: 0 };
-      byMonth.set(monthKey, {
-        count: existing.count + 1,
-        days: existing.days + days,
-        commission: existing.commission + commission,
-      });
-    });
+  function statusLabel(inv: InvoiceRow): { text: string; cls: string } {
+    if (Number(inv.total_amount ?? 0) === 0) {
+      return { text: "Offerte", cls: "bg-green-100 text-green-700" };
+    }
+    if (inv.status === "paid") return { text: "Payée", cls: "bg-green-100 text-green-700" };
+    if (inv.status === "overdue") return { text: "En retard", cls: "bg-red-100 text-red-700" };
+    return { text: "À payer", cls: "bg-amber-100 text-amber-700" };
+  }
 
-  const months = Array.from(byMonth.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-
-  const [downloadingMonth, setDownloadingMonth] = useState<string | null>(null);
-
-  async function generateInvoice(monthKey: string, data: { count: number; days: number; commission: number }) {
-    setDownloadingMonth(monthKey);
-    const periodMonth = `${monthKey}-01`;
-    const total = SUBSCRIPTION_FEE + data.commission;
-
-    // On garde une trace de la facture en base (statut "pending" tant que non payée)
-    await supabase.from("invoices").upsert(
-      {
-        agency_id: agencyId,
-        period_month: periodMonth,
-        subscription_amount: SUBSCRIPTION_FEE,
-        commission_amount: data.commission,
-        total_amount: total,
-        status: "pending",
-      },
-      { onConflict: "agency_id,period_month" }
-    );
-
-    const invoiceNumber = `TWZ-${agencyId.slice(0, 8).toUpperCase()}-${monthKey}`;
+  async function downloadInvoice(inv: InvoiceRow) {
+    setDownloadingId(inv.id);
+    const monthKey = inv.period_month.slice(0, 7);
+    const total = Number(inv.total_amount ?? 0);
+    const invoiceNumber = inv.invoice_number
+      ? `TWZ-${String(inv.invoice_number).padStart(5, "0")}`
+      : `TWZ-${agencyId.slice(0, 8).toUpperCase()}-${monthKey}`;
 
     const blob = await pdf(
       <InvoicePDF
         agencyName={agencyName}
-        periodLabel={formatMonth(monthKey)}
+        periodLabel={formatMonth(inv.period_month)}
         invoiceNumber={invoiceNumber}
-        subscriptionAmount={SUBSCRIPTION_FEE}
-        commissionAmount={data.commission}
-        reservationCount={data.count}
-        daysBilled={data.days}
+        subscriptionAmount={Number(inv.subscription_amount ?? 0)}
+        creditDays={Number(inv.credit_days_applied ?? 0)}
+        tvaAmount={Number(inv.tva_amount ?? 0)}
         totalAmount={total}
+        firstMonthFree={total === 0 && Number(inv.credit_days_applied ?? 0) === 0}
       />
     ).toBlob();
 
@@ -5176,33 +5153,36 @@ function FacturationTab({
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
-    setDownloadingMonth(null);
-  }
-
-  function formatMonth(monthKey: string): string {
-    const [y, m] = monthKey.split("-");
-    return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("fr-FR", {
-      month: "long",
-      year: "numeric",
-    });
+    setDownloadingId(null);
   }
 
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-900">{t("ag_common_how")}</h3>
-        <p className="mt-2 text-sm text-gray-600">
-          Chaque mois : un abonnement fixe de {SUBSCRIPTION_FEE} DH, plus une
-          commission de {COMMISSION_PER_DAY} DH par jour de location, uniquement
-          sur les réservations venues du comparateur Twiza. Vos clients directs ne
-          sont jamais commissionnés.
-        </p>
+        <ul className="mt-2 space-y-1.5 text-sm text-gray-600">
+          <li>
+            Votre abonnement Twiza est fixe : <strong>99 DH par mois</strong>, et le{" "}
+            <strong>premier mois est offert</strong>.
+          </li>
+          <li>
+            Twiza ne prélève <strong>aucune commission</strong> sur vos locations : le prix de
+            chaque location (comparateur ou client direct) vous est réglé directement par le client.
+          </li>
+          <li>
+            Si un client ne se présente pas et que Twiza valide votre déclaration, vous gagnez{" "}
+            <strong>7 jours d&apos;abonnement offerts</strong>, déduits de la facture suivante.
+          </li>
+          <li>Une facture est créée automatiquement chaque mois et apparaît ici.</li>
+        </ul>
       </div>
 
-      {months.length === 0 ? (
+      {loading ? (
+        <p className="text-gray-500">{t("ag_common_loading")}</p>
+      ) : invoices.length === 0 ? (
         <p className="text-gray-500">
-          Aucune réservation issue du comparateur pour le moment. La facturation
-          apparaîtra ici dès la première réservation Twiza.
+          Aucune facture pour le moment. Votre première facture apparaîtra ici automatiquement
+          (elle sera à 0 DH : premier mois offert).
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -5210,41 +5190,45 @@ function FacturationTab({
             <thead className="border-b border-gray-200 bg-gray-50 text-left text-gray-500">
               <tr>
                 <th className="px-4 py-3 font-medium">Mois</th>
-                <th className="px-4 py-3 font-medium">Réservations Twiza</th>
-                <th className="px-4 py-3 font-medium">Jours facturés</th>
                 <th className="px-4 py-3 font-medium">Abonnement</th>
-                <th className="px-4 py-3 font-medium">Commission</th>
+                <th className="px-4 py-3 font-medium">Crédit appliqué</th>
                 <th className="px-4 py-3 font-medium">Total</th>
+                <th className="px-4 py-3 font-medium">Statut</th>
                 <th className="px-4 py-3 font-medium"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {months.map(([monthKey, data]) => (
-                <tr key={monthKey} className="text-gray-700">
-                  <td className="px-4 py-3 font-medium capitalize">
-                    {formatMonth(monthKey)}
-                  </td>
-                  <td className="px-4 py-3">{data.count}</td>
-                  <td className="px-4 py-3">{data.days}</td>
-                  <td className="px-4 py-3">{SUBSCRIPTION_FEE} MAD</td>
-                  <td className="px-4 py-3">
-                    {data.commission.toLocaleString("fr-FR")} MAD
-                  </td>
-                  <td className="px-4 py-3 font-semibold">
-                    {(SUBSCRIPTION_FEE + data.commission).toLocaleString("fr-FR")} MAD
-                  </td>
-                  <td className="px-4 py-3">
-                    <button
-                      onClick={() => generateInvoice(monthKey, data)}
-                      disabled={downloadingMonth === monthKey}
-                      className="text-sm font-medium hover:underline disabled:opacity-50"
-                      style={{ color: "#D97706" }}
-                    >
-                      {downloadingMonth === monthKey ? "G&eacute;n&eacute;ration&hellip;" : "T&eacute;l&eacute;charger la facture"}
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {invoices.map((inv) => {
+                const st = statusLabel(inv);
+                const credit = Number(inv.credit_days_applied ?? 0);
+                return (
+                  <tr key={inv.id} className="text-gray-700">
+                    <td className="px-4 py-3 font-medium capitalize">{formatMonth(inv.period_month)}</td>
+                    <td className="px-4 py-3">
+                      {Number(inv.subscription_amount ?? 0).toLocaleString("fr-FR")} MAD
+                    </td>
+                    <td className="px-4 py-3">{credit > 0 ? `${credit} jour(s)` : "—"}</td>
+                    <td className="px-4 py-3 font-semibold">
+                      {Number(inv.total_amount ?? 0).toLocaleString("fr-FR")} MAD
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${st.cls}`}>
+                        {st.text}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <button
+                        onClick={() => downloadInvoice(inv)}
+                        disabled={downloadingId === inv.id}
+                        className="text-sm font-medium hover:underline disabled:opacity-50"
+                        style={{ color: "#D97706" }}
+                      >
+                        {downloadingId === inv.id ? "Génération…" : "Télécharger la facture"}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
