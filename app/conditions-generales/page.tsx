@@ -79,6 +79,15 @@ export default function ConditionsGenerales() {
               service de mise en relation d&eacute;j&agrave; rendu, ne sont pas remboursables apr&egrave;s
               confirmation de la r&eacute;servation par l'Agence.
             </p>
+            <p className="text-gray-400 leading-relaxed mt-4">
+              <strong className="text-white">Client non pr&eacute;sent&eacute; :</strong> si le Client ne
+              se pr&eacute;sente pas &agrave; l'Agence dans les 3 heures suivant l'heure de remise
+              pr&eacute;vue, sans annulation ni contact pr&eacute;alable, l'Agence peut le signaler &agrave;
+              Twiza. Apr&egrave;s v&eacute;rification, Twiza compense l'Agence en lui offrant 7 jours
+              suppl&eacute;mentaires sur son abonnement, en reconnaissance du v&eacute;hicule
+              immobilis&eacute; inutilement. Cette compensation est limit&eacute;e &agrave; une fois par
+              Agence et par mois.
+            </p>
           </section>
 
           <section className="bg-gray-900/50 border border-amber-500/10 rounded-xl p-8">
