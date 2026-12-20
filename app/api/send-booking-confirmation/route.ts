@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     confirmationCode,
   } = body;
 
-  if (typeof customerEmail !== 'string' || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customerEmail) || typeof customerName !== 'string' || customerName.length > 200) {
+  if (typeof customerEmail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail) || typeof customerName !== 'string' || customerName.length > 200) {
     return NextResponse.json({ error: 'Informations manquantes.' }, { status: 400 });
   }
 
