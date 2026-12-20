@@ -1,8 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sendEmail } from '@/lib/resend';
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[char] as string);
+}
+
 export async function POST(request: NextRequest) {
-  const body = await request.json();
+  const internalSecret = process.env.TWIZA_INTERNAL_API_SECRET;
+  if (!internalSecret || request.headers.get('x-twiza-internal-secret') !== internalSecret) {
+    return NextResponse.json({ error: 'Non autorisé.' }, { status: 401 });
+  }
+
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object') {
+    return NextResponse.json({ error: 'Corps de requête invalide.' }, { status: 400 });
+  }
   const {
     customerEmail,
     customerName,
@@ -16,7 +34,7 @@ export async function POST(request: NextRequest) {
     confirmationCode,
   } = body;
 
-  if (!customerEmail || !customerName) {
+  if (typeof customerEmail !== 'string' || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customerEmail) || typeof customerName !== 'string' || customerName.length > 200) {
     return NextResponse.json({ error: 'Informations manquantes.' }, { status: 400 });
   }
 
@@ -24,7 +42,7 @@ export async function POST(request: NextRequest) {
     ? `
       <div style="background:#fff8ec; border:1px solid #D97706; border-radius:8px; padding:16px; margin:20px 0; text-align:center;">
         <p style="margin:0 0 8px 0; color:#92600a; font-size:12px; text-transform:uppercase; letter-spacing:1px;">Votre code de confirmation</p>
-        <p style="margin:0; font-size:28px; font-weight:bold; letter-spacing:4px; color:#1a1a1a;">${confirmationCode}</p>
+        <p style="margin:0; font-size:28px; font-weight:bold; letter-spacing:4px; color:#1a1a1a;">${escapeHtml(confirmationCode)}</p>
         <p style="margin:8px 0 0 0; color:#92600a; font-size:12px;">À donner à l'agence lors de la remise du véhicule.</p>
       </div>
     `
@@ -33,15 +51,15 @@ export async function POST(request: NextRequest) {
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; color: #1a1a1a;">
       <h1 style="color: #D97706; font-weight: 300;">Twiza Mobility</h1>
-      <p>Bonjour ${customerName},</p>
+      <p>Bonjour ${escapeHtml(customerName)},</p>
       <p>Vos frais de r&eacute;servation ont bien &eacute;t&eacute; re&ccedil;us. Voici le r&eacute;capitulatif complet de votre r&eacute;servation :</p>
       <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
-        <tr><td style="padding: 8px 0; color: #666;">V&eacute;hicule</td><td style="padding: 8px 0; font-weight: bold;">${vehicleLabel ?? ''}</td></tr>
-        <tr><td style="padding: 8px 0; color: #666;">Agence</td><td style="padding: 8px 0; font-weight: bold;">${agencyName ?? ''}${agencyCity ? ' &middot; ' + agencyCity : ''}</td></tr>
-        <tr><td style="padding: 8px 0; color: #666;">Du</td><td style="padding: 8px 0; font-weight: bold;">${startDate ?? ''}</td></tr>
-        <tr><td style="padding: 8px 0; color: #666;">Au</td><td style="padding: 8px 0; font-weight: bold;">${endDate ?? ''}</td></tr>
-        <tr><td style="padding: 8px 0; color: #666;">Frais de r&eacute;servation (Twiza)</td><td style="padding: 8px 0; font-weight: bold;">${bookingFeeEur ?? ''} &euro;</td></tr>
-        <tr><td style="padding: 8px 0; color: #666;">Prix de la location (&agrave; l'agence)</td><td style="padding: 8px 0; font-weight: bold;">${rentalPriceMad ?? ''} DH</td></tr>
+        <tr><td style="padding: 8px 0; color: #666;">V&eacute;hicule</td><td style="padding: 8px 0; font-weight: bold;">${escapeHtml(vehicleLabel)}</td></tr>
+        <tr><td style="padding: 8px 0; color: #666;">Agence</td><td style="padding: 8px 0; font-weight: bold;">${escapeHtml(agencyName)}${agencyCity ? ' &middot; ' + escapeHtml(agencyCity) : ''}</td></tr>
+        <tr><td style="padding: 8px 0; color: #666;">Du</td><td style="padding: 8px 0; font-weight: bold;">${escapeHtml(startDate)}</td></tr>
+        <tr><td style="padding: 8px 0; color: #666;">Au</td><td style="padding: 8px 0; font-weight: bold;">${escapeHtml(endDate)}</td></tr>
+        <tr><td style="padding: 8px 0; color: #666;">Frais de r&eacute;servation (Twiza)</td><td style="padding: 8px 0; font-weight: bold;">${escapeHtml(bookingFeeEur)} &euro;</td></tr>
+        <tr><td style="padding: 8px 0; color: #666;">Prix de la location (&agrave; l'agence)</td><td style="padding: 8px 0; font-weight: bold;">${escapeHtml(rentalPriceMad)} DH</td></tr>
       </table>
       ${codeBlock}
       <p>L'agence va confirmer votre r&eacute;servation prochainement. Les frais de r&eacute;servation ci-dessus ne sont pas d&eacute;ductibles du prix de la location : celui-ci se r&egrave;gle int&eacute;gralement et s&eacute;par&eacute;ment, directement &agrave; l'agence, au moment de la remise du v&eacute;hicule.</p>
