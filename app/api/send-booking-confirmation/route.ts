@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { sendEmail } from '@/lib/resend';
 
 function escapeHtml(value: unknown): string {
-  return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+  const entities: Record<string, string> = {
     '&': '&amp;',
     '<': '&lt;',
     '>': '&gt;',
     '"': '&quot;',
     "'": '&#39;',
-  })[char] as string);
+  };
+
+  return String(value ?? '').replace(/[&<>"']/g, (char) => entities[char] ?? char);
 }
 
 export async function POST(request: NextRequest) {
