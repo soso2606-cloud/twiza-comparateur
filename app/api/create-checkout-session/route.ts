@@ -101,7 +101,6 @@ export async function POST(request: NextRequest) {
       payment_method_types: ['card'],
       client_reference_id: booking.id,
       customer_email: booking.customer_email || undefined,
-      client_reference_id: booking.id,
       line_items: [{
         price_data: {
           currency: 'eur',
