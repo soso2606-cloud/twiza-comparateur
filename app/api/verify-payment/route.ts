@@ -45,7 +45,10 @@ async function sendConfirmationEmail(origin: string, bookingId: string) {
 
     await fetch(`${origin}/api/send-booking-confirmation`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-twiza-internal-secret': process.env.TWIZA_INTERNAL_API_SECRET || '',
+      },
       body: JSON.stringify({
         customerEmail: booking.customer_email,
         customerName: booking.customer_name,
