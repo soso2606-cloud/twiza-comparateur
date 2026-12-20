@@ -11,7 +11,8 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 // payee cote serveur, une fois le paiement Stripe verifie.
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
+  process.env.SUPABASE_SERVICE_ROLE_KEY!,
+  { auth: { persistSession: false, autoRefreshToken: false } }
 );
 
 // Envoie l'email de confirmation complet (avec le PDF des conditions en
@@ -44,7 +45,10 @@ async function sendConfirmationEmail(origin: string, bookingId: string) {
 
     await fetch(`${origin}/api/send-booking-confirmation`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-twiza-internal-secret': process.env.TWIZA_INTERNAL_API_SECRET || '',
+      },
       body: JSON.stringify({
         customerEmail: booking.customer_email,
         customerName: booking.customer_name,
@@ -74,52 +78,81 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    const { data: existing, error: bookingError } = await supabaseAdmin
+      .from('bookings')
+      .select('id, payment_status, booking_fee_eur, stripe_session_id')
+      .eq('id', bookingId)
+      .maybeSingle();
+
+    if (bookingError || !existing) {
+      return NextResponse.json({ error: 'Réservation introuvable.' }, { status: 404 });
+    }
+
     const session = await stripe.checkout.sessions.retrieve(sessionId);
+    const expectedAmount = Math.round(Number(existing.booking_fee_eur) * 100);
+
+    // Check the exact Stripe session, booking metadata, currency and amount.
+    // A paid session for a different amount must never mark this booking paid.
+    if (
+      session.payment_status !== 'paid' ||
+      session.metadata?.booking_id !== bookingId ||
+      session.client_reference_id !== bookingId ||
+      session.currency !== 'eur' ||
+      !Number.isSafeInteger(expectedAmount) ||
+      expectedAmount <= 0 ||
+      session.amount_total !== expectedAmount ||
+      (existing.stripe_session_id && existing.stripe_session_id !== sessionId)
+    ) {
+      return NextResponse.json({ paid: false });
+    }
 
     const paymentIntentId =
       typeof session.payment_intent === 'string'
         ? session.payment_intent
         : session.payment_intent?.id ?? null;
 
-    if (session.payment_status === 'paid' && session.metadata?.booking_id === bookingId) {
-      // On regarde si la reservation etait deja marquee payee avant cet
-      // appel : si oui, l'email de confirmation a deja ete envoye lors du
-      // premier appel, on ne le renvoie pas (ex : si le client rafraichit
-      // la page de confirmation).
-      const { data: existing } = await supabaseAdmin
-        .from('bookings')
-        .select('payment_status')
-        .eq('id', bookingId)
-        .maybeSingle();
+    const alreadyPaid = existing.payment_status === 'paid';
 
-      const alreadyPaid = existing?.payment_status === 'paid';
-
-      await supabaseAdmin
+    if (!alreadyPaid) {
+      const { data: updated, error: updateError } = await supabaseAdmin
         .from('bookings')
         .update({
           payment_status: 'paid',
           stripe_session_id: sessionId,
           stripe_payment_intent_id: paymentIntentId,
         })
-        .eq('id', bookingId);
-
-      if (!alreadyPaid) {
-        await sendConfirmationEmail(request.nextUrl.origin, bookingId);
-      }
-
-      // On renvoie directement les infos de la reservation (via la cle
-      // service_role, qui contourne les regles de securite), pour que la
-      // page de confirmation n'ait pas besoin de les relire elle-meme.
-      const { data: booking } = await supabaseAdmin
-        .from('bookings')
-        .select('id, confirmation_code, total_price, booking_fee_eur, payment_status')
         .eq('id', bookingId)
+        .eq('payment_status', 'pending')
+        .select('id')
         .maybeSingle();
 
-      return NextResponse.json({ paid: true, booking });
+      if (updateError || !updated) {
+        // A concurrent request or a non-pending state must be reconciled, not
+        // silently overwritten as paid.
+        const { data: latest } = await supabaseAdmin
+          .from('bookings')
+          .select('payment_status, stripe_session_id')
+          .eq('id', bookingId)
+          .maybeSingle();
+
+        if (latest?.payment_status !== 'paid' || latest.stripe_session_id !== sessionId) {
+          return NextResponse.json({ error: 'État du paiement à vérifier.' }, { status: 409 });
+        }
+      } else {
+        const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.twizamobility.com').replace(/\/$/, '');
+        await sendConfirmationEmail(siteUrl, bookingId);
+      }
+    } else if (existing.stripe_session_id !== sessionId) {
+      return NextResponse.json({ paid: false });
     }
 
-    return NextResponse.json({ paid: false });
+    const { data: booking } = await supabaseAdmin
+      .from('bookings')
+      .select('id, confirmation_code, total_price, booking_fee_eur, payment_status')
+      .eq('id', bookingId)
+      .maybeSingle();
+
+    return NextResponse.json({ paid: true, booking });
   } catch (err: any) {
     console.error('Erreur vérification paiement:', err);
     return NextResponse.json(
